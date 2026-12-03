@@ -1,0 +1,450 @@
+{
+  "schema": 1,
+  "definitions": {
+    "sheet": "F = |phi| / ||grad phi|| - thickness/2; solid where F <= 0",
+    "skeletal": "F = phi / ||grad phi|| - thickness; solid where F <= 0",
+    "volume_fraction": "count of voxel centers in [0, cell_size)^3 with F <= 0, divided by n**3",
+    "cell_size": 1.0,
+    "n": 64,
+    "sampling": "voxel centers"
+  },
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit_image": "0.26.0",
+    "trimesh": "5.2.2",
+    "matplotlib": "3.11.2"
+  },
+  "formulas": {
+    "gyroid": "sin(X) cos(Y) + sin(Y) cos(Z) + sin(Z) cos(X)",
+    "schwarz_p": "cos(X) + cos(Y) + cos(Z)",
+    "schwarz_d": "sin(X) sin(Y) sin(Z) + sin(X) cos(Y) cos(Z) + cos(X) sin(Y) cos(Z) + cos(X) cos(Y) sin(Z)",
+    "neovius": "3 (cos(X) + cos(Y) + cos(Z)) + 4 cos(X) cos(Y) cos(Z)",
+    "fischer_koch_s": "cos(2X) sin(Y) cos(Z) + cos(X) cos(2Y) sin(Z) + sin(X) cos(Y) cos(2Z)"
+  },
+  "sheet": {
+    "gyroid": [
+      {
+        "thickness": 0.04,
+        "solid_count": 31616,
+        "sample_count": 262144,
+        "volume_fraction": 0.12060546875
+      },
+      {
+        "thickness": 0.08,
+        "solid_count": 62336,
+        "sample_count": 262144,
+        "volume_fraction": 0.23779296875
+      },
+      {
+        "thickness": 0.12,
+        "solid_count": 90976,
+        "sample_count": 262144,
+        "volume_fraction": 0.3470458984375
+      },
+      {
+        "thickness": 0.16,
+        "solid_count": 115296,
+        "sample_count": 262144,
+        "volume_fraction": 0.4398193359375
+      },
+      {
+        "thickness": 0.2,
+        "solid_count": 137184,
+        "sample_count": 262144,
+        "volume_fraction": 0.5233154296875
+      }
+    ],
+    "schwarz_p": [
+      {
+        "thickness": 0.04,
+        "solid_count": 24160,
+        "sample_count": 262144,
+        "volume_fraction": 0.0921630859375
+      },
+      {
+        "thickness": 0.08,
+        "solid_count": 48352,
+        "sample_count": 262144,
+        "volume_fraction": 0.1844482421875
+      },
+      {
+        "thickness": 0.12,
+        "solid_count": 72128,
+        "sample_count": 262144,
+        "volume_fraction": 0.275146484375
+      },
+      {
+        "thickness": 0.16,
+        "solid_count": 94032,
+        "sample_count": 262144,
+        "volume_fraction": 0.35870361328125
+      },
+      {
+        "thickness": 0.2,
+        "solid_count": 114400,
+        "sample_count": 262144,
+        "volume_fraction": 0.4364013671875
+      }
+    ],
+    "schwarz_d": [
+      {
+        "thickness": 0.04,
+        "solid_count": 38464,
+        "sample_count": 262144,
+        "volume_fraction": 0.146728515625
+      },
+      {
+        "thickness": 0.08,
+        "solid_count": 76288,
+        "sample_count": 262144,
+        "volume_fraction": 0.291015625
+      },
+      {
+        "thickness": 0.12,
+        "solid_count": 109568,
+        "sample_count": 262144,
+        "volume_fraction": 0.41796875
+      },
+      {
+        "thickness": 0.16,
+        "solid_count": 137664,
+        "sample_count": 262144,
+        "volume_fraction": 0.525146484375
+      },
+      {
+        "thickness": 0.2,
+        "solid_count": 159360,
+        "sample_count": 262144,
+        "volume_fraction": 0.60791015625
+      }
+    ],
+    "neovius": [
+      {
+        "thickness": 0.04,
+        "solid_count": 37456,
+        "sample_count": 262144,
+        "volume_fraction": 0.14288330078125
+      },
+      {
+        "thickness": 0.08,
+        "solid_count": 72832,
+        "sample_count": 262144,
+        "volume_fraction": 0.27783203125
+      },
+      {
+        "thickness": 0.12,
+        "solid_count": 106592,
+        "sample_count": 262144,
+        "volume_fraction": 0.4066162109375
+      },
+      {
+        "thickness": 0.16,
+        "solid_count": 141216,
+        "sample_count": 262144,
+        "volume_fraction": 0.5386962890625
+      },
+      {
+        "thickness": 0.2,
+        "solid_count": 169600,
+        "sample_count": 262144,
+        "volume_fraction": 0.64697265625
+      }
+    ],
+    "fischer_koch_s": [
+      {
+        "thickness": 0.04,
+        "solid_count": 55072,
+        "sample_count": 262144,
+        "volume_fraction": 0.2100830078125
+      },
+      {
+        "thickness": 0.08,
+        "solid_count": 103648,
+        "sample_count": 262144,
+        "volume_fraction": 0.3953857421875
+      },
+      {
+        "thickness": 0.12,
+        "solid_count": 142592,
+        "sample_count": 262144,
+        "volume_fraction": 0.5439453125
+      },
+      {
+        "thickness": 0.16,
+        "solid_count": 172064,
+        "sample_count": 262144,
+        "volume_fraction": 0.6563720703125
+      },
+      {
+        "thickness": 0.2,
+        "solid_count": 193568,
+        "sample_count": 262144,
+        "volume_fraction": 0.7384033203125
+      }
+    ]
+  },
+  "skeletal": {
+    "gyroid": [
+      {
+        "thickness": -0.08,
+        "solid_count": 73424,
+        "sample_count": 262144,
+        "volume_fraction": 0.28009033203125
+      },
+      {
+        "thickness": -0.04,
+        "solid_count": 99904,
+        "sample_count": 262144,
+        "volume_fraction": 0.381103515625
+      },
+      {
+        "thickness": 0.0,
+        "solid_count": 131072,
+        "sample_count": 262144,
+        "volume_fraction": 0.5
+      },
+      {
+        "thickness": 0.04,
+        "solid_count": 162240,
+        "sample_count": 262144,
+        "volume_fraction": 0.618896484375
+      },
+      {
+        "thickness": 0.08,
+        "solid_count": 188720,
+        "sample_count": 262144,
+        "volume_fraction": 0.71990966796875
+      }
+    ],
+    "schwarz_p": [
+      {
+        "thickness": -0.08,
+        "solid_count": 84056,
+        "sample_count": 262144,
+        "volume_fraction": 0.320648193359375
+      },
+      {
+        "thickness": -0.04,
+        "solid_count": 106896,
+        "sample_count": 262144,
+        "volume_fraction": 0.40777587890625
+      },
+      {
+        "thickness": 0.0,
+        "solid_count": 131072,
+        "sample_count": 262144,
+        "volume_fraction": 0.5
+      },
+      {
+        "thickness": 0.04,
+        "solid_count": 155248,
+        "sample_count": 262144,
+        "volume_fraction": 0.59222412109375
+      },
+      {
+        "thickness": 0.08,
+        "solid_count": 178088,
+        "sample_count": 262144,
+        "volume_fraction": 0.679351806640625
+      }
+    ],
+    "schwarz_d": [
+      {
+        "thickness": -0.08,
+        "solid_count": 62240,
+        "sample_count": 262144,
+        "volume_fraction": 0.2374267578125
+      },
+      {
+        "thickness": -0.04,
+        "solid_count": 92928,
+        "sample_count": 262144,
+        "volume_fraction": 0.3544921875
+      },
+      {
+        "thickness": 0.0,
+        "solid_count": 131072,
+        "sample_count": 262144,
+        "volume_fraction": 0.5
+      },
+      {
+        "thickness": 0.04,
+        "solid_count": 169216,
+        "sample_count": 262144,
+        "volume_fraction": 0.6455078125
+      },
+      {
+        "thickness": 0.08,
+        "solid_count": 199904,
+        "sample_count": 262144,
+        "volume_fraction": 0.7625732421875
+      }
+    ],
+    "neovius": [
+      {
+        "thickness": -0.08,
+        "solid_count": 60464,
+        "sample_count": 262144,
+        "volume_fraction": 0.23065185546875
+      },
+      {
+        "thickness": -0.04,
+        "solid_count": 94656,
+        "sample_count": 262144,
+        "volume_fraction": 0.361083984375
+      },
+      {
+        "thickness": 0.0,
+        "solid_count": 131072,
+        "sample_count": 262144,
+        "volume_fraction": 0.5
+      },
+      {
+        "thickness": 0.04,
+        "solid_count": 167488,
+        "sample_count": 262144,
+        "volume_fraction": 0.638916015625
+      },
+      {
+        "thickness": 0.08,
+        "solid_count": 201680,
+        "sample_count": 262144,
+        "volume_fraction": 0.76934814453125
+      }
+    ],
+    "fischer_koch_s": [
+      {
+        "thickness": -0.08,
+        "solid_count": 45040,
+        "sample_count": 262144,
+        "volume_fraction": 0.17181396484375
+      },
+      {
+        "thickness": -0.04,
+        "solid_count": 79248,
+        "sample_count": 262144,
+        "volume_fraction": 0.30230712890625
+      },
+      {
+        "thickness": 0.0,
+        "solid_count": 131072,
+        "sample_count": 262144,
+        "volume_fraction": 0.5
+      },
+      {
+        "thickness": 0.04,
+        "solid_count": 182896,
+        "sample_count": 262144,
+        "volume_fraction": 0.69769287109375
+      },
+      {
+        "thickness": 0.08,
+        "solid_count": 217104,
+        "sample_count": 262144,
+        "volume_fraction": 0.82818603515625
+      }
+    ]
+  },
+  "convergence": {
+    "gyroid_sheet": {
+      "thicknesses": [
+        0.04,
+        0.08,
+        0.12,
+        0.16,
+        0.2
+      ],
+      "by_n": {
+        "32": [
+          0.123046875,
+          0.23828125,
+          0.349609375,
+          0.4287109375,
+          0.5263671875
+        ],
+        "64": [
+          0.12060546875,
+          0.23779296875,
+          0.3470458984375,
+          0.4398193359375,
+          0.5233154296875
+        ],
+        "128": [
+          0.12200927734375,
+          0.2400970458984375,
+          0.346405029296875,
+          0.439849853515625,
+          0.52020263671875
+        ]
+      }
+    },
+    "gyroid_skeletal_zero": {
+      "32": 0.5,
+      "64": 0.5,
+      "128": 0.5
+    },
+    "gyroid_sheet_max_abs_diff_n64_n128": 0.00311279296875,
+    "skeletal_complement_gap": 0.0
+  },
+  "catenoid": {
+    "a": 1.0,
+    "height": 0.5,
+    "ring_radius": 1.1276259652063807,
+    "n_theta": 48,
+    "n_z": 25,
+    "n_iter": 12,
+    "iterations": 12,
+    "converged": false,
+    "max_abs_radius_error": 0.000623935579249113,
+    "max_rel_radius_error": 0.000623935579249113,
+    "rms_radius_error": 0.00044820004320907455,
+    "initial_max_abs_radius_error": 0.12762596520638092,
+    "area_initial": 7.080025605663142,
+    "area_final": 6.827992800683597,
+    "analytic_area": 6.833596090031115,
+    "area_rel_error": -0.0008199620337075964,
+    "residual_initial": 0.005450260769178713,
+    "residual_final": 1.639382000623705e-07
+  },
+  "sample_mesh": {
+    "path": "examples/surfaces/gyroid_lampshade_sample.stl",
+    "cell_size": 0.32,
+    "thickness": 0.04,
+    "radius_base": 0.2,
+    "radius_rise": 0.28,
+    "radius_power": 1.35,
+    "origin": [
+      -0.7,
+      -0.7,
+      -0.12
+    ],
+    "size": [
+      1.4,
+      1.4,
+      1.24
+    ],
+    "shape": [
+      42,
+      42,
+      36
+    ],
+    "spacing": [
+      0.034146341463414664,
+      0.034146341463414664,
+      0.035428571428571434
+    ],
+    "relative_density_in_shade": 0.35829268292682925,
+    "stl_bytes": 878384,
+    "n_vertices": 8639,
+    "n_faces": 17566,
+    "surface_area": 6.757554276946791,
+    "volume": 0.10860959047757401,
+    "is_watertight": true,
+    "is_winding_consistent": true,
+    "voxel_volume_fraction": 0.04626480221718317,
+    "level": 0.0,
+    "components_removed": 5
+  }
+}

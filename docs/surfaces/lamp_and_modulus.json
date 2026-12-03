@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit_image": "0.26.0",
+    "trimesh": "5.2.2"
+  },
+  "solver_check": {
+    "n": 12,
+    "cg_young": 0.9734685286266298,
+    "direct_young": 0.9734685286263587,
+    "abs_difference": 2.7111646261346323e-13
+  },
+  "coupons": {
+    "n": 24,
+    "cells": 1,
+    "nu": 0.3,
+    "void_modulus": 1e-06,
+    "solid_young": 0.9906636046715149,
+    "rows": [
+      {
+        "target_volume_fraction": 0.2,
+        "gyroid": {
+          "thickness_voxels": 1.66875,
+          "volume_fraction": 0.2013888888888889,
+          "dropped_solid_fraction": 0.0,
+          "young": 0.01931903484432599,
+          "young_over_es": 0.01950110486872263,
+          "compliance": 2.1567675094754635
+        },
+        "cartesian_grid": {
+          "radius_voxels": 4.0,
+          "volume_fraction": 0.2152777777777778,
+          "dropped_solid_fraction": 0.0,
+          "young": 0.04147777234268907,
+          "young_over_es": 0.0418686748429022,
+          "compliance": 1.0045541096666657
+        },
+        "abs_density_gap": 0.013888888888888895,
+        "stiffer": "cartesian_grid"
+      },
+      {
+        "target_volume_fraction": 0.3,
+        "gyroid": {
+          "thickness_voxels": 2.5875,
+          "volume_fraction": 0.30092592592592593,
+          "dropped_solid_fraction": 0.00048076923076922906,
+          "young": 0.044548975913125385,
+          "young_over_es": 0.044968822618548676,
+          "compliance": 0.9353002131389172
+        },
+        "cartesian_grid": {
+          "radius_voxels": 4.75,
+          "volume_fraction": 0.296875,
+          "dropped_solid_fraction": 0.0,
+          "young": 0.07608034048942419,
+          "young_over_es": 0.07679735091777291,
+          "compliance": 0.5476666691897716
+        },
+        "abs_density_gap": 0.00405092592592593,
+        "stiffer": "cartesian_grid"
+      },
+      {
+        "target_volume_fraction": 0.4,
+        "gyroid": {
+          "thickness_voxels": 3.2341796875000006,
+          "volume_fraction": 0.39814814814814814,
+          "dropped_solid_fraction": 0.0014534883720930258,
+          "young": 0.08404274796961146,
+          "young_over_es": 0.08483479919248516,
+          "compliance": 0.49577944169237165
+        },
+        "cartesian_grid": {
+          "radius_voxels": 6.0,
+          "volume_fraction": 0.4085648148148148,
+          "dropped_solid_fraction": 0.0,
+          "young": 0.14347939914836225,
+          "young_over_es": 0.1448316042618092,
+          "compliance": 0.29040173651397866
+        },
+        "abs_density_gap": 0.010416666666666685,
+        "stiffer": "cartesian_grid"
+      }
+    ],
+    "gibson_ashby": {
+      "gyroid": {
+        "C": 0.6080948348154211,
+        "n": 2.151749512691611,
+        "predicted_ratio": [
+          0.019338823657522018,
+          0.045893060927393314,
+          0.08382386715652809
+        ],
+        "residual": [
+          0.00016228121120061278,
+          -0.0009242383088446382,
+          0.0010109320359570628
+        ],
+        "max_abs_residual": 0.0010109320359570628
+      },
+      "cartesian_grid": {
+        "C": 0.8156433353111102,
+        "n": 1.9368794401016505,
+        "predicted_ratio": [
+          0.04164857620106809,
+          0.07761380833097507,
+          0.14406538473375374
+        ],
+        "residual": [
+          0.0002200986418341086,
+          -0.0008164574132021596,
+          0.0007662195280554451
+        ],
+        "max_abs_residual": 0.0008164574132021596
+      }
+    }
+  },
+  "shade": {
+    "height_mm": 60.0,
+    "radius_bulb_mm": 20.0,
+    "radius_rim_mm": 40.0,
+    "band_half_width_mm": 2.0,
+    "thickness_bulb_mm": 1.6,
+    "thickness_rim_mm": 0.9,
+    "cell_bulb_mm": 8.0,
+    "cell_rim_mm": 15.0,
+    "pitch_mm": 0.7,
+    "export_pitch_mm": 1.15,
+    "dropped_solid_fraction": 0.007007328086061859,
+    "transmission": {
+      "n_rays": 4000,
+      "hit_solid": 0.576,
+      "escape_top": 0.10975,
+      "escape_bottom": 0.2535,
+      "escape_side": 0.06075,
+      "pore_transmission": 0.09540636042402827,
+      "pore_lower": 0.0870488322717622,
+      "pore_upper": 0.07647058823529412,
+      "n_lower": 1884,
+      "n_upper": 170
+    },
+    "printability": {
+      "wall_mm": {
+        "min_mm": 1.4,
+        "p05_mm": 1.4,
+        "median_mm": 1.4,
+        "max_mm": 1.9798989873223332,
+        "n_medial": 19383
+      },
+      "overhang": {
+        "fdm_45_deg_failing_area_fraction": 0.08470521311093808,
+        "sla_30_deg_failing_area_fraction": 0.06982959597730122,
+        "downward_area_fraction": 0.5020914163293477
+      },
+      "limits_mm": {
+        "fdm_min_wall": 0.8,
+        "sla_min_wall": 0.4
+      },
+      "fdm_wall_ok": true,
+      "sla_wall_ok": true,
+      "overhang_mesh_pitch_mm": 1.15,
+      "wall_mesh_pitch_mm": 0.7
+    },
+    "mesh": {
+      "n_vertices": 24512,
+      "n_faces": 51812,
+      "surface_area": 18564.83330293576,
+      "volume": 4638.122342821534,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "voxel_volume_fraction": 0.02207112126140466,
+      "level": 0.0,
+      "components_removed": 0
+    },
+    "stl_bytes": 2590684,
+    "mesh_components": 1,
+    "preview_pitch_mm": 1.25
+  },
+  "dehomogenization": {
+    "n": 16,
+    "cells": 1,
+    "note": "Synthetic beam, not the bridge mesh: dense flanges, a denser cross-shaped web, and a light infill. Local gyroid thickness is the inverse of the n=64 sheet table, scaled by the cell size, then floored at 2 voxels so the sheet can span a 16 cubed grid. The solid coupon keeps the highest-density voxels until the solid count matches.",
+    "thickness_floor_voxels": 2.0,
+    "gyroid_volume_fraction": 0.45703125,
+    "solid_volume_fraction": 0.45166015625,
+    "gyroid_young": 0.12203030445195524,
+    "solid_young": 0.20889577763977307,
+    "stiffer": "solid_threshold"
+  }
+}
