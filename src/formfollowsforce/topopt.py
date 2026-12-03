@@ -106,6 +106,8 @@ def optimize(
     verbose: bool = False,
     x_init: np.ndarray | None = None,
     beta0: float = 1.0,
+    precond: str = "jacobi",
+    beta_every: int = 8,
 ) -> OptimizeResult:
     """Minimize compliance of a rectangular design domain.
 
@@ -120,6 +122,13 @@ def optimize(
         the three-field projection of Wang, Lazarov, and Sigmund: the objective
         is the eroded design, the volume constraint is the dilated design, and
         the returned field is the intermediate projection.
+    beta_every:
+        With ``heaviside`` or ``robust``, beta doubles every ``beta_every``
+        iterations (or when the change drops under ``change_tol``), up to
+        ``beta_max``. The default 8 is what rounds 1-3 used.
+    precond:
+        3-D CG preconditioner, ``"jacobi"`` (default, rounds 1-3) or
+        ``"amg"`` (smoothed aggregation, needs pyamg; round 4).
     volfrac:
         Target mean physical density on **designable** elements. Passive solid
         and passive void do not count toward the budget or the quota.
@@ -243,7 +252,7 @@ def optimize(
         moduli = _simp_modulus(xphys, penal, young, emin)
         K = assemble(moduli, ke0, edof)
         if dim == 3:
-            U = solve(K, forces, fixed, u0=last_U, rtol=1e-5)
+            U = solve(K, forces, fixed, u0=last_U, rtol=1e-5, precond=precond, shape=shape)
         else:
             U = solve(K, forces, fixed, u0=last_U)
         last_U = U
@@ -331,7 +340,7 @@ def optimize(
                 f"ch={change:.4f}  beta={beta:.3g}",
                 flush=True,
             )
-        if filter_mode in {"heaviside", "robust"} and beta < beta_max and (iteration % 8 == 0 or change <= change_tol):
+        if filter_mode in {"heaviside", "robust"} and beta < beta_max and (iteration % beta_every == 0 or change <= change_tol):
             beta = min(beta_max, beta * 2.0)
             change = 1.0
 
@@ -342,7 +351,7 @@ def optimize(
     moduli = _simp_modulus(xphys, penal, young, emin)
     K = assemble(moduli, ke0, edof)
     if dim == 3:
-        U = solve(K, forces, fixed, u0=last_U, rtol=1e-6)
+        U = solve(K, forces, fixed, u0=last_U, rtol=1e-6, precond=precond, shape=shape)
     else:
         U = solve(K, forces, fixed, u0=last_U)
     ce = energies(U, ke0, edof)
@@ -406,6 +415,7 @@ def reanalyze(
     emin: float = 1e-9,
     nu: float = 0.3,
     rtol: float | None = None,
+    precond: str = "jacobi",
 ) -> dict:
     """Forward FEA of a frozen density field. This is a simulation, not a test.
 
@@ -431,7 +441,7 @@ def reanalyze(
         ke0 = fem3d.element_stiffness(1.0, nu)
         edof = fem3d.element_dof_map(nelx, nely, nelz)
         K = fem3d.assemble(moduli, ke0, edof)
-        U = fem3d.solve(K, forces, fixed, rtol=1e-8 if rtol is None else rtol)
+        U = fem3d.solve(K, forces, fixed, rtol=1e-8 if rtol is None else rtol, precond=precond, shape=field.shape)
         ce = fem3d.element_energies(U, ke0, edof)
         vm = fem3d.von_mises(U, edof, moduli, nu)
     else:

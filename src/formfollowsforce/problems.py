@@ -155,12 +155,17 @@ def _nodes_3d(nelx, nely, nelz, ix0, ix1, iy0, iy1, iz0, iz1) -> list[int]:
     return ids
 
 
-def chair_bone(nelx: int = 36, nely: int = 24, nelz: int = 48) -> LinearProblem:
+def chair_bone(nelx: int = 36, nely: int = 24, nelz: int = 48, *, backrest_pad: bool = False) -> LinearProblem:
     """Full chair domain. x is depth (0 = back), y width, z up.
 
     The only forced solid, besides four one-element shoes, is a single-element
     seating surface. The backrest is designable. A robust projection, not a
     thick pad, is what keeps the load path from disappearing at threshold.
+
+    ``backrest_pad=True`` (round 4) adds a one-element-thick passive panel
+    under the lean load, the backrest counterpart of the seating surface, so
+    every loaded node of the lean case sits on material. Rounds 1-3 ran
+    without it.
     """
     solid = np.zeros((nelx, nely, nelz), dtype=bool)
     void = np.zeros((nelx, nely, nelz), dtype=bool)
@@ -204,6 +209,10 @@ def chair_bone(nelx: int = 36, nely: int = 24, nelz: int = 48) -> LinearProblem:
     bz0, bz1 = seat_k + 2, _fraction_bounds(nelz, 0.62, 0.94)[1]
     by0, by1 = _fraction_bounds(nely, 0.28, 0.72)
     back = _nodes_3d(nelx, nely, nelz, back_i, back_i, by0, by1 - 1, bz0, max(bz0, bz1 - 1))
+    if backrest_pad:
+        # Elements on the sitter's side of the loaded node plane, covering every loaded node.
+        solid[back_i : back_i + 1, by0 : by1 - 1, bz0 : max(bz0, bz1 - 1)] = True
+        void[solid] = False
     share_b = -0.35 / max(len(back), 1)
     for nid in back:
         forces[3 * nid + 0, 1] += share_b
@@ -328,38 +337,65 @@ def match_solid_count(field: np.ndarray, target: int, protected: np.ndarray | No
         return out, target - current
     # Peel only buried voxels (at least four solid face-neighbors). Thin members
     # stay connected. If the overshoot cannot be peeled, the delta is reported
-    # and the field is left connected.
-    if out.ndim == 2:
-        offsets = [(1, 0), (-1, 0), (0, 1), (0, -1)]
-        min_neighbors = 3
-    else:
-        offsets = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
-        min_neighbors = 4
+    # and the field is left connected. One voxel per step, the buried one
+    # farthest from the domain center (first in C order on a tie).
+    min_neighbors = 3 if out.ndim == 2 else 4
     shape = out.shape
     center = (np.array(shape, dtype=float) - 1.0) / 2.0
+    grids = np.meshgrid(*[np.arange(n, dtype=float) for n in shape], indexing="ij")
+    dist = np.sqrt(sum((g - c) ** 2 for g, c in zip(grids, center)))
+
+    def neighbor_count(solid: np.ndarray) -> np.ndarray:
+        padded = np.pad(solid.astype(np.int8), 1)
+        count = np.zeros(shape, dtype=np.int8)
+        core = tuple(slice(1, -1) for _ in shape)
+        for axis in range(out.ndim):
+            for step in (1, -1):
+                count += np.roll(padded, step, axis=axis)[core]
+        return count
+
     guard = 0
     while current > target and guard < current:
         guard += 1
-        solid_idx = np.argwhere((out > 0.5) & ~keep)
-        if len(solid_idx) == 0:
+        solid = out > 0.5
+        buried = solid & ~keep & (neighbor_count(solid) >= min_neighbors)
+        if not buried.any():
             break
-        buried = []
-        for idx in solid_idx:
-            neighbors = 0
-            for step in offsets:
-                j = tuple(int(idx[a] + step[a]) for a in range(out.ndim))
-                if all(0 <= j[a] < shape[a] for a in range(out.ndim)) and out[j] > 0.5:
-                    neighbors += 1
-            if neighbors >= min_neighbors:
-                buried.append(idx)
-        if not buried:
-            break
-        buried_a = np.asarray(buried)
-        dist = np.linalg.norm(buried_a - center, axis=1)
-        kill = buried_a[int(np.argmax(dist))]
-        out[tuple(int(v) for v in kill)] = 0.0
+        flat = np.where(buried.ravel(), dist.ravel(), -np.inf)
+        kill = int(np.argmax(flat))
+        out.ravel()[kill] = 0.0
         current -= 1
     return out, current - target
+
+
+def grow_to_solid_count(
+    field: np.ndarray,
+    target: int,
+    allowed: np.ndarray,
+    protected: np.ndarray | None = None,
+) -> tuple[np.ndarray, int, int]:
+    """Thicken a 0/1 layout by whole face-neighbor layers inside ``allowed``, then trim to ``target``.
+
+    Every member of the layout grows by the same layer, so a conventional
+    frame stays a conventional frame, only thicker. The overshoot of the last
+    layer is removed with :func:`match_solid_count`. Returns the field, the
+    remaining delta (0 when matched), and the number of layers added.
+    """
+    from scipy import ndimage
+
+    out = (np.asarray(field) >= 0.5)
+    allowed = np.asarray(allowed, dtype=bool)
+    struct = ndimage.generate_binary_structure(out.ndim, 1)
+    layers = 0
+    while int(out.sum()) < target:
+        grown = ndimage.binary_dilation(out, structure=struct) & allowed
+        grown |= out
+        if int(grown.sum()) == int(out.sum()):
+            break
+        out = grown
+        layers += 1
+    matched, delta = match_solid_count(out.astype(float), target, protected)
+    return matched, delta, layers
 
 
 def conventional_chair_profile(nelx: int, nely: int, target_solid: int, reference: LinearProblem) -> np.ndarray:
