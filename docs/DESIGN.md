@@ -142,6 +142,18 @@ A ratio above 1 is not a general proof. It says that on this mesh, with these lo
 
 Uniform-start compliance is the cleanest internal check: the optimizer should beat the gray material it started from, at the same volume. If it does not, the run is wrong.
 
+## 7b. Round 2: crisp members, volume match, buckling
+
+The 3-D chair and bridge use a robust projection (Wang, Lazarov, and Sigmund). A density filter is followed by a tanh threshold. The optimizer minimizes compliance of the **eroded** field (threshold η = 0.5 + Δη) and constrains the volume of the **dilated** field (η = 0.5 − Δη). The mesh and the binary reanalysis use the **intermediate** field (η = 0.5). β starts at 1 and doubles until 16. That is what replaces the thick passive back slab: the seating surface is one element thick, and the back is designable.
+
+Geometric multigrid (trilinear prolongation, rediscretized coarse moduli, Jacobi smoothing) matches a direct solve when the modulus contrast is moderate, and the test locks that. At the SIMP void contrast E₀/Emin = 10⁹ the same V-cycle does not converge, which was measured, so the design solves use Jacobi-preconditioned CG on the assembled float64 matrix, warm-started from the previous displacement, with a relative tolerance of 10⁻⁵ during the loop and 10⁻⁶ on the final reanalysis. Coarse-grid index arrays in the multigrid class are built once; SciPy’s `splu` does not expose a public symbolic factorization, so the SIMP path does not factor the fine matrix at all.
+
+Baselines are trimmed to the same solid-element count as the optimized binary field. `volume_match.matched` in `results/summary.json` is true only when the counts are equal. The bridge baseline is a Warren truss. Its load cases are a uniform deck load, a half-span load, and a midspan patch, each of total force 1. The left abutment is fixed and the right is a roller.
+
+Linearized buckling is Kφ = λ(−Kg)φ with Kg integrated at 2×2×2 Gauss points from the linear pre-buckling stress. On a fixed-free column of 4×4×32 elements the smallest positive factor sits near Euler’s π²EI/(4L²); see `tests/test_round2.py`. The bridge factor is computed on the optimized layout restricted to every other element, because a shift-invert eigenproblem factorizes K and the fine bridge system is larger than that factorization wants to be. The lamp-stand factor uses the saved stand density and does not rebuild the shade.
+
+A solid cantilever of fixed physical size 1×0.4×0.4 is reanalyzed at three element sizes in `results/convergence.json`. That is the mesh-convergence note for the 3-D kernel. The chair and bridge compliances are for their own meshes; they are not the same object at two resolutions.
+
 ## 8. Decisions log
 
 | Choice | Why | What it costs |

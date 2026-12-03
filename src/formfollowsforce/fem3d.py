@@ -136,7 +136,7 @@ def _cg(Kff: sparse.csc_matrix, rhs: np.ndarray, x0: np.ndarray | None, rtol: fl
     diag = np.maximum(Kff.diagonal(), 1e-30)
     inv = 1.0 / diag
     precond = LinearOperator(Kff.shape, matvec=lambda v: inv * v)
-    kwargs = dict(x0=x0, maxiter=4000, M=precond)
+    kwargs = dict(x0=x0, maxiter=5000, M=precond)
     try:
         u, info = cg(Kff, rhs, rtol=rtol, **kwargs)
     except TypeError:  # SciPy < 1.12 used tol=

@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from formfollowsforce import fem2d, fem3d
-from formfollowsforce.filters import DensityFilter, heaviside_projection, sensitivity_filter
+from formfollowsforce.filters import DensityFilter, heaviside_projection, sensitivity_filter, tanh_projection
 from formfollowsforce.optimizers import MMAState, mma_update, optimality_criteria
 
 
@@ -34,7 +34,8 @@ class OptimizeResult:
     """Compliance printed on the last iteration, before that iteration's update.
 
     This is the number the 88-line educational code writes to the console, and
-    it is the convention behind the published MBB figures.
+    it is the convention behind the published MBB figures. In the robust
+    formulation it is the eroded-design objective.
     """
 
     volume_fraction: float
@@ -50,11 +51,14 @@ class OptimizeResult:
     filter_mode: str = "sensitivity"
     optimizer: str = "oc"
     dim: int = 2
+    compliance_eroded: float = 0.0
+    """Worst-case (eroded) compliance when ``filter_mode='robust'``; otherwise 0."""
 
     def summary(self) -> dict:
         return {
             "compliance_final": self.compliance,
             "compliance_printed": self.compliance_printed,
+            "compliance_eroded": self.compliance_eroded,
             "volume_fraction": self.volume_fraction,
             "iterations": self.iterations,
             "converged": self.converged,
@@ -96,6 +100,7 @@ def optimize(
     passive_void: np.ndarray | None = None,
     weights: np.ndarray | None = None,
     beta_max: float = 16.0,
+    eta_delta: float = 0.12,
     store_every: int = 1,
     mirror: str | None = None,
     verbose: bool = False,
@@ -109,8 +114,10 @@ def optimize(
     fixed:
         Boolean mask, True where the displacement is held at 0.
     filter_mode:
-        ``sensitivity``, ``density``, or ``heaviside`` (density filter followed
-        by a continuation on the smooth Heaviside of Andreassen et al. 2011).
+        ``sensitivity``, ``density``, ``heaviside``, or ``robust``. Robust is
+        the three-field projection of Wang, Lazarov, and Sigmund: the objective
+        is the eroded design, the volume constraint is the dilated design, and
+        the returned field is the intermediate projection.
     volfrac:
         Target mean physical density on **designable** elements. Passive solid
         and passive void do not count toward the budget or the quota.
@@ -119,8 +126,12 @@ def optimize(
         image after every update. Axis names match the array axes
         ``(y, x)`` in 2-D and ``(x, y, z)`` in 3-D — see ``mirror_axis``.
     """
-    if filter_mode not in {"sensitivity", "density", "heaviside"}:
+    if filter_mode not in {"sensitivity", "density", "heaviside", "robust"}:
         raise ValueError(f"unknown filter_mode {filter_mode}")
+    if not 0.0 < eta_delta < 0.5:
+        raise ValueError("eta_delta must lie in (0, 0.5)")
+    eta_eroded = min(0.9, 0.5 + eta_delta)
+    eta_dilated = max(0.1, 0.5 - eta_delta)
     if optimizer not in {"oc", "mma"}:
         raise ValueError(f"unknown optimizer {optimizer}")
     dim = 2 if nelz is None else 3
@@ -184,23 +195,48 @@ def optimize(
         phys[void] = 0.0
         return phys
 
+    def _projected(design: np.ndarray, eta: float) -> tuple[np.ndarray, np.ndarray]:
+        tilde = filt.apply(design)
+        field, deriv = tanh_projection(tilde, beta, eta)
+        field = field.copy()
+        field[solid] = 1.0
+        field[void] = 0.0
+        return field, deriv
+
     def volume_of_designable(design: np.ndarray) -> np.ndarray:
         """Return a field whose sum equals the designable physical volume.
 
         Used inside the OC/MMA bisection. Passive cells contribute 0 so the
-        target sum stays ``volfrac * n_design``.
+        target sum stays ``volfrac * n_design``. The robust formulation
+        constrains the dilated projection.
         """
-        phys = physical_of(design, beta)
+        if filter_mode == "robust":
+            phys, _ = _projected(design, eta_dilated)
+        else:
+            phys = physical_of(design, beta)
         masked = np.zeros_like(phys)
         masked[designable] = phys[designable]
         return masked
 
+    eroded_objective = 0.0
     while change > change_tol and iteration < maxiter:
         iteration += 1
-        xphys = physical_of(x, beta)
+        deriv_eroded = None
+        deriv_dilated = None
+        if filter_mode == "robust":
+            x_eroded, deriv_eroded = _projected(x, eta_eroded)
+            _, deriv_dilated = _projected(x, eta_dilated)
+            x_plot, _ = _projected(x, 0.5)
+            xphys = x_eroded
+        else:
+            xphys = physical_of(x, beta)
+            x_plot = xphys
         moduli = _simp_modulus(xphys, penal, young, emin)
         K = assemble(moduli, ke0, edof)
-        U = solve(K, forces, fixed, u0=last_U)
+        if dim == 3:
+            U = solve(K, forces, fixed, u0=last_U, rtol=1e-5)
+        else:
+            U = solve(K, forces, fixed, u0=last_U)
         last_U = U
         ce = energies(U, ke0, edof)
         if load_w is None:
@@ -233,6 +269,10 @@ def optimize(
         elif filter_mode == "density":
             dc = filt.chain(dc_phys)
             dv = filt.chain(np.ones_like(x))
+        elif filter_mode == "robust":
+            # Objective depends on the eroded field; the volume constraint on the dilated field.
+            dc = filt.chain(dc_phys * deriv_eroded)
+            dv = filt.chain(deriv_dilated)
         else:
             tilde = filt.apply(x)
             _, dx_dtilde = heaviside_projection(tilde, beta)
@@ -259,7 +299,11 @@ def optimize(
         xnew[void] = 0.0
         change = float(np.max(np.abs(xnew - x)))
         x = xnew
-        vol = float(xphys[designable].mean()) if n_design else 0.0
+        if filter_mode == "robust":
+            dilated_now, _ = _projected(x, eta_dilated)
+            vol = float(dilated_now[designable].mean()) if n_design else 0.0
+        else:
+            vol = float(xphys[designable].mean()) if n_design else 0.0
         history.append(
             {
                 "iteration": iteration,
@@ -270,20 +314,28 @@ def optimize(
             }
         )
         if store_every and (iteration % store_every == 0 or change <= change_tol):
-            frames.append(xphys.copy())
+            frames.append(x_plot.copy())
+        eroded_objective = compliance
         if verbose:
             print(
                 f"it {iteration:4d}  c={compliance:.6g}  vol={vol:.3f}  "
-                f"ch={change:.4f}  beta={beta:.3g}"
+                f"ch={change:.4f}  beta={beta:.3g}",
+                flush=True,
             )
-        if filter_mode == "heaviside" and beta < beta_max and (iteration % 25 == 0 or change <= change_tol):
+        if filter_mode in {"heaviside", "robust"} and beta < beta_max and (iteration % 8 == 0 or change <= change_tol):
             beta = min(beta_max, beta * 2.0)
             change = 1.0
 
-    xphys = physical_of(x, beta)
+    if filter_mode == "robust":
+        xphys, _ = _projected(x, 0.5)
+    else:
+        xphys = physical_of(x, beta)
     moduli = _simp_modulus(xphys, penal, young, emin)
     K = assemble(moduli, ke0, edof)
-    U = solve(K, forces, fixed, u0=last_U)
+    if dim == 3:
+        U = solve(K, forces, fixed, u0=last_U, rtol=1e-6)
+    else:
+        U = solve(K, forces, fixed, u0=last_U)
     ce = energies(U, ke0, edof)
     if load_w is None or U.ndim == 1:
         final_c = float(np.sum(moduli * ce))
@@ -307,6 +359,7 @@ def optimize(
         converged=change <= change_tol,
         history=history,
         frames=frames,
+        compliance_eroded=eroded_objective if filter_mode == "robust" else 0.0,
         young=young,
         nu=nu,
         emin=emin,

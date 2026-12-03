@@ -21,14 +21,16 @@ Half MBB beam, \(60 \times 20\), volume fraction \(0.5\), penalization \(3\), fi
 
 Binary reanalysis against a conventional layout of matched solid volume, same mesh and loads. A ratio above 1 means the optimized design had lower compliance **in that linear model**. It is not a measured weight saving. Full table: [`results/SUMMARY.md`](results/SUMMARY.md).
 
-| Design | Optimized binary compliance | Conventional baseline | Baseline / optimized |
-| --- | ---: | ---: | ---: |
-| Chair side frame (plane stress, two load cases) | 34.92 | 95.19 | 2.73 |
-| Bone chair (3-D) | 1.003 | 6.917 | 6.89 |
-| Lamp stand | 5.174 | 9.478 | 1.83 |
-| Bridge model | 1.075 | 2.344 | 2.18 |
+| Design | Elements | Optimized binary | Baseline | Ratio | Solid elements |
+| --- | --- | ---: | ---: | ---: | --- |
+| Chair side frame | 64×84 | 37.32 | 199.3 | 5.34 | 1159 = 1159 |
+| Bone chair | 36×24×48 | 4695 | 10.04 | 0.002 | 3568 = 3568 |
+| Lamp stand | 14×14×30 | 5.94 | 29.27 | 4.93 | 904 = 904 |
+| Bridge | 80×16×24 | 11.33 | 57.30 | 5.06 | 5588 = 5588 |
 
-Nondimensional, \(E_0 = 1\). The chair-frame uniform start was 190.5; the bone chair’s was 30.37; the lamp stand’s was 91.8; the bridge’s was 6.91. Each optimized design beat the uniform material it started from, which is the check that the loop did work.
+Counts are exactly matched. A ratio above 1 means the optimized binary design had lower compliance in that linear model. The bone-chair ratio is below 1: its intermediate-field compliance is 2.12, but a hard threshold at 0.5 cuts a few joints and the binary structure is much more flexible than the four-leg baseline. The bridge binary and intermediate compliances agree (11.33 and 11.46). Nondimensional, \(E_0 = 1\).
+
+Lamp-stand buckling factor under its vertical load: **0.079**. Bridge buckling factor under the uniform deck load, on a connectivity-preserving 2× pool of the design: **0.287**. A solid cantilever of fixed size 1×0.4×0.4 converges under refinement: compliance 163.5, 169.1, 170.8 at element sizes 0.1, 0.05, 0.025 (`results/convergence.json`).
 
 A gyroid coupon and a Cartesian strut coupon were compressed on the same grid. The grid was stiffer (compliance \(7.43\times 10^5\) at volume fraction 0.62, versus \(1.71\times 10^6\) at volume fraction 0.36). Per solid element the grid was also stiffer (204 versus 821). At this resolution the gyroid did not win. The volumes were not matched tightly enough to call it a materials result; it is recorded so the miss is visible.
 

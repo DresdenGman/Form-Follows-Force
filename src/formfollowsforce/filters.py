@@ -53,6 +53,25 @@ def sensitivity_filter(x: np.ndarray, dc: np.ndarray, density_filter: DensityFil
     return weighted / density_filter.hs / np.maximum(gamma, x)
 
 
+def tanh_projection(x_tilde: np.ndarray, beta: float, eta: float) -> tuple[np.ndarray, np.ndarray]:
+    """Threshold projection of Wang, Lazarov, and Sigmund (2011).
+
+    ``eta`` is the threshold. Larger ``eta`` keeps less material (eroded).
+    Returns the projected density and ∂x̄/∂x̃.
+    """
+    if not 0.0 < eta < 1.0:
+        raise ValueError("eta must lie strictly between 0 and 1")
+    if beta < 0:
+        raise ValueError("beta must be non-negative")
+    t_eta = np.tanh(beta * eta)
+    t_one = np.tanh(beta * (1.0 - eta))
+    den = t_eta + t_one
+    t = np.tanh(beta * (x_tilde - eta))
+    x_bar = (t_eta + t) / den
+    dx = beta * (1.0 - t * t) / den
+    return x_bar, dx
+
+
 def heaviside_projection(x_tilde: np.ndarray, beta: float) -> tuple[np.ndarray, np.ndarray]:
     """Smooth Heaviside used by Andreassen et al. (2011), section 5.4.
 

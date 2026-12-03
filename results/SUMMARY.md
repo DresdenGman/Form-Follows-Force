@@ -13,10 +13,10 @@ Published targets are Andreassen et al. 2011, Figure 3, 60×20, volume fraction 
 
 ## Designs
 
-- **chair_profile:** optimized binary compliance 34.92, conventional baseline 95.19, baseline/optimized = 2.726, uniform-start compliance 190.5, binary volume fraction 0.226, p95 von Mises (first load, solid) 0.1524.
-- **chair_bone:** optimized binary compliance 1.003, conventional baseline 6.917, baseline/optimized = 6.893, uniform-start compliance 30.37, binary volume fraction 0.204, p95 von Mises (first load, solid) 0.02191.
-- **lamp_stand:** optimized binary compliance 5.174, conventional baseline 9.478, baseline/optimized = 1.832, uniform-start compliance 91.83, binary volume fraction 0.169, p95 von Mises (first load, solid) 0.0694.
-- **bridge:** optimized binary compliance 1.075, conventional baseline 2.344, baseline/optimized = 2.180, uniform-start compliance 6.907, binary volume fraction 0.501, p95 von Mises (first load, solid) 0.01504.
+- **chair_profile:** optimized binary compliance 37.32, conventional baseline 199.3, baseline/optimized = 5.339, uniform-start compliance 190.5, binary volume fraction 0.226, p95 von Mises (first load, solid) 0.1524. Solid elements 1159 optimized vs 1159 baseline (delta 0, matched=True).
+- **chair_bone:** optimized binary compliance 4695, conventional baseline 10.04, baseline/optimized = 0.002, uniform-start compliance 125.9, binary volume fraction 0.086, p95 von Mises (first load, solid) 0.0238. Solid elements 3568 optimized vs 3568 baseline (delta 0, matched=True).
+- **lamp_stand:** optimized binary compliance 5.938, conventional baseline 29.27, baseline/optimized = 4.930, uniform-start compliance 91.83, binary volume fraction 0.169, p95 von Mises (first load, solid) 0.0694. Solid elements 904 optimized vs 904 baseline (delta 0, matched=True).
+- **bridge:** optimized binary compliance 11.33, conventional baseline 57.3, baseline/optimized = 5.055, uniform-start compliance 271.9, binary volume fraction 0.182, p95 von Mises (first load, solid) 0.0317. Solid elements 5588 optimized vs 5588 baseline (delta 0, matched=True).
 
 ## Lattice coupon
 

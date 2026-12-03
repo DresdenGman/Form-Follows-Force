@@ -80,10 +80,11 @@ def _scene_basics(width: int, height: int):
     scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
-    bg.inputs[0].default_value = (0.055, 0.05, 0.045, 1.0)
-    bg.inputs[1].default_value = 0.85
+    bg.inputs[0].default_value = (0.78, 0.76, 0.72, 1.0)
+    bg.inputs[1].default_value = 1.15
     scene.view_settings.view_transform = "Filmic"
     scene.view_settings.look = "Medium High Contrast"
+    scene.view_settings.exposure = 0.6
 
 
 def _add_lights(center: Vector, span: float) -> None:
@@ -98,10 +99,10 @@ def _add_lights(center: Vector, span: float) -> None:
         _look_at(obj, center)
         return obj
 
-    area("Key", center + Vector((span, -span * 1.3, span * 1.4)), 1800 * span, span * 0.8)
-    fill = area("Fill", center + Vector((-span * 1.2, -span * 0.4, span * 0.5)), 500 * span, span)
-    fill.data.color = (0.75, 0.85, 0.95)
-    area("Rim", center + Vector((-span * 0.2, span * 1.1, span * 0.9)), 900 * span, span * 0.4)
+    area("Key", center + Vector((span * 0.9, -span * 1.4, span * 1.6)), 6500 * span, span * 1.1)
+    fill = area("Fill", center + Vector((-span * 1.3, -span * 0.3, span * 0.7)), 2800 * span, span * 1.4)
+    fill.data.color = (0.82, 0.88, 0.98)
+    area("Rim", center + Vector((-span * 0.15, span * 1.3, span * 1.1)), 4200 * span, span * 0.55)
 
 
 def _floor(center: Vector, z: float, span: float) -> None:
@@ -111,7 +112,7 @@ def _floor(center: Vector, z: float, span: float) -> None:
     mat = bpy.data.materials.new("Floor")
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = (0.09, 0.08, 0.07, 1)
+    bsdf.inputs["Base Color"].default_value = (0.86, 0.84, 0.80, 1)
     bsdf.inputs["Roughness"].default_value = 0.85
     plane.data.materials.append(mat)
 
@@ -151,7 +152,46 @@ def _frame_object(obj, width, height, azimuth_deg, elevation_deg, margin=2.35):
     bpy.context.scene.render.resolution_y = height
 
 
-def render_one(stl: Path, png: Path, azimuth=38, elevation=16, width=1600, height=1200) -> None:
+def _magma(t: float) -> tuple[float, float, float, float]:
+    """A short black–purple–copper ramp. t is in [0, 1], already capped at p95."""
+    stops = (
+        (0.0, (0.08, 0.05, 0.12)),
+        (0.35, (0.45, 0.12, 0.35)),
+        (0.7, (0.85, 0.35, 0.12)),
+        (1.0, (0.98, 0.90, 0.55)),
+    )
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
+        if t <= b:
+            w = 0 if b == a else (t - a) / (b - a)
+            return tuple((1 - w) * x + w * y for x, y in zip(ca, cb)) + (1.0,)
+    return stops[-1][1] + (1.0,)
+
+
+def paint_stress(obj, npz_path: Path) -> None:
+    import numpy as np
+
+    data = np.load(npz_path)
+    vm = data["vm"]
+    p95 = float(data["p95"]) or 1.0
+    pitch = float(data["pitch"]) or 1.0
+    mesh = obj.data
+    attr = mesh.color_attributes.new(name="Col", type="FLOAT_COLOR", domain="POINT")
+    flat = []
+    shape = np.array(vm.shape) - 1
+    for vertex in mesh.vertices:
+        ijk = np.clip(np.floor(np.array(vertex.co) / pitch).astype(int), 0, shape)
+        value = float(vm[int(ijk[0]), int(ijk[1]), int(ijk[2])])
+        flat.extend(_magma(min(1.0, max(0.0, value / p95))))
+    attr.data.foreach_set("color", flat)
+    mat = obj.data.materials[0]
+    nodes = mat.node_tree.nodes
+    attr_node = nodes.new("ShaderNodeAttribute")
+    attr_node.attribute_name = "Col"
+    attr_node.attribute_type = "GEOMETRY"
+    mat.node_tree.links.new(attr_node.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+
+
+def render_one(stl: Path, png: Path, azimuth=38, elevation=16, width=1600, height=1200, stress: Path | None = None) -> None:
     _clear()
     _scene_basics(width, height)
     obj = _import_stl(stl)
@@ -162,6 +202,8 @@ def render_one(stl: Path, png: Path, azimuth=38, elevation=16, width=1600, heigh
         obj.data.materials.append(mat)
     for poly in obj.data.polygons:
         poly.use_smooth = True
+    if stress is not None and Path(stress).exists():
+        paint_stress(obj, Path(stress))
     _frame_object(obj, width, height, azimuth, elevation)
     png.parent.mkdir(parents=True, exist_ok=True)
     bpy.context.scene.render.filepath = str(png)

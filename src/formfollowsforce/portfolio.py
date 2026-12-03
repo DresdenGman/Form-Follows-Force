@@ -644,6 +644,14 @@ def _markdown(summary: dict) -> str:
         binary = row["analysis"]["binary"]["compliance"]
         base = row["baseline"]["compliance"]
         ratio = row["stiffness_ratio_baseline_over_optimized_binary"]
+        match = row.get("volume_match") or {}
+        match_txt = ""
+        if match:
+            match_txt = (
+                f" Solid elements {match.get('optimized_solid_elements')} optimized vs "
+                f"{match.get('baseline_solid_elements')} baseline"
+                f" (delta {match.get('delta_elements')}, matched={match.get('matched')})."
+            )
         lines.append(
             f"- **{name}:** optimized binary compliance {binary:.4g}, "
             f"conventional baseline {base:.4g}, "
@@ -651,6 +659,7 @@ def _markdown(summary: dict) -> str:
             f"uniform-start compliance {row['uniform_compliance']:.4g}, "
             f"binary volume fraction {row['analysis']['binary']['volume_fraction']:.3f}, "
             f"p95 von Mises (first load, solid) {row['analysis']['binary']['p95_von_mises_solid']:.4g}."
+            f"{match_txt}"
         )
     if "coupon" in summary:
         g = summary["coupon"]["gyroid"]
