@@ -80,11 +80,30 @@ def _scene_basics(width: int, height: int):
     scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
-    bg.inputs[0].default_value = (0.78, 0.76, 0.72, 1.0)
-    bg.inputs[1].default_value = 1.15
+    bg.inputs[0].default_value = (0.45, 0.45, 0.47, 1.0)
+    bg.inputs[1].default_value = 0.55
+    # Vertical gradient: darker overhead, lighter toward the floor.
+    nodes = world.node_tree.nodes
+    links = world.node_tree.links
+    coord = nodes.new("ShaderNodeTexCoord")
+    gradient = nodes.new("ShaderNodeTexGradient")
+    gradient.gradient_type = "LINEAR"
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.15
+    ramp.color_ramp.elements[0].color = (0.28, 0.28, 0.30, 1.0)
+    ramp.color_ramp.elements[1].position = 0.85
+    ramp.color_ramp.elements[1].color = (0.58, 0.57, 0.55, 1.0)
+    links.new(coord.outputs["Window"], gradient.inputs["Vector"])
+    links.new(gradient.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], bg.inputs["Color"])
     scene.view_settings.view_transform = "Filmic"
-    scene.view_settings.look = "Medium High Contrast"
-    scene.view_settings.exposure = 0.6
+    scene.view_settings.look = "Medium Contrast"
+    scene.view_settings.exposure = -0.35
+    eevee = getattr(scene, "eevee", None)
+    if eevee is not None and hasattr(eevee, "use_gtao"):
+        eevee.use_gtao = True
+        eevee.gtao_distance = 0.4
+        eevee.gtao_factor = 1.0
 
 
 def _add_lights(center: Vector, span: float) -> None:
@@ -99,10 +118,13 @@ def _add_lights(center: Vector, span: float) -> None:
         _look_at(obj, center)
         return obj
 
-    area("Key", center + Vector((span * 0.9, -span * 1.4, span * 1.6)), 6500 * span, span * 1.1)
-    fill = area("Fill", center + Vector((-span * 1.3, -span * 0.3, span * 0.7)), 2800 * span, span * 1.4)
-    fill.data.color = (0.82, 0.88, 0.98)
-    area("Rim", center + Vector((-span * 0.15, span * 1.3, span * 1.1)), 4200 * span, span * 0.55)
+    key = area("Key", center + Vector((span * 0.8, -span * 1.5, span * 1.5)), 1400 * span, span * 1.6)
+    key.data.use_shadow = True
+    fill = area("Fill", center + Vector((-span * 1.4, -span * 0.4, span * 0.6)), 500 * span, span * 2.0)
+    fill.data.color = (0.78, 0.84, 0.95)
+    fill.data.use_shadow = False
+    rim = area("Rim", center + Vector((-span * 0.2, span * 1.2, span * 1.0)), 700 * span, span * 0.8)
+    rim.data.use_shadow = False
 
 
 def _floor(center: Vector, z: float, span: float) -> None:
@@ -112,12 +134,12 @@ def _floor(center: Vector, z: float, span: float) -> None:
     mat = bpy.data.materials.new("Floor")
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = (0.86, 0.84, 0.80, 1)
+    bsdf.inputs["Base Color"].default_value = (0.50, 0.49, 0.47, 1)
     bsdf.inputs["Roughness"].default_value = 0.85
     plane.data.materials.append(mat)
 
 
-def _frame_object(obj, width, height, azimuth_deg, elevation_deg, margin=2.35):
+def _frame_object(obj, width, height, azimuth_deg, elevation_deg, margin=1.7):
     bpy.context.view_layer.update()
     corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
     mins = Vector((min(c[i] for c in corners) for i in range(3)))
@@ -167,6 +189,35 @@ def _magma(t: float) -> tuple[float, float, float, float]:
     return stops[-1][1] + (1.0,)
 
 
+def _sample_stress(vm, xyz):
+    """Trilinear sample that ignores void (zero) corners so the surface is not mottled."""
+    import numpy as np
+
+    x, y, z = (float(v) for v in xyz)
+    x = min(max(x, 0.0), vm.shape[0] - 1.001)
+    y = min(max(y, 0.0), vm.shape[1] - 1.001)
+    z = min(max(z, 0.0), vm.shape[2] - 1.001)
+    x0, y0, z0 = int(x), int(y), int(z)
+    x1, y1, z1 = min(x0 + 1, vm.shape[0] - 1), min(y0 + 1, vm.shape[1] - 1), min(z0 + 1, vm.shape[2] - 1)
+    xd, yd, zd = x - x0, y - y0, z - z0
+    corners = (
+        ((1 - xd) * (1 - yd) * (1 - zd), vm[x0, y0, z0]),
+        (xd * (1 - yd) * (1 - zd), vm[x1, y0, z0]),
+        ((1 - xd) * yd * (1 - zd), vm[x0, y1, z0]),
+        (xd * yd * (1 - zd), vm[x1, y1, z0]),
+        ((1 - xd) * (1 - yd) * zd, vm[x0, y0, z1]),
+        (xd * (1 - yd) * zd, vm[x1, y0, z1]),
+        ((1 - xd) * yd * zd, vm[x0, y1, z1]),
+        (xd * yd * zd, vm[x1, y1, z1]),
+    )
+    num = den = 0.0
+    for weight, value in corners:
+        if value > 0 and weight > 0:
+            num += weight * float(value)
+            den += weight
+    return num / den if den > 0 else 0.0
+
+
 def paint_stress(obj, npz_path: Path) -> None:
     import numpy as np
 
@@ -175,14 +226,24 @@ def paint_stress(obj, npz_path: Path) -> None:
     p95 = float(data["p95"]) or 1.0
     pitch = float(data["pitch"]) or 1.0
     mesh = obj.data
+    n = len(mesh.vertices)
+    colors = np.zeros((n, 4))
+    for i, vertex in enumerate(mesh.vertices):
+        value = _sample_stress(vm, np.array(vertex.co) / pitch)
+        colors[i] = _magma(min(1.0, max(0.0, value / p95)))
+    neighbors = [[] for _ in range(n)]
+    for edge in mesh.edges:
+        a, b = int(edge.vertices[0]), int(edge.vertices[1])
+        neighbors[a].append(b)
+        neighbors[b].append(a)
+    for _ in range(8):
+        nxt = colors.copy()
+        for i, nbrs in enumerate(neighbors):
+            if nbrs:
+                nxt[i] = 0.45 * colors[i] + 0.55 * colors[nbrs].mean(axis=0)
+        colors = nxt
     attr = mesh.color_attributes.new(name="Col", type="FLOAT_COLOR", domain="POINT")
-    flat = []
-    shape = np.array(vm.shape) - 1
-    for vertex in mesh.vertices:
-        ijk = np.clip(np.floor(np.array(vertex.co) / pitch).astype(int), 0, shape)
-        value = float(vm[int(ijk[0]), int(ijk[1]), int(ijk[2])])
-        flat.extend(_magma(min(1.0, max(0.0, value / p95))))
-    attr.data.foreach_set("color", flat)
+    attr.data.foreach_set("color", colors.ravel())
     mat = obj.data.materials[0]
     nodes = mat.node_tree.nodes
     attr_node = nodes.new("ShaderNodeAttribute")
@@ -264,7 +325,7 @@ def render_hero(root: Path, jobs: list[dict], png: Path) -> None:
     bpy.context.collection.objects.link(cam)
     bpy.context.view_layer.update()
     radius = max((maxs - mins).length * 0.58, 1.0)
-    dist = radius / max(math.sin(cam_data.angle_y / 2.0), 0.2) * 0.92
+    dist = radius / max(math.sin(cam_data.angle_y / 2.0), 0.2) * 0.72
     cam.location = center + Vector((dist * 0.22, -dist * 0.86, dist * 0.42))
     _look_at(cam, center + Vector((0, 0, span * 0.02)))
     bpy.context.scene.camera = cam

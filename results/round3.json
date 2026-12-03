@@ -1,0 +1,144 @@
+{
+  "binary_vs_intermediate": [
+    {
+      "design": "chair_bone",
+      "intermediate_compliance": 1.1857403962077868,
+      "binary_compliance": 0.4728054332247068,
+      "binary_over_intermediate": 0.3987427895151624,
+      "reported_field": "binary"
+    },
+    {
+      "design": "chair_profile",
+      "intermediate_compliance": 47.54932428372524,
+      "binary_threshold_0.5_compliance": 37.3210220489536,
+      "binary_over_intermediate": 0.7848906921633692,
+      "binary_solid_elements": 1159,
+      "p95_von_mises_binary_case0": 0.16049794506812312
+    },
+    {
+      "design": "lamp_stand",
+      "intermediate_compliance": 10.110091989370328,
+      "binary_threshold_0.5_compliance": 5.937773544409747,
+      "binary_over_intermediate": 0.5873115250239735,
+      "binary_solid_elements": 904,
+      "p95_von_mises_binary_case0": 0.08069695163477314
+    },
+    {
+      "design": "bridge",
+      "intermediate_compliance": 11.464520492866551,
+      "binary_threshold_0.5_compliance": 11.359614096674811,
+      "binary_over_intermediate": 0.9908494737082972,
+      "binary_solid_elements": 5574,
+      "p95_von_mises_binary_case0": 0.03173694928429958
+    }
+  ],
+  "dimensional": {
+    "material": {
+      "name": "UltiMaker PLA",
+      "source": "UltiMaker PLA TDS v5.00, 20 April 2022, ASTM D3039, 100% infill printed coupons",
+      "url": "https://um-support-files.ultimaker.com/materials/2.85mm/tds/PLA/Ultimaker-PLA-TDS-v5.00.pdf",
+      "young_mpa": 3250.0,
+      "yield_xy_mpa": 52.5,
+      "break_z_mpa": 33.1,
+      "young_note": "Nominal Young's modulus is the datasheet XY typical value, 3250 MPa. The same sheet lists 3292 MPa (YZ) and 3071 MPa (Z). Not measured here.",
+      "strength_note": "Nominal in-plane yield is 52.5 MPa (XY tensile stress at yield). The Z tensile stress at break on the same sheet is 33.1 MPa, and upright coupons showed no yield. p95 von Mises is compared with both. Isotropic linear elasticity does not model print layers.",
+      "assumption": "Isotropic linear elasticity at the nominal XY modulus. Not a measurement."
+    },
+    "designs": {
+      "chair_bone": {
+        "deflection_mm": 0.00024756473271171777,
+        "p95_von_mises_mpa": 0.010120662887577105,
+        "buckling_load_factor": 22026.00654479823,
+        "buckling_load_n": 432002.6741650911,
+        "buckling_load_g": 44052013.08959646,
+        "element_size_mm": 3.75,
+        "force_n": 19.6133,
+        "force_g": 2000.0,
+        "young_mpa": 3250.0,
+        "load": "2000 g on the seat, sit load case only, scale model",
+        "compliance_sit": 0.15383414213437108,
+        "lambda_unit": 9.452366203954131,
+        "domain_mm": [
+          135.0,
+          90.0,
+          180.0
+        ],
+        "binary_compliance_both_cases": 0.4728054332247068,
+        "intermediate_compliance_both_cases": 1.1857403962077868
+      },
+      "chair_profile": {
+        "deflection_mm": 1.292474114048846e-05,
+        "p95_von_mises_mpa": 0.22220430677679665,
+        "element_size_mm": 2.0238095238095237,
+        "thickness_mm": 7.0,
+        "force_n": 19.6133,
+        "force_g": 2000.0,
+        "young_mpa": 3250.0,
+        "note": "Plane-stress side frame. One frame of the stated thickness, not the pair.",
+        "load": "2000 g sit load on one 7 mm thick side frame",
+        "compliance_sit": 7.4076925350095415
+      },
+      "lamp_stand": {
+        "deflection_mm": 0.0003079191619046437,
+        "p95_von_mises_mpa": 0.00834644630477617,
+        "buckling_load_factor": 2494.0656268328253,
+        "buckling_load_n": 7337.5286038140375,
+        "buckling_load_g": 748219.6880498476,
+        "element_size_mm": 5.333333333333333,
+        "force_n": 2.941995,
+        "force_g": 300.0,
+        "young_mpa": 3250.0,
+        "load": "300 g on the top mount, weight load case, stand only",
+        "lambda_unit": 0.07937230460856531,
+        "stand_height_mm": 160.0
+      },
+      "bridge": {
+        "deflection_mm": 0.012954237067723542,
+        "p95_von_mises_mpa": 0.1729073076104869,
+        "buckling_load_factor": 235.01935747883041,
+        "buckling_load_n": 11523.76291009886,
+        "buckling_load_g": 1175096.787394152,
+        "element_size_mm": 3.0,
+        "force_n": 49.033249999999995,
+        "force_g": 5000.0,
+        "young_mpa": 3250.0,
+        "load": "5000 g uniform on the deck, scale model span 240 mm",
+        "lambda_unit": 0.39397480034526017,
+        "mesh": "full binary skeleton",
+        "span_mm": 240.0
+      }
+    }
+  },
+  "chair_trials": [
+    {
+      "threshold": 0.3,
+      "load_path": false,
+      "solid_elements": 6098,
+      "rejected": "load path"
+    },
+    {
+      "threshold": 0.4,
+      "load_path": false,
+      "solid_elements": 5882,
+      "rejected": "load path"
+    },
+    {
+      "threshold": 0.5,
+      "load_path": false,
+      "solid_elements": 5672,
+      "rejected": "load path"
+    },
+    {
+      "threshold": 0.6,
+      "load_path": false,
+      "solid_elements": 5492,
+      "rejected": "load path"
+    },
+    {
+      "threshold": 0.7,
+      "load_path": false,
+      "solid_elements": 5318,
+      "rejected": "load path"
+    }
+  ]
+}

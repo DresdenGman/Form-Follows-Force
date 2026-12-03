@@ -114,14 +114,17 @@ fixed. Load cases: a distributed seat force, and the same force plus a push
 on the backrest. The mesh is an extrusion into two side frames. Reported
 compliance is per unit thickness and is the sum of the load cases.
 \item Bone chair. The same idea in three dimensions, with symmetry across the
-width. Coarse mesh ($22\times 16\times 28$ in the full run).
+width. The reported mesh is the binary field on $36\times 24\times 48$
+elements, after a high-beta continuation and a one-element face dilation
+that keeps necks from staying one element thick.
 \item Lamp stand. A tapered column. Vertical shade weight, plus a second case
 with a lateral component. The shade is a gyroid sheet in a flared drum, not
 a SIMP result. A separate coupon compares a gyroid cube with a Cartesian
 strut cube in compression.
-\item Bridge model. Passive deck. Abutments fixed. A uniform deck load and a
-quarter-span patch. Span of the scale mesh is 240~mm; a 5~m file is a
-coordinate scaling. It is not a designed footbridge.
+\item Bridge model. One passive deck element. Left abutment fixed, right a
+roller. Loads: uniform deck, half span, midspan patch. The scale span is
+240~mm on an $80\times 16\times 24$ mesh. A 5~m file is a coordinate scaling.
+It is not a designed footbridge.
 \end{itemize}
 
 Conventional baselines --- a rectangular frame, a straight column, a
@@ -137,12 +140,30 @@ ratios, when the run has defined them, are \texttt{\textbackslash ChairFrameRati
 \texttt{\textbackslash ChairBoneRatio}, \texttt{\textbackslash LampStandRatio},
 and \texttt{\textbackslash BridgeRatio}.
 
+\section{Scale-model units}
+The nondimensional solves use $E=1$, element size $1$, and total force $1$.
+Physical deflection, stress, and the buckling factor follow from $K\propto E h$
+and $\sigma\propto F/h^{2}$. The modulus is the UltiMaker PLA datasheet XY
+typical value, 3250~MPa (TDS v5.00, 20 April 2022, ASTM D3039, 100\% infill).
+It is nominal. It was not measured on these models. The same sheet lists an
+in-plane yield of 52.5~MPa and a Z-direction break stress of 33.1~MPa.
+
+On the scale models the simulated p95 von Mises stresses under the stated
+test loads (2~kg on the bone-chair seat, 300~g on the lamp mount, 5~kg
+uniform on the 240~mm bridge deck) are 0.010, 0.008, and 0.173~MPa.
+Linearized buckling factors for those same loads are about $2.2\times 10^{4}$,
+$2.5\times 10^{3}$, and $2.4\times 10^{2}$. The bridge factor is from the
+full binary skeleton. The lamp stand was not thickened, because 300~g is
+not near its critical load. These are simulations.
+
 \section{Limitations}
-Linear elasticity, small displacements, no buckling, no contact, no
-self-weight inside the optimizer, no fatigue, no layer-line anisotropy.
-Three-dimensional meshes are coarse. The graded gyroid does not inherit the
-homogenized stiffness of the density field it was painted onto. Point-load
-von Mises peaks are not failure predictions. Full-size geometry was not
+Linear elasticity, small displacements, no contact, no self-weight inside
+the optimizer, no fatigue, no layer-line anisotropy. Buckling is a
+post-check, not a constraint inside the design loop. The bone-chair binary
+field is stiffer than its intermediate projection because the printable
+field was dilated. Three-dimensional meshes are still coarse relative to a
+printed layer. The graded gyroid does not inherit the homogenized stiffness
+of the density field it was painted onto. Full-size geometry was not
 re-optimized and must not be built.
 
 \section{Physical tests}

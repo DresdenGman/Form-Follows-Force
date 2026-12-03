@@ -154,6 +154,12 @@ Linearized buckling is Kφ = λ(−Kg)φ with Kg integrated at 2×2×2 Gauss poi
 
 A solid cantilever of fixed physical size 1×0.4×0.4 is reanalyzed at three element sizes in `results/convergence.json`. That is the mesh-convergence note for the 3-D kernel. The chair and bridge compliances are for their own meshes; they are not the same object at two resolutions.
 
+## 7c. Round 3: the binary chair, and units
+
+The reported bone chair is the binary field. Continuation starts from a one-voxel face dilation of the round-2 threshold (a neck that was one element becomes about three) and stops at β = 8, where the eroded design is still connected. Thresholds that leave a loaded node off the solid, or that do not face-connect that load to a support, are rejected. The kept field is re-solved. On this run the binary compliance is 0.473 and the intermediate compliance is 1.186. The matched four-leg baseline, grown until it has the same 10158 solid elements, has compliance 2.610.
+
+Physical numbers use UltiMaker PLA TDS v5.00 (20 April 2022): nominal XY modulus 3250 MPa, not a measurement of these models. For the unit-load 3-D kernel, δ = c F / (E h), σ = σ_unit F / h², and λ = λ_unit E h² / F. The lamp stand's unit-load factor 0.079 becomes 2494 under a 300 g mount load, which is why the stand was not redesigned. The bridge factor 0.394 is from inverse iteration on the full 80×16×24 binary skeleton.
+
 ## 8. Decisions log
 
 | Choice | Why | What it costs |

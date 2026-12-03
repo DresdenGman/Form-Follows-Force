@@ -14,7 +14,7 @@ Published targets are Andreassen et al. 2011, Figure 3, 60×20, volume fraction 
 ## Designs
 
 - **chair_profile:** optimized binary compliance 37.32, conventional baseline 199.3, baseline/optimized = 5.339, uniform-start compliance 190.5, binary volume fraction 0.226, p95 von Mises (first load, solid) 0.1524. Solid elements 1159 optimized vs 1159 baseline (delta 0, matched=True).
-- **chair_bone:** optimized binary compliance 4695, conventional baseline 10.04, baseline/optimized = 0.002, uniform-start compliance 125.9, binary volume fraction 0.086, p95 von Mises (first load, solid) 0.0238. Solid elements 3568 optimized vs 3568 baseline (delta 0, matched=True).
+- **chair_bone:** optimized binary compliance 0.4728, conventional baseline 2.61, baseline/optimized = 5.521, uniform-start compliance 9.39, binary volume fraction 0.245, p95 von Mises (first load, solid) 0.007256. Solid elements 10158 optimized vs 10158 baseline (delta 0, matched=True).
 - **lamp_stand:** optimized binary compliance 5.938, conventional baseline 29.27, baseline/optimized = 4.930, uniform-start compliance 91.83, binary volume fraction 0.169, p95 von Mises (first load, solid) 0.0694. Solid elements 904 optimized vs 904 baseline (delta 0, matched=True).
 - **bridge:** optimized binary compliance 11.33, conventional baseline 57.3, baseline/optimized = 5.055, uniform-start compliance 271.9, binary volume fraction 0.182, p95 von Mises (first load, solid) 0.0317. Solid elements 5588 optimized vs 5588 baseline (delta 0, matched=True).
 
@@ -23,5 +23,14 @@ Published targets are Andreassen et al. 2011, Figure 3, 60×20, volume fraction 
 - Gyroid compliance 1.714e+06 at volume fraction 0.358.
 - Cartesian grid compliance 7.428e+05 at volume fraction 0.623.
 
-All values are nondimensional (E0 = 1) unless a mesh report says millimeters.
+All values above are nondimensional (E0 = 1) unless a mesh report says millimeters.
+
+## Scale-model units
+
+Nominal material: UltiMaker PLA, TDS v5.00 (20 April 2022), XY tensile modulus 3250 MPa, XY yield 52.5 MPa, Z break 33.1 MPa. Not measured on these models. δ = c F / (E h) and λ = λ_unit E h² / F for the 3-D kernel.
+
+- Bone chair, 135×90×180 mm, 2000 g on the seat: deflection 0.00025 mm, p95 von Mises 0.010 MPa, buckling factor 22026.
+- Lamp stand, 160 mm, 300 g on the mount: deflection 0.00031 mm, p95 von Mises 0.008 MPa, buckling factor 2494. The unit-load factor was 0.079. No thickening.
+- Bridge, 240 mm span, 5000 g uniform on the deck: deflection 0.013 mm, p95 von Mises 0.173 MPa, buckling factor 235 on the full 80×16×24 binary skeleton.
+- Rib frame, one 7 mm side, 2000 g sit: deflection 0.000013 mm, p95 von Mises 0.222 MPa. Plane stress.
 

@@ -21,16 +21,24 @@ Half MBB beam, \(60 \times 20\), volume fraction \(0.5\), penalization \(3\), fi
 
 Binary reanalysis against a conventional layout of matched solid volume, same mesh and loads. A ratio above 1 means the optimized design had lower compliance **in that linear model**. It is not a measured weight saving. Full table: [`results/SUMMARY.md`](results/SUMMARY.md).
 
-| Design | Elements | Optimized binary | Baseline | Ratio | Solid elements |
-| --- | --- | ---: | ---: | ---: | --- |
-| Chair side frame | 64×84 | 37.32 | 199.3 | 5.34 | 1159 = 1159 |
-| Bone chair | 36×24×48 | 4695 | 10.04 | 0.002 | 3568 = 3568 |
-| Lamp stand | 14×14×30 | 5.94 | 29.27 | 4.93 | 904 = 904 |
-| Bridge | 80×16×24 | 11.33 | 57.30 | 5.06 | 5588 = 5588 |
+| Design | Elements | Intermediate | Binary (reported) | Baseline | Ratio | Solids |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Chair side frame | 64×84 | 47.55 | 37.32 | 199.3 | 5.34 | 1159 = 1159 |
+| Bone chair | 36×24×48 | 1.186 | 0.473 | 2.610 | 5.52 | 10158 = 10158 |
+| Lamp stand | 14×14×30 | 10.11 | 5.94 | 29.27 | 4.93 | 904 = 904 |
+| Bridge | 80×16×24 | 11.46 | 11.36 | 57.30 | 5.06 | 5588 = 5588 |
 
-Counts are exactly matched. A ratio above 1 means the optimized binary design had lower compliance in that linear model. The bone-chair ratio is below 1: its intermediate-field compliance is 2.12, but a hard threshold at 0.5 cuts a few joints and the binary structure is much more flexible than the four-leg baseline. The bridge binary and intermediate compliances agree (11.33 and 11.46). Nondimensional, \(E_0 = 1\).
+The reported design is the binary one. For the bone chair that field is a 0.4 threshold of the continued density, face-dilated by one element so a one-element neck becomes about three elements thick, then re-solved. Its binary compliance (0.473, both load cases) is below its intermediate compliance (1.186). Round 2's hard 0.5 cut of the thinner field was 4695. Nondimensional, \(E_0 = 1\).
 
-Lamp-stand buckling factor under its vertical load: **0.079**. Bridge buckling factor under the uniform deck load, on a connectivity-preserving 2× pool of the design: **0.287**. A solid cantilever of fixed size 1×0.4×0.4 converges under refinement: compliance 163.5, 169.1, 170.8 at element sizes 0.1, 0.05, 0.025 (`results/convergence.json`).
+Scale-model loads use UltiMaker PLA at the datasheet XY modulus, **3250 MPa**, a nominal printed-coupon value, not a measurement of these models ([TDS v5.00](https://um-support-files.ultimaker.com/materials/2.85mm/tds/PLA/Ultimaker-PLA-TDS-v5.00.pdf)). Nominal yield on that sheet is 52.5 MPa (XY); the Z break stress is 33.1 MPa.
+
+| Scale model | Test load | Deflection | p95 von Mises | Buckling factor |
+| --- | --- | ---: | ---: | ---: |
+| Bone chair, 135×90×180 mm | 2000 g on the seat | 0.00025 mm | 0.010 MPa | 22026 |
+| Lamp stand, 160 mm | 300 g on the mount | 0.00031 mm | 0.008 MPa | 2494 |
+| Bridge, 240 mm span | 5000 g uniform on the deck | 0.013 mm | 0.173 MPa | 235 |
+
+The lamp-stand factor under the old unit load was 0.079. Under 300 g it is 2494, so the stand was not thickened. The bridge factor is from the full 80×16×24 binary skeleton. All three p95 stresses are far below both 52.5 MPa and 33.1 MPa. Deflections are work-equivalent motion in the isotropic linear model. A solid cantilever of fixed size 1×0.4×0.4 still converges under refinement: compliance 163.5, 169.1, 170.8 at element sizes 0.1, 0.05, 0.025 (`results/convergence.json`).
 
 A gyroid coupon and a Cartesian strut coupon were compressed on the same grid. The grid was stiffer (compliance \(7.43\times 10^5\) at volume fraction 0.62, versus \(1.71\times 10^6\) at volume fraction 0.36). Per solid element the grid was also stiffer (204 versus 821). At this resolution the gyroid did not win. The volumes were not matched tightly enough to call it a materials result; it is recorded so the miss is visible.
 
