@@ -51,6 +51,18 @@ def repair(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     mesh.merge_vertices()
     mesh.update_faces(mesh.unique_faces() & mesh.nondegenerate_faces())
     mesh.remove_unreferenced_vertices()
+    # Peeling a voxel solid to an exact element count leaves enclosed crumbs.
+    # Marching cubes turns each crumb into its own shell, which reads as
+    # speckle. Shells smaller than 2% of the largest one are dropped.
+    parts = mesh.split(only_watertight=False)
+    if len(parts) > 1:
+        largest = max(len(part.faces) for part in parts)
+        kept = [part for part in parts if len(part.faces) >= max(64, int(0.02 * largest))]
+        if kept:
+            mesh = trimesh.util.concatenate(kept)
+            mesh.merge_vertices()
+            mesh.update_faces(mesh.unique_faces() & mesh.nondegenerate_faces())
+            mesh.remove_unreferenced_vertices()
     trimesh.repair.fix_winding(mesh)
     trimesh.repair.fix_normals(mesh, multibody=True)
     if not mesh.is_watertight:

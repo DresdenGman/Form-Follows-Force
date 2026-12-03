@@ -50,12 +50,16 @@ def _import_stl(path: Path):
     return created[0]
 
 
-def _bone_material(name: str, color=(0.78, 0.67, 0.52, 1.0)):
+def _bone_material(name: str, color=(0.84, 0.66, 0.46, 1.0)):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     bsdf.inputs["Base Color"].default_value = color
-    bsdf.inputs["Roughness"].default_value = 0.42
+    bsdf.inputs["Roughness"].default_value = 0.35
+    if "Transmission Weight" in bsdf.inputs:
+        bsdf.inputs["Transmission Weight"].default_value = 0.0
+    elif "Transmission" in bsdf.inputs:
+        bsdf.inputs["Transmission"].default_value = 0.0
     if "Specular IOR Level" in bsdf.inputs:
         bsdf.inputs["Specular IOR Level"].default_value = 0.25
     elif "Specular" in bsdf.inputs:
@@ -80,30 +84,15 @@ def _scene_basics(width: int, height: int):
     scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
-    bg.inputs[0].default_value = (0.45, 0.45, 0.47, 1.0)
-    bg.inputs[1].default_value = 0.55
-    # Vertical gradient: darker overhead, lighter toward the floor.
-    nodes = world.node_tree.nodes
-    links = world.node_tree.links
-    coord = nodes.new("ShaderNodeTexCoord")
-    gradient = nodes.new("ShaderNodeTexGradient")
-    gradient.gradient_type = "LINEAR"
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.15
-    ramp.color_ramp.elements[0].color = (0.28, 0.28, 0.30, 1.0)
-    ramp.color_ramp.elements[1].position = 0.85
-    ramp.color_ramp.elements[1].color = (0.58, 0.57, 0.55, 1.0)
-    links.new(coord.outputs["Window"], gradient.inputs["Vector"])
-    links.new(gradient.outputs["Fac"], ramp.inputs["Fac"])
-    links.new(ramp.outputs["Color"], bg.inputs["Color"])
+    # Flat mid-grey. A window-space gradient plus a bright world reads as haze.
+    bg.inputs[0].default_value = (0.40, 0.40, 0.42, 1.0)
+    bg.inputs[1].default_value = 0.25
     scene.view_settings.view_transform = "Filmic"
-    scene.view_settings.look = "Medium Contrast"
-    scene.view_settings.exposure = -0.35
+    scene.view_settings.look = "Medium High Contrast"
+    scene.view_settings.exposure = 0.15
     eevee = getattr(scene, "eevee", None)
     if eevee is not None and hasattr(eevee, "use_gtao"):
-        eevee.use_gtao = True
-        eevee.gtao_distance = 0.4
-        eevee.gtao_factor = 1.0
+        eevee.use_gtao = False
 
 
 def _add_lights(center: Vector, span: float) -> None:
@@ -118,13 +107,24 @@ def _add_lights(center: Vector, span: float) -> None:
         _look_at(obj, center)
         return obj
 
-    key = area("Key", center + Vector((span * 0.8, -span * 1.5, span * 1.5)), 1400 * span, span * 1.6)
+    key = area("Key", center + Vector((span * 0.55, -span * 1.15, span * 1.35)), 4200 * span, span * 0.38)
     key.data.use_shadow = True
-    fill = area("Fill", center + Vector((-span * 1.4, -span * 0.4, span * 0.6)), 500 * span, span * 2.0)
-    fill.data.color = (0.78, 0.84, 0.95)
+    key.data.color = (1.0, 0.95, 0.88)
+    fill = area("Fill", center + Vector((-span * 1.2, -span * 0.35, span * 0.45)), 280 * span, span * 1.8)
+    fill.data.color = (0.75, 0.82, 0.95)
     fill.data.use_shadow = False
-    rim = area("Rim", center + Vector((-span * 0.2, span * 1.2, span * 1.0)), 700 * span, span * 0.8)
+    rim = area("Rim", center + Vector((-span * 0.35, span * 1.15, span * 0.85)), 2600 * span, span * 0.28)
+    rim.data.color = (0.85, 0.90, 1.0)
     rim.data.use_shadow = False
+    sun_data = bpy.data.lights.new("Sun", "SUN")
+    sun_data.energy = 2.8
+    sun_data.angle = 0.06
+    sun_data.color = (1.0, 0.96, 0.90)
+    sun_data.use_shadow = True
+    sun = bpy.data.objects.new("Sun", sun_data)
+    bpy.context.collection.objects.link(sun)
+    sun.location = center + Vector((span * 0.4, -span * 0.8, span * 1.6))
+    _look_at(sun, center)
 
 
 def _floor(center: Vector, z: float, span: float) -> None:
@@ -275,9 +275,9 @@ def render_hero(root: Path, jobs: list[dict], png: Path) -> None:
     _clear()
     _scene_basics(1920, 1080)
     colors = [
-        (0.80, 0.70, 0.56, 1.0),
-        (0.72, 0.78, 0.74, 1.0),
-        (0.78, 0.62, 0.48, 1.0),
+        (0.84, 0.66, 0.46, 1.0),
+        (0.62, 0.70, 0.66, 1.0),
+        (0.78, 0.55, 0.40, 1.0),
     ]
     objects = []
     cursor = 0.0

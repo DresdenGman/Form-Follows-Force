@@ -38,7 +38,13 @@ Scale-model loads use UltiMaker PLA at the datasheet XY modulus, **3250 MPa**, a
 | Lamp stand, 160 mm | 300 g on the mount | 0.00031 mm | 0.008 MPa | 2494 |
 | Bridge, 240 mm span | 5000 g uniform on the deck | 0.013 mm | 0.173 MPa | 235 |
 
-The lamp-stand factor under the old unit load was 0.079. Under 300 g it is 2494, so the stand was not thickened. The bridge factor is from the full 80×16×24 binary skeleton. All three p95 stresses are far below both 52.5 MPa and 33.1 MPa. Deflections are work-equivalent motion in the isotropic linear model. A solid cantilever of fixed size 1×0.4×0.4 still converges under refinement: compliance 163.5, 169.1, 170.8 at element sizes 0.1, 0.05, 0.025 (`results/convergence.json`).
+The deflection formula for the 3-D kernel is δ = c F / (E h), with h the element size and c the compliance of the load being scaled. A 48×4×4 solid cantilever in that kernel lands within 4% of P L³ / (3 E I); the test is `tests/test_round3_binary_units.py`.
+
+The bone-chair row uses the sit case, c = 0.153834, h = 3.75 mm, F = 19.6133 N, E = 3250 MPa:
+
+δ = 0.153834 × 19.6133 / (3.25×10⁹ × 0.00375) = 0.000248 mm.
+
+The binary compliance 0.473 adds the sit case and the sit-and-lean case. The same formula with that sum and F = 19.6 N is about 0.00076 mm, which is not the deflection under a 2 kg sit. Lamp weight case: c = 1.814, h = 5.333 mm, F = 2.942 N, unit-load factor 0.07937 → physical factor 2494 (the summed binary compliance 5.938 is not this deflection). Bridge uniform case: c = 2.576, h = 3 mm, F = 49.033 N, unit-load factor 0.39397 → physical factor 235. The stand was not thickened. All three p95 stresses are far below both 52.5 MPa and 33.1 MPa. A solid cantilever of fixed size 1×0.4×0.4 still converges under refinement: compliance 163.5, 169.1, 170.8 at element sizes 0.1, 0.05, 0.025 (`results/convergence.json`).
 
 A gyroid coupon and a Cartesian strut coupon were compressed on the same grid. The grid was stiffer (compliance \(7.43\times 10^5\) at volume fraction 0.62, versus \(1.71\times 10^6\) at volume fraction 0.36). Per solid element the grid was also stiffer (204 versus 821). At this resolution the gyroid did not win. The volumes were not matched tightly enough to call it a materials result; it is recorded so the miss is visible.
 

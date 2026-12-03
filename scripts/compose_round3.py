@@ -9,7 +9,7 @@ ROOT = Path("/workspace")
 RENDERS = ROOT / "media" / "renders"
 
 PAIRS = [
-    ("chair_bone_scale.png", "chair_bone_baseline_scale.png", "chair_bone_compare.png", "Bone chair", "10158 = 10158"),
+    ("chair_bone_scale.png", "chair_bone_baseline_scale.png", "chair_bone_compare.png", "Bone chair", "FEA solids 10158 = 10158; baseline picture is smoothed"),
     ("bridge_scale.png", "bridge_baseline_scale.png", "bridge_compare.png", "Bridge", "5588 = 5588"),
     ("lamp_scale.png", "lamp_baseline_scale.png", "lamp_compare.png", "Lamp", "stand 904 = 904; shade unchanged"),
     ("chair_rib_scale.png", "chair_rib_baseline_scale.png", "chair_rib_compare.png", "Rib chair", "1159 = 1159"),

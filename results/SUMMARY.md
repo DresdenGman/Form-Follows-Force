@@ -29,7 +29,7 @@ All values above are nondimensional (E0 = 1) unless a mesh report says millimete
 
 Nominal material: UltiMaker PLA, TDS v5.00 (20 April 2022), XY tensile modulus 3250 MPa, XY yield 52.5 MPa, Z break 33.1 MPa. Not measured on these models. δ = c F / (E h) and λ = λ_unit E h² / F for the 3-D kernel.
 
-- Bone chair, 135×90×180 mm, 2000 g on the seat: deflection 0.00025 mm, p95 von Mises 0.010 MPa, buckling factor 22026.
+- Bone chair, 135×90×180 mm, 2000 g on the seat. Sit-case compliance c = 0.153834, h = 3.75 mm, F = 19.6133 N. δ = c F / (E h) = 0.000248 mm. p95 von Mises 0.010 MPa. Buckling factor 22026. The summed binary compliance 0.473 is not this deflection; the same formula with 0.473 and F = 19.6 N is about 0.00076 mm.
 - Lamp stand, 160 mm, 300 g on the mount: deflection 0.00031 mm, p95 von Mises 0.008 MPa, buckling factor 2494. The unit-load factor was 0.079. No thickening.
 - Bridge, 240 mm span, 5000 g uniform on the deck: deflection 0.013 mm, p95 von Mises 0.173 MPa, buckling factor 235 on the full 80×16×24 binary skeleton.
 - Rib frame, one 7 mm side, 2000 g sit: deflection 0.000013 mm, p95 von Mises 0.222 MPa. Plane stress.

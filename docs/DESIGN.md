@@ -158,7 +158,23 @@ A solid cantilever of fixed physical size 1×0.4×0.4 is reanalyzed at three ele
 
 The reported bone chair is the binary field. Continuation starts from a one-voxel face dilation of the round-2 threshold (a neck that was one element becomes about three) and stops at β = 8, where the eroded design is still connected. Thresholds that leave a loaded node off the solid, or that do not face-connect that load to a support, are rejected. The kept field is re-solved. On this run the binary compliance is 0.473 and the intermediate compliance is 1.186. The matched four-leg baseline, grown until it has the same 10158 solid elements, has compliance 2.610.
 
-Physical numbers use UltiMaker PLA TDS v5.00 (20 April 2022): nominal XY modulus 3250 MPa, not a measurement of these models. For the unit-load 3-D kernel, δ = c F / (E h), σ = σ_unit F / h², and λ = λ_unit E h² / F. The lamp stand's unit-load factor 0.079 becomes 2494 under a 300 g mount load, which is why the stand was not redesigned. The bridge factor 0.394 is from inverse iteration on the full 80×16×24 binary skeleton.
+Physical numbers use UltiMaker PLA TDS v5.00 (20 April 2022): nominal XY modulus 3250 MPa, not a measurement of these models. For the unit-load 3-D kernel (E = 1, element size h = 1, total force 1)
+
+    δ = c · F / (E · h)
+
+with c the compliance of the load case being scaled, F the physical force, and h the element size. A 48×4×4 solid cantilever, fixed at one end and loaded across the free face, is solved in that same kernel and passed through the same function. Its tip deflection is 96.4% of the Euler–Bernoulli value P L³ / (3 E I) (`tests/test_round3_binary_units.py`). The formula is not fitted to that bar.
+
+The bone-chair number uses the **sit** case only, not the sum of sit and sit-and-lean:
+
+- c = 0.153834 (work-equivalent seat displacement under a unit sit load)
+- h = 3.75 mm (135 mm depth / 36 elements)
+- F = 2 × 9.80665 = 19.6133 N
+- E = 3.25×10⁹ Pa
+- δ = 0.153834 × 19.6133 / (3.25×10⁹ × 0.00375) = 2.48×10⁻⁴ mm
+
+The binary compliance 0.473 is the sum of the two load cases. Putting that sum into the same formula with F = 19.6 N gives about 7.6×10⁻⁴ mm. That is a different quantity: it is not the deflection under a 2 kg sit. Lamp weight case: c = 1.81417, h = 160/30 = 5.333 mm, F = 0.300 × 9.80665 = 2.9420 N, unit-load buckling factor 0.07937, physical factor 2494. The stand's summed binary compliance is 5.938; that sum is not the 300 g deflection. Bridge uniform case: c = 2.57588, h = 240/80 = 3 mm, F = 5 × 9.80665 = 49.033 N, unit-load factor 0.39397, physical factor 235. The three-case binary compliance is 11.36 and is not this deflection. The lamp stand was not redesigned. The bridge factor is from inverse iteration on the full 80×16×24 binary skeleton.
+
+Next round, not this one: the bone chair is still blobby. A higher resolution or a smaller length-scale filter is what would make the members skeletal.
 
 ## 8. Decisions log
 
