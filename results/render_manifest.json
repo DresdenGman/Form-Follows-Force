@@ -1,0 +1,88 @@
+{
+  "stills": [
+    {
+      "stl": "models/chair_rib_scale.stl",
+      "png": "chair_rib_scale.png",
+      "azimuth": 48,
+      "elevation": 12
+    },
+    {
+      "stl": "models/chair_rib_baseline_scale.stl",
+      "png": "chair_rib_baseline_scale.png",
+      "azimuth": 48,
+      "elevation": 12
+    },
+    {
+      "stl": "models/chair_bone_scale.stl",
+      "png": "chair_bone_scale.png",
+      "azimuth": 36,
+      "elevation": 16
+    },
+    {
+      "stl": "models/chair_bone_baseline_scale.stl",
+      "png": "chair_bone_baseline_scale.png",
+      "azimuth": 36,
+      "elevation": 16
+    },
+    {
+      "stl": "models/lamp_scale.stl",
+      "png": "lamp_scale.png",
+      "azimuth": 28,
+      "elevation": 14
+    },
+    {
+      "stl": "models/lamp_baseline_scale.stl",
+      "png": "lamp_baseline_scale.png",
+      "azimuth": 28,
+      "elevation": 14
+    },
+    {
+      "stl": "models/lamp_voronoi_scale.stl",
+      "png": "lamp_voronoi_scale.png",
+      "azimuth": 28,
+      "elevation": 14
+    },
+    {
+      "stl": "models/bridge_scale.stl",
+      "png": "bridge_scale.png",
+      "azimuth": 62,
+      "elevation": 16
+    },
+    {
+      "stl": "models/bridge_baseline_scale.stl",
+      "png": "bridge_baseline_scale.png",
+      "azimuth": 62,
+      "elevation": 16
+    },
+    {
+      "stl": "models/bridge_graded_gyroid_scale.stl",
+      "png": "bridge_graded_gyroid_scale.png",
+      "azimuth": 62,
+      "elevation": 16
+    },
+    {
+      "stl": "models/coupon_gyroid.stl",
+      "png": "coupon_gyroid.png",
+      "azimuth": 40,
+      "elevation": 22
+    },
+    {
+      "stl": "models/coupon_cartesian_grid.stl",
+      "png": "coupon_cartesian_grid.png",
+      "azimuth": 40,
+      "elevation": 22
+    }
+  ],
+  "hero": [
+    {
+      "stl": "models/chair_bone_scale.stl"
+    },
+    {
+      "stl": "models/lamp_scale.stl"
+    },
+    {
+      "stl": "models/bridge_graded_gyroid_scale.stl"
+    }
+  ],
+  "turntable": "models/chair_bone_scale.stl"
+}

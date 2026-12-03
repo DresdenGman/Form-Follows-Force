@@ -1,0 +1,35 @@
+# Roadmap
+
+Round 1 is a solver, three design studies, meshes, renders, a site, and a test plan. Later rounds should change one thing at a time and re-run `fff portfolio` so the numbers move in the open.
+
+## Round 2 — resolution and a print
+
+- Raise the bone-chair and bridge meshes until the smallest member is a deliberate length, not “whatever 16 elements across the width produced.” Record wall-clock time and degrees of freedom next to the picture.
+- Print the scale rib chair, the lamp, and the bridge in PLA. Fill `testing/templates/specimen_inventory.csv` with measured mass and caliper dimensions. Photograph the prints. Those photographs do not exist yet.
+- Run the load protocol on at least the rib chair and the bridge model. Plot measured load-deflection against the simulated slope, and write the mismatch down. A mismatch is a result.
+- TODO(Dresden): name the printer, the filament brand, and the layer height you actually use. Do not copy a datasheet modulus into the paper as if it were measured.
+
+## Round 3 — mechanics the linear model ignores
+
+- A buckling check on the lamp stand and the bridge webs. Linear compliance will happily recommend a slender member that buckles.
+- A real contact load (a patch the width of a pelvis, a patch the width of a shoe) instead of forces on a layer of nodes.
+- Self-weight as a design-dependent load, with the correct sensitivity, or an explicit statement that self-weight was only reanalyzed.
+- One unstructured-mesh run, probably in scikit-fem or FEniCSx, of the rib-chair profile, to see how much of the compliance is the voxel stair-step.
+
+## Round 4 — lattices that carry a proven fraction of the load
+
+- Replace the density-to-gyroid thickness map with a documented homogenization step, even a 2-D one, and show the compliance before and after. Until that exists, the graded bridge is a geometric variant, and the coupon is the only lattice-versus-lattice comparison.
+- A Schwarz P and a diamond shade next to the gyroid, same envelope, same volume fraction, same coupon test.
+- Minimum printable wall thickness as a constraint inside the optimizer, not only as a filter radius chosen by eye.
+
+## Round 5 — the part that is design, not mechanics
+
+- A design-genome page that is the portfolio, not an appendix: fifteen chairs, the load case that produced each, and a sentence on which one you would actually sit in and why.
+- TODO(Dresden): a drawing or a physical model of the chair you prefer, even if the solver likes a different one. The preference is the design decision. Record it as yours.
+- Color, assembly, and how two side frames join the seat web. The current meshes are single shells. A print may need a split.
+
+## Deliberately not on the roadmap
+
+- Claiming a new optimization algorithm.
+- A full-scale bridge, a chair that is safe to sit in, or a medical device.
+- Any sentence that sounds like a user quote, a prize, or a measured percentage until the corresponding file exists in `testing/` or `results/`.
