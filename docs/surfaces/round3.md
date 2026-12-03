@@ -53,20 +53,54 @@ The STL has 74017 vertices and 149390 faces, area 27757.2 mm², enclosed volume 
 
 ![Target and achieved radial transmission](figures/shade_bands.png)
 
-## Directional stiffness
+## Periodic stiffness
 
-Coupons are 24³ voxels, one cell, target relative density 0.30. On a 16³ grid the circular-strut volume jumps by more than 0.005, so the coupons are 24³. Thickness or strut radius is bisected separately for each crystal direction, because rotating the lattice onto the voxels changes the count. The solid coupon under the same compression has Es = 0.9907. Its shear modulus is 0.2590, against 0.3846 for an isotropic continuum with E = 1 and ν = 0.3. The gap is the boundary condition, and it is left in the numbers.
+An earlier table compressed finite coupons after rotating the lattice so that the load axis was [100], [110], or [111]. Those boundary conditions are not a periodic unit cell. The Zener ratio inferred from that E111 was negative for the grid, which cannot be a Young's modulus, so the table and its figure were removed.
 
-Compression fixes uz on the bottom face plus three rigid-body anchors and puts a unit compressive force on the top. Shear fixes the whole bottom face and the top face's uy and uz, and puts a unit force in x on the top. These are engineering moduli of a 24 cubed coupon, not a periodic RVE. The solid coupon's shear is below E/2(1+nu); that bias is reported rather than corrected.
+One periodic cell. Six unit macro-strains, Voigt order xx, yy, zz, xy, yz, xz. Fluctuation displacement is periodic and one node is fixed against translation. C* is the volume-averaged stress. Void elements are omitted. E(n) = 1/(n_i n_j n_k n_l S_ijkl) with S = C*^{-1}. A = 2 C44/(C11-C12) from the cubic averages of C*.
 
-The Zener ratio is `A = 2(S11 − S12) / S44`. `S12` is recovered from E110. A second value uses E111 instead. If those two disagree, or if one is negative, the coupon is not behaving as one homogeneous cubic continuum at this resolution. Both values are kept.
+The solid check is a fully solid 4³ cell, ν = 0.3, input modulus 1. The largest entrywise gap between C* and the analytic isotropic matrix is 1.332e-15. Recovered C11 = 1.346154 (analytic 1.346154), C44 = 0.384615 (analytic 0.384615), Zener ratio 1.000000, E100 = 1.000000, E110 = 1.000000, E111 = 1.000000. Smallest eigenvalue of C* is 0.3846.
 
-| lattice | ρ100 | ρ110 | ρ111 | E100/Es | E110/Es | E111/Es | G | G/Gsolid | A from E110 | A from E111 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| gyroid | 0.3009 | 0.3038 | 0.2957 | 0.0450 | 0.0616 | 0.0572 | 0.0329 | 0.1270 | 1.796 | 1.472 |
-| grid | 0.2969 | 0.2951 | 0.2976 | 0.1477 | 0.1152 | 0.0115 | 0.0133 | 0.0512 | 0.898 | -2.223 |
+Lattices are one cell of 24³ voxels. Solid modulus is 1, so the numbers below are already E/Es and the components of C*. Every directional modulus on a 48×25 spherical sample was positive. The Zener ratio uses the cubic averages C11 = (Cxx+Cyy+Czz)/3, C12 = (Cxy+Cxz+Cyz)/3, and C44 = (C_xyxy+C_yzyz+C_xzxz)/3.
 
-![Directional modulus](figures/anisotropy.png)
+| nominal ρ | lattice | achieved ρ | pair gap | E100 | E110 | E111 | sphere min | sphere max | A |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.20 | gyroid | 0.1875 | 0.0017 | 0.0629 | 0.0647 | 0.0654 | 0.0629 | 0.0654 | 1.046 |
+| 0.20 | grid | 0.1858 | 0.0017 | 0.0849 | 0.0177 | 0.0140 | 0.0140 | 0.0849 | 0.125 |
+| 0.30 | gyroid | 0.2940 | 0.0029 | 0.1065 | 0.1195 | 0.1246 | 0.1065 | 0.1245 | 1.199 |
+| 0.30 | grid | 0.2969 | 0.0029 | 0.1507 | 0.0537 | 0.0442 | 0.0443 | 0.1507 | 0.235 |
+| 0.40 | gyroid | 0.4051 | 0.0035 | 0.1713 | 0.1864 | 0.1921 | 0.1713 | 0.1920 | 1.143 |
+| 0.40 | grid | 0.4086 | 0.0035 | 0.2277 | 0.1113 | 0.0951 | 0.0953 | 0.2277 | 0.353 |
+
+C* at the pair nearest nominal density 0.30. Voigt order xx, yy, zz, xy, yz, xz.
+
+gyroid, ρ = 0.2940, cubic deviation 5.5511e-17, asymmetry 1.8041e-16
+
+```
+    0.1494    0.0684    0.0684    0.0000   -0.0000    0.0000
+    0.0684    0.1494    0.0684    0.0000    0.0000   -0.0000
+    0.0684    0.0684    0.1494   -0.0000    0.0000    0.0000
+    0.0000    0.0000   -0.0000    0.0486   -0.0000    0.0000
+   -0.0000    0.0000    0.0000   -0.0000    0.0486   -0.0000
+    0.0000   -0.0000    0.0000    0.0000   -0.0000    0.0486
+```
+
+grid, ρ = 0.2969, cubic deviation 1.9429e-16, asymmetry 1.3137e-17
+
+```
+    0.1552    0.0196    0.0196    0.0000    0.0000    0.0000
+    0.0196    0.1552    0.0196    0.0000    0.0000    0.0000
+    0.0196    0.0196    0.1552    0.0000    0.0000    0.0000
+    0.0000    0.0000    0.0000    0.0160    0.0000    0.0000
+    0.0000    0.0000    0.0000    0.0000    0.0160    0.0000
+    0.0000    0.0000    0.0000    0.0000    0.0000    0.0160
+```
+
+On a 24³ cell the circular grid cannot land on 0.20 or 0.40 within 0.005. Those gyroid sheets are matched to the grid's nearest density, and the pair gaps are 0.0017 and 0.0035. At nominal 0.30 the grid is 0.0031 from 0.30. The gyroid matched to that grid is 0.0060 from 0.30, and the pair gap is 0.0029.
+
+![E(n) on the unit sphere. Yellow is stiffer.](figures/anisotropy.png)
+
+![Polar slice through E(n)](figures/anisotropy_polar.png)
 
 ## Lamp assembly
 
@@ -80,7 +114,7 @@ The two meshes are also written, unfused, as `examples/surfaces/lamp_assembly_tw
 
 ![Emissive-bulb shading](figures/lamp_glow.png)
 
-The glow image adds a warm term on shade faces that point toward a point on the axis. It is a matplotlib shading approximation, not a path-traced render and not a photograph.
+Blender and Cycles are not installed in this environment, so there is no path-traced glow. The figure is a matplotlib stand-in: a warm tint on shade faces that point toward a point on the axis, on the same mid-grey backdrop as the assembly view. It is not a photograph and not a Cycles render. The stand mesh was not changed.
 
 ## Bridge density, mapped to a gyroid
 
@@ -88,14 +122,14 @@ results/bridge.npz on main at 4686d0dabf9585d4868ad6e7e9ea43a5fb272e9e (no newer
 
 Coarse solid cut: volume fraction 0.2271, E = 0.0056. Graded gyroid: volume fraction 0.2271 (872 voxels against a target of 872, thickness scale 1.931), E = 0.0103. Stiffer in this check: gyroid. Dropped disconnected fraction, gyroid 0.0241, solid 0.0115.
 
-The load is vertical compression of the coarsened coupon, the same boundary condition as the lattice coupons. It is not the bridge's bearing-and-deck load case, and the coarsening throws away detail. A full-resolution solve of the 80×16×24 mesh was not run.
+The load is vertical compression of the coarsened coupon, with the bottom face supported and the top face loaded. It is not the periodic cell used for C*, and it is not the bridge's bearing-and-deck load case. The coarsening throws away detail. A full-resolution solve of the 80×16×24 mesh was not run.
 
 ## Limitations
 
 - Radial pass fraction is a geometric ray count on voxels. It is not illuminance.
 - The loop can miss a target when the thickness and cell-size clamps, or the voxel staircase, leave no design that hits it. The table is the miss, not a rounded success.
 - Overhang and wall checks use stated FDM and SLA thresholds. No part was printed.
-- Directional moduli are finite coupons with the boundary conditions above. The two Zener estimates are a check on that, not a claim of a measured single crystal.
+- C* is a voxel unit cell with void elements omitted. It is not a printed-lattice test. The 0.20 and 0.40 grid densities are the nearest voxel counts, not the nominal targets.
 - The socket clearance is computed from element centers at the recorded pitch. It is not a tolerance stack-up.
 - The bridge comparison uses the density file on main at the commit named above, averaged down by 2.
 

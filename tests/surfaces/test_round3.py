@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 from scipy import ndimage
 
-from formfollowsforce.surfaces.anisotropy import cubic_constants, gyroid_oriented, shear_modulus, zener_from_e111
-from formfollowsforce.surfaces.homogenize import compression_modulus
+from formfollowsforce.surfaces.anisotropy import directional_young, effective_stiffness, solid_reference_stiffness
+from formfollowsforce.surfaces.homogenize import gyroid_sheet
 from formfollowsforce.surfaces.lamp import (
     ShadeSpec,
     _band_edges,
@@ -65,17 +65,16 @@ def test_a_thicker_sheet_passes_fewer_radial_rays():
     assert thin_pass > thick_pass
 
 
-def test_zener_is_one_when_the_directional_moduli_match():
-    young = 0.95
-    shear = 0.26
-    constants = cubic_constants(young, young, shear)
-    assert abs(constants["zener_from_e110"] - 1.0) < 1e-9
-    assert abs(zener_from_e111(young, young, shear) - 1.0) < 1e-9
-    # The solid coupon is the method check: one compression, one shear, both finite.
-    solid = np.ones((6, 6, 6), dtype=bool)
-    compression = compression_modulus(solid)
-    shear_result = shear_modulus(solid)
-    assert 0.5 < compression["young"] < 1.2
-    assert shear_result["shear"] > 0.0
-    gyroid = gyroid_oriented(8, 1.4, np.array([1.0, 1.0, 1.0]))
-    assert 0.2 < float(gyroid.mean()) < 0.8
+def test_periodic_solid_cell_recovers_isotropic_moduli():
+    result = solid_reference_stiffness(n=4, nu=0.3)
+    assert result["max_abs_error"] < 1e-9
+    assert abs(result["zener"] - 1.0) < 1e-9
+    assert result["min_eigenvalue"] > 0.0
+    for value in result["young"].values():
+        assert abs(value - 1.0) < 1e-9
+    # Off-axis direction, not one of the three stored axes.
+    assert abs(directional_young(result["compliance"], [1.0, 2.0, 3.0]) - 1.0) < 1e-9
+    gyroid = effective_stiffness(gyroid_sheet(6, 1, 1.2))
+    assert gyroid["min_eigenvalue"] > 0.0
+    assert gyroid["zener"] > 0.0
+    assert all(value > 0.0 for value in gyroid["young"].values())

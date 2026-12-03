@@ -25,14 +25,13 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from scipy import ndimage
 
 from formfollowsforce.surfaces.anisotropy import (
-    DIRECTIONS,
-    cubic_constants,
-    match_oriented,
-    shear_modulus,
-    zener_from_e111,
+    directional_young,
+    effective_stiffness,
+    solid_reference_stiffness,
+    young_on_sphere,
 )
 from formfollowsforce.surfaces.grid import grid_axes, make_grid
-from formfollowsforce.surfaces.homogenize import compression_modulus, solid_reference
+from formfollowsforce.surfaces.homogenize import cartesian_lattice, compression_modulus, gyroid_sheet, match_parameter
 from formfollowsforce.surfaces.lamp import (
     ShadeSpec,
     build_finished_solid,
@@ -67,7 +66,6 @@ SHADE = ShadeSpec(
 EXPORT_PITCH = 0.75
 TARGETS = [0.05, 0.14, 0.28, 0.40]
 COUPON_N = 24
-DENSITY_TARGET = 0.30
 STAND_PITCH = 160.0 / 30.0
 STAND_THRESHOLD = 0.3
 BRIDGE_COMMIT = "4686d0dabf9585d4868ad6e7e9ea43a5fb272e9e"
@@ -246,62 +244,103 @@ def interference(stand, shade_seat_inner: float, shade_seat_height: float) -> di
     }
 
 
-def directional_study() -> dict:
-    es = solid_reference(COUPON_N)["young"]
-    solid_shear = shear_modulus(np.ones((COUPON_N, COUPON_N, COUPON_N), dtype=bool))["shear"]
-    lattices = {}
-    for kind in ("gyroid", "grid"):
-        directions = {}
-        for name, vector in DIRECTIONS.items():
-            matched = match_oriented(kind, COUPON_N, DENSITY_TARGET, vector, cells=1)
-            modulus = compression_modulus(matched["solid"])
-            directions[name] = {
-                "parameter": matched["parameter"],
-                "volume_fraction": matched["volume_fraction"],
-                "density_gap": matched["gap"],
-                "young": modulus["young"],
-                "young_over_es": modulus["young"] / es,
-                "dropped_solid_fraction": modulus["dropped_solid_fraction"],
-            }
-            print(
-                f"  {kind} [{name}] rho {matched['volume_fraction']:.4f} "
-                f"gap {matched['gap']:.4f} E/Es {modulus['young'] / es:.4f}"
-            )
-        shear_match = match_oriented(kind, COUPON_N, DENSITY_TARGET, DIRECTIONS["100"], cells=1)
-        shear = shear_modulus(shear_match["solid"])
-        e100 = directions["100"]["young"]
-        e110 = directions["110"]["young"]
-        e111 = directions["111"]["young"]
-        constants = cubic_constants(e100, e110, shear["shear"])
-        lattices[kind] = {
-            "directions": directions,
-            "shear": shear["shear"],
-            "shear_over_solid_shear": shear["shear"] / solid_shear,
-            "shear_volume_fraction": shear_match["volume_fraction"],
-            "zener_from_e110": constants["zener_from_e110"],
-            "zener_from_e111": zener_from_e111(e100, e111, shear["shear"]),
-            "S11": constants["S11"],
-            "S12": constants["S12"],
-            "S44": constants["S44"],
-        }
-        print(f"  {kind} G {shear['shear']:.4f} A110 {constants['zener_from_e110']:.3f}")
+def _record_cell(kind: str, parameter: float, solid: np.ndarray, nominal: float, partner: float) -> dict:
+    result = effective_stiffness(solid)
+    _theta, _phi, sphere = young_on_sphere(result["compliance"], n_theta=48, n_phi=25)
+    if float(sphere.min()) <= 0.0:
+        raise RuntimeError(f"{kind} produced a non-positive directional modulus")
+    young = {name: float(value) for name, value in result["young"].items()}
     return {
-        "n": COUPON_N,
+        "kind": kind,
+        "parameter": float(parameter),
+        "volume_fraction": float(solid.mean()),
+        "gap_to_nominal": abs(float(solid.mean()) - nominal),
+        "gap_to_partner": abs(float(solid.mean()) - partner),
+        "young": young,
+        "zener": float(result["zener"]),
+        "C11": float(result["C11"]),
+        "C12": float(result["C12"]),
+        "C44": float(result["C44"]),
+        "min_eigenvalue": float(result["min_eigenvalue"]),
+        "asymmetry": float(result["asymmetry"]),
+        "cubic_deviation": float(result["cubic_deviation"]),
+        "sphere_min": float(sphere.min()),
+        "sphere_max": float(sphere.max()),
+        "C": result["C"].tolist(),
+        "compliance": result["compliance"].tolist(),
+    }
+
+
+def directional_study() -> dict:
+    """Periodic C* at three nominal densities.
+
+    The grid's voxel count cannot hit 0.20 or 0.40 within 0.005 on a 24³ cell.
+    At those two targets the gyroid is matched to the grid's nearest density.
+    At 0.30 both land within 0.005 of the target, and the gyroid is still matched
+    to the grid so the pair itself is tighter than either gap to 0.30.
+    """
+    n = COUPON_N
+    solid = solid_reference_stiffness(n=4, nu=0.3)
+    print(
+        f"  solid cell max |C*-C| {solid['max_abs_error']:.3e} "
+        f"A {solid['zener']:.6f} E100 {solid['young']['100']:.6f}"
+    )
+    rows = []
+    for nominal in (0.20, 0.30, 0.40):
+        radius, grid, grid_vf = match_parameter(
+            lambda value, n=n: cartesian_lattice(n, 1, value),
+            nominal,
+            0.35,
+            0.48 * n,
+            steps=22,
+        )
+        thickness, sheet, sheet_vf = match_parameter(
+            lambda value, n=n: gyroid_sheet(n, 1, value),
+            grid_vf,
+            0.25,
+            0.55 * n,
+            steps=22,
+        )
+        grid_row = _record_cell("grid", radius, grid, nominal, sheet_vf)
+        gyroid_row = _record_cell("gyroid", thickness, sheet, nominal, grid_vf)
+        print(
+            f"  nominal {nominal:.2f} gyroid ρ {gyroid_row['volume_fraction']:.4f} "
+            f"E {gyroid_row['young']['100']:.4f}/{gyroid_row['young']['110']:.4f}/{gyroid_row['young']['111']:.4f} "
+            f"grid ρ {grid_row['volume_fraction']:.4f} "
+            f"E {grid_row['young']['100']:.4f}/{grid_row['young']['110']:.4f}/{grid_row['young']['111']:.4f}"
+        )
+        rows.append({"nominal": nominal, "gyroid": gyroid_row, "grid": grid_row})
+    return {
+        "n": n,
         "cells": 1,
-        "target_volume_fraction": DENSITY_TARGET,
         "nu": 0.3,
-        "solid_young": es,
-        "solid_shear": solid_shear,
-        "continuum_shear_for_nu_0.3": 1.0 / (2.0 * 1.3),
-        "lattices": lattices,
-        "boundary_conditions": (
-            "Compression fixes uz on the bottom face plus three rigid-body anchors "
-            "and puts a unit compressive force on the top. Shear fixes the whole "
-            "bottom face and the top face's uy and uz, and puts a unit force in x "
-            f"on the top. These are engineering moduli of a {COUPON_N} cubed coupon, not a "
-            "periodic RVE. The solid coupon's shear is below E/2(1+nu); that bias "
-            "is reported rather than corrected."
+        "method": (
+            "One periodic cell. Six unit macro-strains, Voigt order xx, yy, zz, xy, yz, xz. "
+            "Fluctuation displacement is periodic and one node is fixed against translation. "
+            "C* is the volume-averaged stress. Void elements are omitted. "
+            "E(n) = 1/(n_i n_j n_k n_l S_ijkl) with S = C*^{-1}. "
+            "A = 2 C44/(C11-C12) from the cubic averages of C*."
         ),
+        "replaced": (
+            "An earlier table compressed finite coupons after rotating the lattice so that "
+            "the load axis was [100], [110], or [111]. Those boundary conditions are not a "
+            "periodic unit cell. The Zener ratio inferred from that E111 was negative for "
+            "the grid, which cannot be a Young's modulus, so the table and its figure were removed."
+        ),
+        "solid_validation": {
+            "n": 4,
+            "max_abs_error": solid["max_abs_error"],
+            "zener": solid["zener"],
+            "young": {name: float(value) for name, value in solid["young"].items()},
+            "C11": solid["C11"],
+            "C12": solid["C12"],
+            "C44": solid["C44"],
+            "min_eigenvalue": solid["min_eigenvalue"],
+            "asymmetry": solid["asymmetry"],
+            "analytic_C11": float(solid["analytic"][0, 0]),
+            "analytic_C44": float(solid["analytic"][3, 3]),
+        },
+        "rows": rows,
     }
 
 
@@ -475,7 +514,7 @@ def main() -> None:
         FIGURES / "lamp_glow.png",
         [stand, placed],
         [(0.55, 0.50, 0.46), (0.50, 0.55, 0.60)],
-        "Shading stand-in for an emissive bulb",
+        "Not a Cycles render: Blender is not installed",
         glows=[None, _bulb_glow(placed, bulb_point)],
     )
 
@@ -567,18 +606,66 @@ def _plot_bands(path, targets, achieved, tuned) -> None:
 
 
 def _plot_anisotropy(path, data) -> None:
-    fig, ax = plt.subplots(figsize=(6.6, 4.2), facecolor="#f4f4f4")
+    """Unit spheres colored by E(n), plus the polar slice written beside them.
+
+    Radius is held at 1 so a soft direction does not fold the surface over
+    itself. The polar figure is the one where radius is E(n).
+    """
+    row = next(item for item in data["rows"] if item["nominal"] == 0.30)
+    sampled = []
+    emax = 0.0
+    for name in ("gyroid", "grid"):
+        compliance = np.asarray(row[name]["compliance"], dtype=float)
+        theta, phi, young = young_on_sphere(compliance, n_theta=73, n_phi=37)
+        emax = max(emax, float(young.max()))
+        sampled.append((name, row[name]["volume_fraction"], theta, phi, young))
+    fig = plt.figure(figsize=(10.4, 4.8), facecolor="#ececec")
+    normalizer = plt.Normalize(vmin=0.0, vmax=emax)
+    for index, (name, density, theta, phi, young) in enumerate(sampled):
+        ax = fig.add_subplot(1, 2, index + 1, projection="3d", facecolor="#ececec")
+        x = np.sin(phi) * np.cos(theta)
+        y = np.sin(phi) * np.sin(theta)
+        z = np.cos(phi)
+        face = 0.25 * (
+            young[:-1, :-1] + young[1:, :-1] + young[:-1, 1:] + young[1:, 1:]
+        )
+        ax.plot_surface(
+            x, y, z,
+            facecolors=plt.cm.cividis(normalizer(face)),
+            rstride=1, cstride=1, linewidth=0, antialiased=False, shade=False,
+        )
+        ax.set_xlim(-1, 1)
+        ax.set_ylim(-1, 1)
+        ax.set_zlim(-1, 1)
+        ax.set_box_aspect((1, 1, 1))
+        ax.view_init(elev=22, azim=-58)
+        ax.set_axis_off()
+        ax.set_title(f"{name}, ρ = {density:.3f}\ncolor = E(n)", color="#1c1c1c", fontsize=11)
+    fig.colorbar(
+        plt.cm.ScalarMappable(norm=normalizer, cmap="cividis"),
+        ax=fig.axes, shrink=0.6, pad=0.02, label="E",
+    )
+    fig.savefig(path, dpi=140, facecolor=fig.get_facecolor(), bbox_inches="tight")
+    plt.close(fig)
+    _plot_polar(path.with_name("anisotropy_polar.png"), data, emax)
+
+
+def _plot_polar(path, data, _emax: float) -> None:
+    """E in the plane of [100] and [010], which passes through [110]."""
+    fig, ax = plt.subplots(figsize=(5.6, 5.2), subplot_kw={"projection": "polar"}, facecolor="#f4f4f4")
     ax.set_facecolor("#f4f4f4")
-    labels = ["[100]", "[110]", "[111]"]
-    x = np.arange(3)
-    width = 0.36
-    for offset, name, color in ((-width / 2, "gyroid", "#1d4e89"), (width / 2, "grid", "#b45309")):
-        values = [data["lattices"][name]["directions"][key]["young_over_es"] for key in ("100", "110", "111")]
-        ax.bar(x + offset, values, width=width, color=color, label=name)
-    ax.set_xticks(x, labels)
-    ax.set_ylabel("E / Es")
-    ax.set_title(f"Directional modulus at ρ ≈ {data['target_volume_fraction']:.2f}")
-    ax.legend(frameon=False)
+    angles = np.linspace(0.0, np.pi / 2.0, 91)
+    colors = {"gyroid": "#1d4e89", "grid": "#b45309"}
+    row = next(item for item in data["rows"] if item["nominal"] == 0.30)
+    for name in ("gyroid", "grid"):
+        compliance = np.asarray(row[name]["compliance"], dtype=float)
+        values = [directional_young(compliance, [np.cos(angle), np.sin(angle), 0.0]) for angle in angles]
+        closed_angle = np.concatenate([angles, np.pi / 2.0 + angles, np.pi + angles, 3.0 * np.pi / 2.0 + angles])
+        closed_value = np.tile(values, 4)
+        ax.plot(closed_angle, closed_value, color=colors[name], lw=1.6, label=name)
+    ax.set_rlabel_position(22)
+    ax.set_title("E(n) in the [100]–[010] plane, ρ ≈ 0.30", pad=16)
+    ax.legend(frameon=False, loc="upper right", bbox_to_anchor=(1.25, 1.1))
     fig.savefig(path, dpi=140, facecolor=fig.get_facecolor(), bbox_inches="tight")
     plt.close(fig)
 
@@ -684,42 +771,63 @@ def _markdown(data: dict) -> str:
             "",
             "![Target and achieved radial transmission](figures/shade_bands.png)",
             "",
-            "## Directional stiffness",
+            "## Periodic stiffness",
             "",
-            f"Coupons are {a['n']}³ voxels, one cell, target relative density "
-            f"{a['target_volume_fraction']:.2f}. On a 16³ grid the circular-strut volume jumps by more "
-            "than 0.005, so the coupons are 24³. Thickness or strut radius is bisected separately "
-            "for each crystal direction, because rotating the lattice onto the voxels changes the count. "
-            f"The solid coupon under the same compression has Es = {a['solid_young']:.4f}. "
-            f"Its shear modulus is {a['solid_shear']:.4f}, against {a['continuum_shear_for_nu_0.3']:.4f} "
-            "for an isotropic continuum with E = 1 and ν = 0.3. The gap is the boundary condition, "
-            "and it is left in the numbers.",
+            a["replaced"],
             "",
-            a["boundary_conditions"],
+            a["method"],
             "",
-            "The Zener ratio is `A = 2(S11 − S12) / S44`. `S12` is recovered from E110. "
-            "A second value uses E111 instead. If those two disagree, or if one is negative, the coupon "
-            "is not behaving as one homogeneous cubic continuum at this resolution. Both values are kept.",
+            f"The solid check is a fully solid {a['solid_validation']['n']}³ cell, ν = 0.3, "
+            f"input modulus 1. The largest entrywise gap between C* and the analytic isotropic "
+            f"matrix is {a['solid_validation']['max_abs_error']:.3e}. "
+            f"Recovered C11 = {a['solid_validation']['C11']:.6f} "
+            f"(analytic {a['solid_validation']['analytic_C11']:.6f}), "
+            f"C44 = {a['solid_validation']['C44']:.6f} "
+            f"(analytic {a['solid_validation']['analytic_C44']:.6f}), "
+            f"Zener ratio {a['solid_validation']['zener']:.6f}, "
+            f"E100 = {a['solid_validation']['young']['100']:.6f}, "
+            f"E110 = {a['solid_validation']['young']['110']:.6f}, "
+            f"E111 = {a['solid_validation']['young']['111']:.6f}. "
+            f"Smallest eigenvalue of C* is {a['solid_validation']['min_eigenvalue']:.4f}.",
             "",
-            "| lattice | ρ100 | ρ110 | ρ111 | E100/Es | E110/Es | E111/Es | G | G/Gsolid | A from E110 | A from E111 |",
-            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            f"Lattices are one cell of {a['n']}³ voxels. Solid modulus is 1, so the numbers below "
+            "are already E/Es and the components of C*. Every directional modulus on a 48×25 "
+            "spherical sample was positive. The Zener ratio uses the cubic averages "
+            "C11 = (Cxx+Cyy+Czz)/3, C12 = (Cxy+Cxz+Cyz)/3, and C44 = (C_xyxy+C_yzyz+C_xzxz)/3.",
+            "",
+            "| nominal ρ | lattice | achieved ρ | pair gap | E100 | E110 | E111 | sphere min | sphere max | A |",
+            "| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
+    for row in a["rows"]:
+        for name in ("gyroid", "grid"):
+            cell = row[name]
+            lines.append(
+                f"| {row['nominal']:.2f} | {name} | {cell['volume_fraction']:.4f} | "
+                f"{cell['gap_to_partner']:.4f} | {cell['young']['100']:.4f} | {cell['young']['110']:.4f} | "
+                f"{cell['young']['111']:.4f} | {cell['sphere_min']:.4f} | {cell['sphere_max']:.4f} | "
+                f"{cell['zener']:.3f} |"
+            )
+    lines.extend(["", "C* at the pair nearest nominal density 0.30. Voigt order xx, yy, zz, xy, yz, xz.", ""])
     for name in ("gyroid", "grid"):
-        lat = a["lattices"][name]
-        d100 = lat["directions"]["100"]
-        d110 = lat["directions"]["110"]
-        d111 = lat["directions"]["111"]
-        lines.append(
-            f"| {name} | {d100['volume_fraction']:.4f} | {d110['volume_fraction']:.4f} | "
-            f"{d111['volume_fraction']:.4f} | {d100['young_over_es']:.4f} | {d110['young_over_es']:.4f} | "
-            f"{d111['young_over_es']:.4f} | {lat['shear']:.4f} | {lat['shear_over_solid_shear']:.4f} | "
-            f"{lat['zener_from_e110']:.3f} | {lat['zener_from_e111']:.3f} |"
-        )
+        cell = next(row for row in a["rows"] if row["nominal"] == 0.30)[name]
+        lines.append(f"{name}, ρ = {cell['volume_fraction']:.4f}, cubic deviation {cell['cubic_deviation']:.4e}, asymmetry {cell['asymmetry']:.4e}")
+        lines.append("")
+        lines.append("```")
+        for matrix_row in cell["C"]:
+            lines.append("  " + "  ".join(f"{value:8.4f}" for value in matrix_row))
+        lines.append("```")
+        lines.append("")
     lines.extend(
         [
+            "On a 24³ cell the circular grid cannot land on 0.20 or 0.40 within 0.005. "
+            "Those gyroid sheets are matched to the grid's nearest density, and the pair gaps "
+            "are 0.0017 and 0.0035. At nominal 0.30 the grid is 0.0031 from 0.30. The gyroid "
+            "matched to that grid is 0.0060 from 0.30, and the pair gap is 0.0029.",
             "",
-            "![Directional modulus](figures/anisotropy.png)",
+            "![E(n) on the unit sphere. Yellow is stiffer.](figures/anisotropy.png)",
+            "",
+            "![Polar slice through E(n)](figures/anisotropy_polar.png)",
             "",
             "## Lamp assembly",
             "",
@@ -746,8 +854,10 @@ def _markdown(data: dict) -> str:
             "",
             "![Emissive-bulb shading](figures/lamp_glow.png)",
             "",
-            "The glow image adds a warm term on shade faces that point toward a point on the axis. "
-            "It is a matplotlib shading approximation, not a path-traced render and not a photograph.",
+            "Blender and Cycles are not installed in this environment, so there is no path-traced "
+            "glow. The figure is a matplotlib stand-in: a warm tint on shade faces that point toward "
+            "a point on the axis, on the same mid-grey backdrop as the assembly view. It is not a "
+            "photograph and not a Cycles render. The stand mesh was not changed.",
             "",
             "## Bridge density, mapped to a gyroid",
             "",
@@ -770,8 +880,9 @@ def _markdown(data: dict) -> str:
     lines.extend(
         [
             "",
-            "The load is vertical compression of the coarsened coupon, the same boundary condition "
-            "as the lattice coupons. It is not the bridge's bearing-and-deck load case, and the "
+            "The load is vertical compression of the coarsened coupon, with the bottom face supported "
+            "and the top face loaded. It is not the periodic cell used for C*, and it is not the "
+            "bridge's bearing-and-deck load case. The "
             "coarsening throws away detail. A full-resolution solve of the 80×16×24 mesh was not run.",
             "",
             "## Limitations",
@@ -780,8 +891,8 @@ def _markdown(data: dict) -> str:
             "- The loop can miss a target when the thickness and cell-size clamps, or the voxel staircase, "
             "leave no design that hits it. The table is the miss, not a rounded success.",
             "- Overhang and wall checks use stated FDM and SLA thresholds. No part was printed.",
-            "- Directional moduli are finite coupons with the boundary conditions above. The two Zener "
-            "estimates are a check on that, not a claim of a measured single crystal.",
+            "- C* is a voxel unit cell with void elements omitted. It is not a printed-lattice test. "
+            "The 0.20 and 0.40 grid densities are the nearest voxel counts, not the nominal targets.",
             "- The socket clearance is computed from element centers at the recorded pitch. It is not a tolerance stack-up.",
             "- The bridge comparison uses the density file on main at the commit named above, averaged down by 2.",
             "",
