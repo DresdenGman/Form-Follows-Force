@@ -1,41 +1,40 @@
-"""Implicit triply periodic surfaces.
+"""Level-set helpers used by the lattice and geometry modules.
 
-The level-set equations are classical (Schwarz 1890; Schoen 1970) and are
-implemented here directly. Sheet solids use ``|φ| < t``. Network solids use
-``φ < t``. ``t`` may be a scalar or an array on the same grid, which is how a
-stress or density field grades the wall thickness.
-
-No code is copied from TPMSgen or PyTopo3D. Those projects are cited as prior
-art in ``docs/PRIOR_ART.md``.
+The formulas are implemented once, in :mod:`formfollowsforce.surfaces`.
+These wrappers keep the calling convention already used by
+``lattices.py`` and ``geometry.py``: ``period`` is the cell size, and
+``sheet_mask`` / ``network_mask`` compare against the raw nodal function.
+That threshold is not a wall thickness in millimetres. Physical thickness
+is :func:`formfollowsforce.surfaces.tpms_field`.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
+from formfollowsforce.surfaces import tpms_phi
 
-def _k(period: float) -> float:
-    return 2.0 * np.pi / period
+
+def _phi(kind: str, x, y, z, period: float):
+    period = float(period)
+    if period <= 0.0:
+        raise ValueError("period must be positive")
+    return tpms_phi(kind, (x, y, z), period)
 
 
 def gyroid(x, y, z, period: float):
-    """Schoen gyroid: sin x cos y + sin y cos z + sin z cos x."""
-    w = _k(period)
-    return np.sin(w * x) * np.cos(w * y) + np.sin(w * y) * np.cos(w * z) + np.sin(w * z) * np.cos(w * x)
+    """Schoen gyroid: sin X cos Y + sin Y cos Z + sin Z cos X."""
+    return _phi("gyroid", x, y, z, period)
 
 
 def schwarz_p(x, y, z, period: float):
-    """Schwarz primitive: cos x + cos y + cos z."""
-    w = _k(period)
-    return np.cos(w * x) + np.cos(w * y) + np.cos(w * z)
+    """Schwarz primitive: cos X + cos Y + cos Z."""
+    return _phi("schwarz_p", x, y, z, period)
 
 
 def schwarz_d(x, y, z, period: float):
-    """Schwarz diamond."""
-    w = _k(period)
-    sx, sy, sz = np.sin(w * x), np.sin(w * y), np.sin(w * z)
-    cx, cy, cz = np.cos(w * x), np.cos(w * y), np.cos(w * z)
-    return sx * sy * sz + sx * cy * cz + cx * sy * cz + cx * cy * sz
+    """Schwarz diamond, the standard four-term nodal approximation."""
+    return _phi("schwarz_d", x, y, z, period)
 
 
 SURFACES = {
@@ -46,12 +45,16 @@ SURFACES = {
 
 
 def sheet_mask(phi: np.ndarray, thickness) -> np.ndarray:
-    """Solid where the surface is within ``thickness`` of the zero level."""
+    """Solid where ``|φ|`` is within the nodal threshold ``thickness``.
+
+    ``thickness`` is in the same dimensionless units as ``φ``, matching the
+    lattice generator. It is not the physical wall thickness.
+    """
     return np.abs(phi) <= thickness
 
 
 def network_mask(phi: np.ndarray, level) -> np.ndarray:
-    """Solid on the negative side of a shifted level set."""
+    """Solid on the side ``φ <= level`` of the nodal function."""
     return phi <= level
 
 
