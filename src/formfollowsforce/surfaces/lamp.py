@@ -37,6 +37,11 @@ class ShadeSpec:
     cell_rim: float = 14.0
     pitch: float = 0.8
     margin: float = 3.0
+    rim_height: float = 3.2
+    seat_height: float = 12.0
+    seat_inner: float = 13.2
+    seat_outer: float = 18.5
+    min_feature: float = 1.2
 
     def radius(self, z):
         """Flare from the bulb end (z = 0) to the rim (z = height)."""
@@ -109,6 +114,35 @@ def shade_field(spec: ShadeSpec, grid=None):
     radial = np.hypot(X, Y) - spec.radius(Z)
     band = np.maximum(np.abs(radial) - spec.band_half_width, np.maximum(-Z, Z - spec.height))
     return intersect_fields(sheet, band), grid
+
+
+def finished_shade_grid(spec: ShadeSpec):
+    """Grid that includes the bulb-holder seat below z = 0."""
+    radius = max(spec.radius_bulb, spec.radius_rim, spec.seat_outer) + spec.band_half_width + spec.margin
+    size_xy = 2.0 * radius
+    origin = (-radius, -radius, -spec.seat_height - spec.margin)
+    size = (size_xy, size_xy, spec.height + spec.seat_height + 2.0 * spec.margin)
+    shape = tuple(max(8, int(round(length / spec.pitch)) + 1) for length in size)
+    return make_grid(origin, size, shape, sample="nodes")
+
+
+def hardware_mask(grid, spec: ShadeSpec, band_half: float | None = None) -> np.ndarray:
+    """Solid top rim, bottom rim, and the socket that slips over the stand.
+
+    The socket inner radius is ``seat_inner``. Size it from the stand density
+    in ``results/lamp_stand.npz``; it is a geometric clearance, not a measured fit.
+    """
+    X, Y, Z = grid
+    radius = np.hypot(X, Y)
+    wall = spec.radius(np.clip(Z, 0.0, spec.height))
+    half = spec.band_half_width if band_half is None else float(band_half)
+    # Overlap the gyroid window by one pitch so the rings and the sheet share
+    # voxels. Without that, marching cubes and the component filter can drop a ring.
+    overlap = max(spec.pitch, 0.8)
+    top = (Z >= spec.height - spec.rim_height - overlap) & (Z <= spec.height) & (np.abs(radius - wall) <= half + 0.8)
+    bottom = (Z >= 0.0) & (Z <= spec.rim_height + overlap) & (radius >= spec.seat_outer - 0.4) & (radius <= wall + half + 0.4)
+    seat = (Z >= -spec.seat_height) & (Z <= spec.rim_height) & (radius >= spec.seat_inner) & (radius <= spec.seat_outer)
+    return top | bottom | seat
 
 
 def shade_voxels(spec: ShadeSpec, grid=None, field=None) -> np.ndarray:
@@ -362,4 +396,180 @@ def printability(solid: np.ndarray, mesh, spec: ShadeSpec) -> dict:
         "sla_wall_ok": walls["p05_mm"] >= sla_min,
         "design_thickness_bulb_mm": spec.thickness_bulb,
         "design_thickness_rim_mm": spec.thickness_rim,
+    }
+
+
+def _band_edges(spec: ShadeSpec, n_bands: int) -> list[tuple[float, float]]:
+    z0 = spec.rim_height
+    z1 = spec.height - spec.rim_height
+    edges = np.linspace(z0, z1, n_bands + 1)
+    return [(float(edges[i]), float(edges[i + 1])) for i in range(n_bands)]
+
+
+def band_probe(solid, spec: ShadeSpec, grid, z0: float, z1: float, *, n_theta: int = 24, n_z: int = 3, band_half: float | None = None) -> float:
+    """Fraction of radial rays that cross one height band of the shell.
+
+    Each ray starts just inside the band, at that height, and travels
+    horizontally outward. A pass reaches the outside of the band without
+    hitting solid. This is the knob the grading loop turns: it does not
+    count the open top, the open bottom, or the solid rims.
+    """
+    X, Y, Z = grid
+    x, y, z = grid_axes((X, Y, Z))
+    spacing = np.array([x[1] - x[0], y[1] - y[0], z[1] - z[0]], dtype=float)
+    origin_xyz0 = np.array([x[0], y[0], z[0]])
+    hits = passes = 0
+    for height in np.linspace(z0, z1, n_z):
+        radius = float(spec.radius(height))
+        half = spec.band_half_width if band_half is None else float(band_half)
+        start_r = max(spec.seat_inner + 1.0, radius - half - 0.6)
+        for theta in np.linspace(0.0, 2.0 * np.pi, n_theta, endpoint=False):
+            direction_xyz = np.array([np.cos(theta), np.sin(theta), 0.0])
+            start = direction_xyz * start_r + np.array([0.0, 0.0, height])
+            origin = (start - origin_xyz0) / spacing
+            direction = direction_xyz / spacing
+            kind, _event_z = _trace_shade_ray(solid, origin, direction, spec, start, spacing)
+            if kind == "hit":
+                hits += 1
+            else:
+                passes += 1
+    total = hits + passes
+    return (passes / total) if total else 0.0
+
+
+def probe_bands(solid, spec: ShadeSpec, grid, n_bands: int = 4, *, band_halves=None, **kwargs) -> list[float]:
+    edges = _band_edges(spec, n_bands)
+    fractions = []
+    for index, (z0, z1) in enumerate(edges):
+        half = None if band_halves is None else float(band_halves[index])
+        fractions.append(band_probe(solid, spec, grid, z0, z1, band_half=half, **kwargs))
+    return fractions
+
+
+def gyroid_band_mask(grid, spec: ShadeSpec, thickness_by_band, cell_by_band, band_halves=None) -> np.ndarray:
+    """Gyroid sheet inside the band, with piecewise thickness and cell size.
+
+    The sheet stops at the rim zones. Hardware is added separately so the
+    gyroid cannot stick out past the solid rings.
+    """
+    X, Y, Z = grid
+    edges = _band_edges(spec, len(thickness_by_band))
+    thickness = np.zeros(Z.shape, dtype=float)
+    cell = np.ones(Z.shape, dtype=float)
+    half = np.full(Z.shape, spec.band_half_width, dtype=float)
+    halves = list(band_halves) if band_halves is not None else [spec.band_half_width] * len(thickness_by_band)
+    for (z0, z1), thick, size, local_half in zip(edges, thickness_by_band, cell_by_band, halves):
+        mask = (Z >= z0) & (Z < z1) if z1 < spec.height - spec.rim_height - 1e-6 else (Z >= z0) & (Z <= z1)
+        thickness = np.where(mask, thick, thickness)
+        cell = np.where(mask, size, cell)
+        half = np.where(mask, local_half, half)
+    # Outside the gyroid window the phase is unused; keep the values finite.
+    cell = np.where(cell > 0.0, cell, spec.cell_bulb)
+    thickness = np.where(thickness > 0.0, thickness, spec.thickness_rim)
+    sheet = tpms_field("gyroid", grid, cell, thickness, variant="sheet")
+    radial = np.abs(np.hypot(X, Y) - spec.radius(np.clip(Z, 0.0, spec.height)))
+    overlap = max(spec.pitch, 0.8)
+    window = (Z >= spec.rim_height - overlap) & (Z <= spec.height - spec.rim_height + overlap)
+    return (sheet <= 0.0) & window & (radial <= half)
+
+
+def remove_small_features(solid: np.ndarray, pitch: float, min_feature: float, protect: np.ndarray) -> tuple[np.ndarray, int]:
+    """Drop specks and thin stubs below ``min_feature`` millimetres.
+
+    A morphological opening removes features thinner than the minimum.
+    Protected voxels (rims and the seat) are painted back afterward so the
+    hardware is not eaten. Components that are still smaller than a cube of
+    the minimum feature, and are not attached to the protected set, are removed.
+    """
+    solid = np.asarray(solid, dtype=bool)
+    protect = np.asarray(protect, dtype=bool)
+    radius = 0.5 * float(min_feature)
+    voxels = int(np.floor(radius / float(pitch)))
+    opened = solid
+    if voxels >= 1:
+        size = 2 * voxels + 1
+        axis = np.arange(size) - voxels
+        xx, yy, zz = np.meshgrid(axis, axis, axis, indexing="ij")
+        ball = (xx * xx + yy * yy + zz * zz) <= voxels * voxels
+        opened = ndimage.binary_opening(solid, structure=ball)
+    cleaned = opened | protect
+    labels, count = ndimage.label(cleaned)
+    if count == 0:
+        return cleaned, 0
+    protect_labels = set(np.unique(labels[protect])) - {0}
+    min_voxels = max(8, int(round((min_feature / pitch) ** 3)))
+    sizes = np.bincount(labels.ravel())
+    keep = protect_labels | {i for i, size in enumerate(sizes) if i and size >= min_voxels}
+    removed = int(count - len(keep))
+    if not keep:
+        return np.zeros(cleaned.shape, dtype=bool), removed
+    return np.isin(labels, np.fromiter(keep, dtype=int)), removed
+
+
+def build_finished_solid(spec: ShadeSpec, thickness_by_band, cell_by_band, grid=None, band_halves=None):
+    """Gyroid shell plus solid rims and the bulb-holder seat, with specks removed."""
+    if grid is None:
+        grid = finished_shade_grid(spec)
+    envelope = None if band_halves is None else float(np.max(band_halves))
+    hardware = hardware_mask(grid, spec, envelope)
+    gyroid = gyroid_band_mask(grid, spec, thickness_by_band, cell_by_band, band_halves)
+    cleaned, removed = remove_small_features(gyroid | hardware, spec.pitch, spec.min_feature, hardware)
+    kept, dropped = keep_largest_component(cleaned)
+    return kept, grid, {"features_removed": removed, "largest_drop": dropped}
+
+
+def tune_band_openness(
+    spec: ShadeSpec,
+    targets: list[float],
+    *,
+    iterations: int = 6,
+    n_theta: int = 16,
+    n_z: int = 2,
+    grid=None,
+) -> dict:
+    """Adjust thickness, cell size, and band width until each probe nears its target.
+
+    Targets increase toward the rim. Too little transmission thins the wall,
+    enlarges the cell, and narrows the band. Thickness stays at or above
+    0.85 mm so the stated 0.8 mm FDM wall limit is not the thing being
+    optimized away. The returned history is the measured path, not a claim
+    that every target was hit.
+    """
+    n_bands = len(targets)
+    targets_arr = np.asarray(targets, dtype=float)
+    thickness = np.linspace(2.0, 0.95, n_bands)
+    cell = np.linspace(7.0, 16.0, n_bands)
+    # A wider band blocks a radial ray; a narrower one lets it through. Thickness
+    # alone did not, because a gyroid sheet still crosses most radial lines.
+    half = np.linspace(min(2.15, spec.band_half_width), 0.95, n_bands)
+    if grid is None:
+        grid = finished_shade_grid(spec)
+    history = []
+    for _ in range(iterations):
+        solid, _, _info = build_finished_solid(spec, thickness, cell, grid, half)
+        achieved = np.array(
+            probe_bands(solid, spec, grid, n_bands, band_halves=half, n_theta=n_theta, n_z=n_z)
+        )
+        history.append(
+            {
+                "thickness_mm": [float(v) for v in thickness],
+                "cell_mm": [float(v) for v in cell],
+                "band_half_mm": [float(v) for v in half],
+                "achieved": [float(v) for v in achieved],
+                "targets": [float(v) for v in targets_arr],
+            }
+        )
+        error = achieved - targets_arr
+        thickness = np.clip(thickness * np.exp(0.40 * error), 0.85, 2.4)
+        cell = np.clip(cell * np.exp(-0.25 * error), 6.0, 22.0)
+        half = np.clip(half * np.exp(0.50 * error), 0.80, spec.band_half_width)
+    best = min(history, key=lambda row: sum(abs(a - t) for a, t in zip(row["achieved"], row["targets"])))
+    return {
+        "history": history,
+        "thickness_mm": best["thickness_mm"],
+        "cell_mm": best["cell_mm"],
+        "band_half_mm": best["band_half_mm"],
+        "achieved": best["achieved"],
+        "targets": best["targets"],
+        "mean_abs_error": sum(abs(a - t) for a, t in zip(best["achieved"], best["targets"])) / len(best["targets"]),
     }
