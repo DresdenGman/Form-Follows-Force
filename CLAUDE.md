@@ -1,0 +1,64 @@
+# CLAUDE.md
+
+Project memory for Claude Code working on **Form Follows Force**.
+
+Repository: https://github.com/DresdenGman/Form-Follows-Force  
+Owner: Dresden Goehner (`DresdenGman`).
+
+This file was written for the 3 December 2026 handoff (America/Los_Angeles). If `main` has moved past `e2e120f85ec8a805254444a5a9f747dc05edffff`, re-read the tree before trusting any SHA-specific sentence in the accompanying `HANDOFF.md`.
+
+A sibling design-math project, Tactile Math Atlas, is a separate repository and a separate chat.
+
+## What this is
+
+Algorithmic structural design with SIMP topology optimization and TPMS / lattice geometry for a chair, a lamp stand, and a small bridge model. It is a **simulation study**. No prototype has been printed or load-tested.
+
+The reported design is the **binarized** field. Intermediate densities and discarded β=16 / failed binary cuts are not the published object.
+
+## Commands
+
+```bash
+python -m pip install -e ".[dev]"
+fff benchmark
+pytest
+fff portfolio            # official regeneration; slow
+# fff portfolio --quick  # smoke test only; never quote as the result
+fff render
+fff promo
+```
+
+Python 3.10+ locally; CI uses 3.11. Headless Blender is optional for stills.
+
+CI (`.github/workflows/ci.yml`) runs the `test` job on **both** `push` and `pull_request`. Both events must be green before merge. PR #5 failed collection on `pull_request` once because of a duplicate test module path (`import file mismatch`) while `push` had looked fine.
+
+## Conventions
+
+- Package in `src/formfollowsforce/`. Surfaces and homogenization live under `src/formfollowsforce/surfaces/`.
+- Portfolio numbers belong in `results/` and should be regenerated, not hand-edited in `SUMMARY.md`.
+- 3-D linear solves use Jacobi-preconditioned CG. Geometric multigrid failed at SIMP contrast \(10^9\); do not silently put it back on the design path.
+- UltiMaker PLA 3250 MPa is a **datasheet** modulus (TDS v5.00), not a coupon test of these parts.
+- `docs/surfaces/figures/lamp_glow.png` is a matplotlib **schematic** until a real Cycles (or similarly honest light-transport) render replaces it.
+- Do not enable GitHub Pages unless Dresden asks.
+- Do not delete leftover `cursor/*` branches unless Dresden asks.
+- Prefer `results/SUMMARY.md` / JSON when a rounded README cell disagrees, and fix the drift rather than papering over it.
+
+## Hard rules
+
+- Never fabricate measured data, quotes, awards, or personal experiences.
+- Simulation numbers only from code that was actually run.
+- Leave `TODO(Dresden)` in place. Do not write first-person application prose for Dresden.
+- Label renders as renders and datasheet values as datasheet values.
+- Physics must hold: positive moduli, matched solid-element or mass counts when you report a ratio, analytic or benchmark checks, hand-checkable units.
+- Confirm merge permission with Dresden in this chat. The previous standing rule was: merge after a human look at the renders and green CI on both GitHub events.
+
+## Current backlog (see HANDOFF.md for detail)
+
+Round 4 was assigned and then stopped; it produced no code.
+
+1. Skeletal bone chair (less chunky), equal-solid baseline, honest stiffness cost, convergence animation, round-3 vs round-4 comparison.
+2. Reassemble finished gyroid shade (15.5 mm socket) onto the binarized lamp post; numeric clearance; export parts and assembly.
+3. Cycles light-transmission render to replace the `lamp_glow.png` schematic.
+4. Bridge de-homogenization under real pedestrian loads: equal-mass solid / uniform gyroid / stress-graded gyroid / graded grid; sections and STL; honest if solid wins.
+5. Keep stating: buckling is a post-check; no physical load tests yet.
+
+Human-only work (prints, load tests, measured tables, personal story) is not yours to invent.
