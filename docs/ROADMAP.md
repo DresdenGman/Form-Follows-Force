@@ -1,32 +1,32 @@
 # Roadmap
 
-Round 1 is a solver, three design studies, meshes, renders, a site, and a test plan. Later rounds should change one thing at a time and re-run `fff portfolio` so the numbers move in the open.
+Round 1 is a solver, three design studies, meshes, renders, a site, and a test plan. Rounds 2 and 3 (merged) raised the 3-D resolution, added robust projection, the binary bone chair, datasheet units, buckling as a post-check, the rimmed gyroid shade, and periodic homogenization. Round 4 (in progress) is the finer bone chair in `docs/DESIGN.md` §7d and the shade-on-stand mesh check (`docs/surfaces/round4_lamp_fit.md`, in its own pull request). The headings below were first written as “round 2–5”; they are now named by topic so they do not collide with the merged rounds. Later work should change one thing at a time and re-run `fff portfolio` so the numbers move in the open.
 
-## Round 2 — resolution and a print
+## Resolution and a print
 
-- Raise the bone-chair and bridge meshes until the smallest member is a deliberate length, not “whatever 16 elements across the width produced.” Record wall-clock time and degrees of freedom next to the picture.
+- Done in rounds 2–4: the bone chair is 48×32×64 (round 4) and the bridge 80×16×24, with wall-clock time and degrees of freedom recorded in `results/`.
 - Print the scale rib chair, the lamp, and the bridge in PLA. Fill `testing/templates/specimen_inventory.csv` with measured mass and caliper dimensions. Photograph the prints. Those photographs do not exist yet.
 - Run the load protocol on at least the rib chair and the bridge model. Plot measured load-deflection against the simulated slope, and write the mismatch down. A mismatch is a result.
 - TODO(Dresden): name the printer, the filament brand, and the layer height you actually use. Do not copy a datasheet modulus into the paper as if it were measured.
 
-## Round 3 — mechanics the linear model ignores
+## Mechanics the linear model ignores
 
-- A buckling check on the lamp stand and the bridge webs. Linear compliance will happily recommend a slender member that buckles.
+- Done as a post-check (rounds 2–4): linear buckling factors for the lamp stand, the bridge, and both bone chairs. Still open: buckling as a constraint inside the optimizer.
 - A real contact load (a patch the width of a pelvis, a patch the width of a shoe) instead of forces on a layer of nodes.
 - Self-weight as a design-dependent load, with the correct sensitivity, or an explicit statement that self-weight was only reanalyzed.
 - One unstructured-mesh run, probably in scikit-fem or FEniCSx, of the rib-chair profile, to see how much of the compliance is the voxel stair-step.
 
-## Next, after the binary chair
+## The skeletal chair (round 4)
 
-The printable bone chair connects and matches its baseline's solid count, and it still reads as a thick frame rather than a skeletal one. The minimum-length dilation that closed the joints is why. A later round should raise the resolution or shrink the length-scale filter and re-check that the binary compliance stays near the intermediate one. That work is not in the units pull request.
+Round 4 raised the resolution, kept the physical filter radius, and dropped the dilation; the binary compliance stays below the intermediate one with no dilation (`docs/DESIGN.md` §7d). Open: an equal-volume comparison with round 3, so the cost of the thinner shape is separated from the cost of using less material; a Blender still of both chairs; and the author's choice of which chair is the reported one.
 
-## Round 4 — lattices that carry a proven fraction of the load
+## Lattices that carry a proven fraction of the load
 
 - Replace the density-to-gyroid thickness map with a documented homogenization step, even a 2-D one, and show the compliance before and after. Until that exists, the graded bridge is a geometric variant, and the coupon is the only lattice-versus-lattice comparison.
 - A Schwarz P and a diamond shade next to the gyroid, same envelope, same volume fraction, same coupon test.
 - Minimum printable wall thickness as a constraint inside the optimizer, not only as a filter radius chosen by eye.
 
-## Round 5 — the part that is design, not mechanics
+## The part that is design, not mechanics
 
 - A design-genome page that is the portfolio, not an appendix: fifteen chairs, the load case that produced each, and a sentence on which one you would actually sit in and why.
 - TODO(Dresden): a drawing or a physical model of the chair you prefer, even if the solver likes a different one. The preference is the design decision. Record it as yours.

@@ -35,7 +35,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.4"]
+dev = ["pytest>=7.4", "pyamg>=5.0"]
+amg = ["pyamg>=5.0"]
 
 [project.scripts]
 fff = "formfollowsforce.cli:main"

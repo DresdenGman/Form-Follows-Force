@@ -28,7 +28,7 @@ Passive regions are why a chair does not become a solid block and a bridge does 
 
 **3-D.** Trilinear hexahedra, \(2\times 2\times 2\) Gauss, engineering shear strain, Voigt order \([\varepsilon_x,\varepsilon_y,\varepsilon_z,\gamma_{xy},\gamma_{yz},\gamma_{xz}]\). The element has six rigid-body eigenvalues at numerical zero. A tension patch test on a unit-cube grid recovers the same bar formula.
 
-**Solvers.** 2-D uses a sparse direct factorization. That is what the MBB benchmark uses, so the published digits are not at the mercy of an iterative tolerance. 3-D uses Jacobi-preconditioned conjugate gradient at a relative residual of \(10^{-8}\), and falls back to a direct solve if CG stalls. The SIMP contrast \(E_0/E_{\min} = 10^9\) is unpleasant but, on the meshes in this round, CG still converges. The previous displacement warm-starts the next design iteration.
+**Solvers.** 2-D uses a sparse direct factorization. That is what the MBB benchmark uses, so the published digits are not at the mercy of an iterative tolerance. 3-D uses preconditioned conjugate gradient and falls back to a direct solve if CG stalls on a system under 40k free degrees of freedom. The relative residual depends on the call site in the code: \(10^{-5}\) inside the SIMP loop and \(10^{-6}\) on the final reanalysis of `optimize` (`topopt.py`); \(10^{-8}\) by default in `reanalyze` (the portfolio and the round-2 driver use that default; the round-3 driver lowers it to \(10^{-5}\) for its binary and baseline solves; round 4 uses \(10^{-6}\)); \(10^{-6}\) for the buckling pre-stress. The previous displacement warm-starts the next design iteration. Rounds 1–3 use a Jacobi (diagonal) preconditioner throughout. Round 4 adds an optional smoothed-aggregation algebraic multigrid preconditioner; see §7d.
 
 **Stress.** Von Mises is evaluated at the element center from the first load case only. A point load makes the raw maximum a singularity. Reports quote the 95th percentile among solid elements and say so. It is not a material allowable, and it is not a prediction of where a print will crack.
 
@@ -146,7 +146,7 @@ Uniform-start compliance is the cleanest internal check: the optimizer should be
 
 The 3-D chair and bridge use a robust projection (Wang, Lazarov, and Sigmund). A density filter is followed by a tanh threshold. The optimizer minimizes compliance of the **eroded** field (threshold η = 0.5 + Δη) and constrains the volume of the **dilated** field (η = 0.5 − Δη). The mesh and the binary reanalysis use the **intermediate** field (η = 0.5). β starts at 1 and doubles until 16. That is what replaces the thick passive back slab: the seating surface is one element thick, and the back is designable.
 
-Geometric multigrid (trilinear prolongation, rediscretized coarse moduli, Jacobi smoothing) matches a direct solve when the modulus contrast is moderate, and the test locks that. At the SIMP void contrast E₀/Emin = 10⁹ the same V-cycle does not converge, which was measured, so the design solves use Jacobi-preconditioned CG on the assembled float64 matrix, warm-started from the previous displacement, with a relative tolerance of 10⁻⁵ during the loop and 10⁻⁶ on the final reanalysis. Coarse-grid index arrays in the multigrid class are built once; SciPy’s `splu` does not expose a public symbolic factorization, so the SIMP path does not factor the fine matrix at all.
+Geometric multigrid (trilinear prolongation, rediscretized coarse moduli, Jacobi smoothing) matches a direct solve when the modulus contrast is moderate, and the test locks that. At the SIMP void contrast E₀/Emin = 10⁹ the same V-cycle does not converge, which was measured, so the design solves use Jacobi-preconditioned CG on the assembled float64 matrix, warm-started from the previous displacement, with a relative tolerance of 10⁻⁵ during the loop and 10⁻⁶ on the final reanalysis. (This paragraph is the accurate one for the loop; §2 lists every call site.) Coarse-grid index arrays in the multigrid class are built once; SciPy’s `splu` does not expose a public symbolic factorization, so the SIMP path does not factor the fine matrix at all.
 
 Baselines are trimmed to the same solid-element count as the optimized binary field. `volume_match.matched` in `results/summary.json` is true only when the counts are equal. The bridge baseline is a Warren truss. Its load cases are a uniform deck load, a half-span load, and a midspan patch, each of total force 1. The left abutment is fixed and the right is a roller.
 
@@ -175,6 +175,41 @@ The bone-chair number uses the **sit** case only, not the sum of sit and sit-and
 The binary compliance 0.473 is the sum of the two load cases. Putting that sum into the same formula with F = 19.6 N gives about 7.6×10⁻⁴ mm. That is a different quantity: it is not the deflection under a 2 kg sit. Lamp weight case: c = 1.81417, h = 160/30 = 5.333 mm, F = 0.300 × 9.80665 = 2.9420 N, unit-load buckling factor 0.07937, physical factor 2494. The stand's summed binary compliance is 5.938; that sum is not the 300 g deflection. Bridge uniform case: c = 2.57588, h = 240/80 = 3 mm, F = 5 × 9.80665 = 49.033 N, unit-load factor 0.39397, physical factor 235. The three-case binary compliance is 11.36 and is not this deflection. The lamp stand was not redesigned. The bridge factor is from inverse iteration on the full 80×16×24 binary skeleton.
 
 Next round, not this one: the bone chair is still blobby. A higher resolution or a smaller length-scale filter is what would make the members skeletal.
+
+## 7d. Round 4: a finer, thinner bone chair
+
+Round 3's chair connects, but it reads as a thick frame: its continuation started from a one-voxel face dilation of the round-2 field. Round 4 starts again from uniform gray on a finer grid. Drivers: `scripts/round4_chair_optimize.py`, `scripts/round4_chair_analyze.py`, `scripts/round4_chair_figures.py`. Numbers: `results/round4_chair.json`. Round-3 files are not overwritten.
+
+**Problem.** Same domain (135×90×180 mm at scale), same supports, same two load cases (sit; sit and lean). Grid 48×32×64, 98,304 elements, 315,315 degrees of freedom, pitch 2.8125 mm. One change: a one-element passive backrest panel under the lean load (`chair_bone(..., backrest_pad=True)`), the counterpart of the one-element seating surface. Without it, a slender back post left most of the lean-load nodes off the solid; in a 24×16×32 trial every threshold from 0.3 to 0.7 failed the load-path check, and the only way back would have been the dilation that made round 3 thick. The sit case is unchanged by the panel.
+
+**Optimization.** Robust projection as in round 2: eroded objective, dilated volume (0.14 of designable cells), η = 0.5 ± 0.12, density filter radius 2.4 elements = 6.75 mm (the same physical radius as round 2, now about 2.4 elements instead of 1.8). β starts at 1 and doubles every 12 iterations, reaching 16 at iteration 49. Move limit 0.1. 100 iterations, 3495 s. The run did **not** meet the change tolerance: the largest design-variable change stayed at the move limit (a few oscillating elements). The eroded compliance went from 2.103 at iteration 60 to 2.061 at iteration 100. Uniform-start compliance (iteration 1) was 90.44.
+
+**Solver.** The loop uses CG preconditioned by smoothed-aggregation algebraic multigrid (pyamg, rigid-body modes as the near-null space, `fem3d.solve(..., precond="amg")`) at the same relative residuals as before. On the round-3 chair field at full SIMP contrast it took 45 CG iterations against 1555 for Jacobi, and the compliance agreed to 10⁻⁷ relative; `tests/test_round4_amg.py` checks it against a direct solve at E₀/Emin = 10⁹. This is not the geometric multigrid of §7b: its coarse levels come from the assembled matrix, so they see the voids. Jacobi stays the default, and no round-1 to round-3 number was recomputed with it.
+
+**Binary field.** Every threshold from 0.3 to 0.7 kept a face-connected path from each loaded node to a support, with binary compliance 1.497 to 1.634 (both cases). The lowest, threshold 0.3, is reported: 8277 solid elements, compliance 1.497, below the intermediate field's 1.635 (ratio 0.915). No dilation was applied.
+
+**Baseline.** `conventional_chair_3d` at the first step of its thickness loop (full-width seat and back slabs, one-element leg plates), trimmed from buried voxels to the same 8277 solid elements (delta 0, load path intact). Compliance 8.031. Baseline / optimized = **5.366** on this mesh. The baseline's legs are one element thick; the jagged edges in its mesh preview are the smoothing of single voxels, not holes.
+
+**Units.** Sit case only, as in round 3: c = 0.529695, h = 2.8125 mm, F = 19.6133 N, E = 3250 MPa (datasheet), δ = c F / (E h) = 0.00114 mm. p95 von Mises 0.032 MPa. Linear buckling of the solid skeleton under the sit load: unit factor 1.9954, physical factor 2615 at 2000 g. Buckling is still a check after the design, not a constraint.
+
+**Round 3 against round 4.** Same domain and loads, different grids, read from the repository fields and re-solved for the sit case:
+
+| | Round 3 | Round 4 | Round 4 / round 3 |
+| --- | ---: | ---: | ---: |
+| Grid | 36×24×48 | 48×32×64 | |
+| Solid elements | 10158 | 8277 | |
+| Solid volume | 535.7 cm³ | 184.1 cm³ | 0.344 |
+| Median member thickness on the medial skeleton | 13.0 mm | 5.1 mm | 0.395 |
+| 10th / 90th percentile thickness | 9.2 / 18.8 mm | 2.8 / 8.4 mm | |
+| Sit deflection at 2000 g | 0.000248 mm | 0.00114 mm | 4.59 |
+| Stiffness, 19.6 N over that deflection | 79,225 N/mm | 17,256 N/mm | 0.218 |
+| Stiffness per cm³ of solid | 147.9 | 93.7 | 0.634 |
+| Buckling factor at 2000 g | 22026 | 2615 | |
+| Baseline / optimized, same solid count | 5.521 | 5.366 | |
+
+The cost, stated plainly: the round-4 chair uses about a third of the material and is about 4.6 times as compliant under the sit load; per cubic centimeter of solid it is about 37% less stiff. That is not a clean measure of what the skeletal shape costs, because the two chairs do not have the same volume and a frame's stiffness does not scale linearly with its volume. An equal-volume comparison (round 4's method at round 3's solid volume, or the reverse) was not run. Thickness is a voxel reading (2·EDT − 1 on the 3-D skeleton, times the pitch), not a caliper value on a mesh. The round-3 sit deflection recomputed here with the AMG solver, 0.0002476 mm, matches the 0.000248 mm reported in round 3.
+
+**A reproducibility note on round 3.** The stored round-3 baseline (`results/chair_bone.npz`, 10158 solids, compliance 2.610) re-solves to the reported number, but `scripts/round3.py` as committed does not regenerate it: `conventional_chair_3d` reaches only 5976 solids on that grid and `match_solid_count` cannot add material, so the script would report a delta of 4182. The stored field fills the full bounding box in x and y, so it came from a different construction that is not in the repository. The round-3 ratio 5.521 is a correct re-solve of the stored fields; how that baseline was built is not documented.
 
 ## 8. Decisions log
 

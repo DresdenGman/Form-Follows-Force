@@ -26,7 +26,7 @@ Binary reanalysis against a conventional layout of matched solid volume, same me
 | Chair side frame | 64×84 | 47.55 | 37.32 | 199.3 | 5.34 | 1159 = 1159 |
 | Bone chair | 36×24×48 | 1.186 | 0.473 | 2.610 | 5.52 | 10158 = 10158 |
 | Lamp stand | 14×14×30 | 10.11 | 5.94 | 29.27 | 4.93 | 904 = 904 |
-| Bridge | 80×16×24 | 11.46 | 11.36 | 57.30 | 5.06 | 5588 = 5588 |
+| Bridge | 80×16×24 | 11.46 | 11.33 | 57.30 | 5.06 | 5588 = 5588 |
 
 The reported design is the binary one. For the bone chair that field is a 0.4 threshold of the continued density, face-dilated by one element so a one-element neck becomes about three elements thick, then re-solved. Its binary compliance (0.473, both load cases) is below its intermediate compliance (1.186). Round 2's hard 0.5 cut of the thinner field was 4695. Nondimensional, \(E_0 = 1\).
 
@@ -88,6 +88,8 @@ pytest                 # benchmark digits, patch tests, watertight meshes
 
 `fff portfolio` writes `results/summary.json`, `results/SUMMARY.md`, and `results/numbers.tex` (pulled in by [`paper/main.tex`](paper/main.tex)). Headless Blender is optional; without it the Matplotlib previews in `media/previews/` remain. A faster smoke test, which must not be quoted as the result, is `fff portfolio --quick`.
 
+The round-4 chair scripts (`scripts/round4_chair_*.py`) use an algebraic multigrid preconditioner from `pyamg`, which `.[dev]` installs (or `.[amg]` on its own). The rest of the code does not need it.
+
 Expect a full portfolio run to spend a few minutes in the 3-D solves and longer in Blender. The MBB benchmark itself is about two seconds.
 
 ## How the code is arranged
@@ -118,8 +120,12 @@ Meshes, figures, the poster, and the prose in `docs/` and `paper/`: [CC BY 4.0](
 
 Cite the repository with [`CITATION.cff`](CITATION.cff). Please do not cite the compliance numbers as laboratory measurements.
 
-## Status of this round
+## Status
 
-Round 1 of an iterative build. The bone-chair and bridge meshes are coarse on purpose so the run stays reproducible on a laptop; members are a few elements thick. There is no buckling check. The graded gyroid is a geometric reading of the density field, not a homogenization projection. `docs/ROADMAP.md` says what would make the next round more than another picture.
+Rounds 1–3 are merged: the solver and the MBB match, robust projection on the 3-D chair and bridge, the binary bone chair, datasheet units, buckling as a check after design, the rimmed gyroid shade, and periodic homogenization of gyroid and grid cells (see `docs/surfaces/`). The tables above are those results.
+
+Round 4 adds a finer, thinner bone chair on a 48×32×64 grid ([`results/round4_chair.json`](results/round4_chair.json), [`docs/DESIGN.md`](docs/DESIGN.md) §7d, picture [`media/previews/chair_bone_round3_vs_round4.png`](media/previews/chair_bone_round3_vs_round4.png), convergence [`media/animations/chair_bone_round4.gif`](media/animations/chair_bone_round4.gif)). Its binary field needs no dilation and beats a conventional frame of the same 8277 solid elements by a compliance ratio of 5.37. Against the round-3 chair it uses about a third of the solid volume (184 against 536 cm³), its median member is 5.1 mm instead of 13.0 mm, and it deflects about 4.6 times as much under the 2000 g sit load (0.00114 against 0.000248 mm, simulation, datasheet modulus). The two chairs do not have the same volume, so that is not a clean price of the skeletal shape. The tables above still describe the round-3 chair; which chair is the reported one is a design decision for the author. Files: [`models/chair_bone_round4_scale.stl`](models/chair_bone_round4_scale.stl) and its baseline [`models/chair_bone_round4_baseline_scale.stl`](models/chair_bone_round4_baseline_scale.stl).
+
+Still true: buckling is a linear check after design, not a constraint in the optimizer. Nothing has been printed or load-tested. The lamp glow figure in `docs/surfaces/` is a matplotlib schematic, not a light-transport render. `docs/ROADMAP.md` lists what is open.
 
 Personal blanks — school, the sentence about why these three objects, the printer you actually own — are marked `TODO(Dresden)` in the docs. They are blank because inventing them would be a lie.

@@ -1,0 +1,47 @@
+{
+  "shape": [
+    48,
+    32,
+    64
+  ],
+  "params": {
+    "volfrac": 0.14,
+    "penal": 3.0,
+    "rmin": 2.4,
+    "filter_mode": "robust",
+    "beta0": 1.0,
+    "beta_max": 16.0,
+    "beta_every": 12,
+    "eta_delta": 0.12,
+    "maxiter": 100,
+    "change_tol": 0.01,
+    "move": 0.1,
+    "mirror": "y",
+    "precond": "amg",
+    "store_every": 2
+  },
+  "seconds": 3495.0,
+  "ndof": 315315,
+  "optimization": {
+    "compliance_final": 1.6352935241563207,
+    "compliance_printed": 2.0610305060701446,
+    "compliance_eroded": 2.0610305060701446,
+    "volume_fraction": 0.11765111003967886,
+    "iterations": 100,
+    "converged": false,
+    "penal": 3.0,
+    "rmin": 2.4,
+    "filter": "robust",
+    "optimizer": "oc",
+    "shape": [
+      48,
+      32,
+      64
+    ],
+    "young": 1.0,
+    "nu": 0.3,
+    "emin": 1e-09,
+    "dim": 3
+  },
+  "uniform_compliance": 90.43776410124786
+}

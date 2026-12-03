@@ -116,6 +116,7 @@ def select_binary(
     *,
     thresholds: tuple[float, ...] = (0.3, 0.4, 0.5, 0.6, 0.7),
     hinge_ratio: float = 3.0,
+    precond: str = "jacobi",
 ) -> dict:
     """Pick a printable 0/1 field and re-solve it.
 
@@ -134,7 +135,7 @@ def select_binary(
             row["rejected"] = "load path"
             rows.append(row)
             continue
-        solved = reanalyze(field, forces, fixed, threshold=None, penal=1.0, rtol=1e-5)
+        solved = reanalyze(field, forces, fixed, threshold=None, penal=1.0, rtol=1e-5, precond=precond)
         row["compliance"] = solved["compliance"]
         row["rejected"] = None
         rows.append(row)
@@ -148,7 +149,7 @@ def select_binary(
     if ratio > hinge_ratio:
         thick = dilate_face(field).astype(float)
         path = load_path_report(thick, forces, fixed)
-        solved = reanalyze(thick, forces, fixed, threshold=None, penal=1.0, rtol=1e-5)
+        solved = reanalyze(thick, forces, fixed, threshold=None, penal=1.0, rtol=1e-5, precond=precond)
         rows.append(
             {
                 "threshold": best["threshold"],
