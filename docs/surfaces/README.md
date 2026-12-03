@@ -163,17 +163,18 @@ The gallery is the mid-surface `φ = 0`, cut open where it meets the cell bounda
 * Sheet thickness is a first-order gradient estimate. Where `||∇φ||` nearly vanishes the distance approximation is not meaningful; those critical points sit away from the mid-surface, and the code floors the gradient at `1e-14` so it does not divide by zero.
 * Graded cell size is a slow-variation construction. A cell size that jumps inside one cell will distort the lattice.
 * Voxel fractions move a little with `n`, as the gyroid recount shows. Quote the `n` with the number.
-* TODO(Dresden): pass a topology-optimization density from `formfollowsforce.topopt` into `graded_thickness`, then mesh chair and bridge infill with `mesh_field`. The chair and bridge scripts are owned by the design pipeline and are not edited here.
-* TODO(Dresden): coarse voxel finite-element homogenization of relative stiffness. It was not run, so this module reports geometry only.
-* TODO(Dresden): the lamp shade's profile should be chosen for the lamp design. `implicit_surface_of_revolution` is the trim hook; the STL here is only a demo envelope.
+* The cube-axis gyroid-versus-grid comparison is in `lamp_and_modulus.md`. The finished shade, the directional moduli, and a coarsened mapping of `results/bridge.npz` are in `round3.md`.
+* TODO(Dresden): the chair density is not mapped to a TPMS here. The chair scripts are owned by the design pipeline and are not edited in this folder.
 
 ## Regenerate
 
 From the repository root, with the dependencies in `requirements-surfaces.txt`:
 
 ```
-PYTHONPATH=. python examples/surfaces/render_and_measure.py
-PYTHONPATH=. python -m pytest tests/surfaces
+PYTHONPATH=src python examples/surfaces/render_and_measure.py
+PYTHONPATH=src python examples/surfaces/measure_shade_and_modulus.py
+PYTHONPATH=src python examples/surfaces/measure_round3.py
+PYTHONPATH=src python -m pytest tests/surfaces
 ```
 
 This environment was Python 3.12.3, NumPy 2.5.5, SciPy 1.18.1, scikit-image 0.26.0, trimesh 5.2.2, matplotlib 3.11.2.

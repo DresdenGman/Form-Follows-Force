@@ -1,0 +1,514 @@
+{
+  "schema": 1,
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit_image": "0.26.0",
+    "trimesh": "5.2.2",
+    "matplotlib": "3.11.2"
+  },
+  "bridge_density_commit": "4686d0dabf9585d4868ad6e7e9ea43a5fb272e9e",
+  "shade": {
+    "height_mm": 60.0,
+    "radius_bulb_mm": 22.0,
+    "radius_rim_mm": 42.0,
+    "band_half_width_mm": 2.3,
+    "pitch_mm": 0.75,
+    "export_pitch_mm": 0.75,
+    "rim_height_mm": 3.2,
+    "seat_height_mm": 9.0,
+    "seat_inner_mm": 15.5,
+    "seat_outer_mm": 21.0,
+    "min_feature_mm": 1.2,
+    "targets": [
+      0.05,
+      0.14,
+      0.28,
+      0.4
+    ],
+    "search": {
+      "history": [
+        {
+          "thickness_mm": [
+            2.0,
+            1.65,
+            1.2999999999999998,
+            0.95
+          ],
+          "cell_mm": [
+            7.0,
+            10.0,
+            13.0,
+            16.0
+          ],
+          "band_half_mm": [
+            2.15,
+            1.75,
+            1.35,
+            0.95
+          ],
+          "achieved": [
+            0.0,
+            0.027777777777777776,
+            0.19444444444444445,
+            0.2638888888888889
+          ],
+          "targets": [
+            0.05,
+            0.14,
+            0.28,
+            0.4
+          ]
+        },
+        {
+          "thickness_mm": [
+            1.9603973466135105,
+            1.5775711209669894,
+            1.256263755284206,
+            0.8996605631689926
+          ],
+          "cell_mm": [
+            7.088049160784441,
+            10.28452819102064,
+            13.281050520121122,
+            16.553813529417038
+          ],
+          "band_half_mm": [
+            2.096916310860915,
+            1.6545096431899937,
+            1.2934677819402567,
+            0.8874981430763383
+          ],
+          "achieved": [
+            0.0,
+            0.06944444444444445,
+            0.20833333333333334,
+            0.2916666666666667
+          ],
+          "targets": [
+            0.05,
+            0.14,
+            0.28,
+            0.4
+          ]
+        },
+        {
+          "thickness_mm": [
+            1.9215788783046461,
+            1.5336709521915257,
+            1.2207621484993054,
+            0.8615078834923323
+          ],
+          "cell_mm": [
+            7.177205843671002,
+            10.467545204282422,
+            13.521147117940181,
+            17.00827233004635
+          ],
+          "band_half_mm": [
+            2.0451432626765347,
+            1.5971597556024408,
+            1.2479391133025057,
+            0.8407041061831244
+          ],
+          "achieved": [
+            0.0,
+            0.125,
+            0.2222222222222222,
+            0.2916666666666667
+          ],
+          "targets": [
+            0.05,
+            0.14,
+            0.28,
+            0.4
+          ]
+        },
+        {
+          "thickness_mm": [
+            1.883529067168497,
+            1.5244964774260807,
+            1.192872500586196,
+            0.85
+          ],
+          "cell_mm": [
+            7.267483979572776,
+            10.50687219081192,
+            13.717869931813928,
+            17.475207579144914
+          ],
+          "band_half_mm": [
+            1.9946484956063881,
+            1.5852258654635012,
+            1.2124033053085836,
+            0.8
+          ],
+          "achieved": [
+            0.0,
+            0.1388888888888889,
+            0.2222222222222222,
+            0.2916666666666667
+          ],
+          "targets": [
+            0.05,
+            0.14,
+            0.28,
+            0.4
+          ]
+        },
+        {
+          "thickness_mm": [
+            1.846232692773271,
+            1.523819073981363,
+            1.1656200222164521,
+            0.85
+          ],
+          "cell_mm": [
+            7.3588976746321695,
+            10.509791171815737,
+            13.91745491893088,
+            17.954961797896594
+          ],
+          "band_half_mm": [
+            1.9454004487773124,
+            1.5843454290154575,
+            1.1778794005688509,
+            0.8
+          ],
+          "achieved": [
+            0.013888888888888888,
+            0.16666666666666666,
+            0.25,
+            0.2638888888888889
+          ],
+          "targets": [
+            0.05,
+            0.14,
+            0.28,
+            0.4
+          ]
+        },
+        {
+          "thickness_mm": [
+            1.8197565640307358,
+            1.540160141526838,
+            1.1517161718975713,
+            0.85
+          ],
+          "cell_mm": [
+            7.4256329498982545,
+            10.439958930113713,
+            14.02222823965108,
+            18.57644309563667
+          ],
+          "band_half_mm": [
+            1.9105903662636934,
+            1.6056114934466652,
+            1.1603430609128735,
+            0.8
+          ],
+          "achieved": [
+            0.013888888888888888,
+            0.16666666666666666,
+            0.2361111111111111,
+            0.20833333333333334
+          ],
+          "targets": [
+            0.05,
+            0.14,
+            0.28,
+            0.4
+          ]
+        }
+      ],
+      "thickness_mm": [
+        1.883529067168497,
+        1.5244964774260807,
+        1.192872500586196,
+        0.85
+      ],
+      "cell_mm": [
+        7.267483979572776,
+        10.50687219081192,
+        13.717869931813928,
+        17.475207579144914
+      ],
+      "band_half_mm": [
+        1.9946484956063881,
+        1.5852258654635012,
+        1.2124033053085836,
+        0.8
+      ],
+      "achieved": [
+        0.0,
+        0.1388888888888889,
+        0.2222222222222222,
+        0.2916666666666667
+      ],
+      "targets": [
+        0.05,
+        0.14,
+        0.28,
+        0.4
+      ],
+      "mean_abs_error": 0.054305555555555565
+    },
+    "bands": [
+      {
+        "band": 1,
+        "z_mm": [
+          3.2,
+          16.599999999999998
+        ],
+        "thickness_mm": 1.883529067168497,
+        "cell_mm": 7.267483979572776,
+        "band_half_mm": 1.9946484956063881,
+        "target": 0.05,
+        "achieved": 0.0,
+        "error": -0.05
+      },
+      {
+        "band": 2,
+        "z_mm": [
+          16.599999999999998,
+          29.999999999999996
+        ],
+        "thickness_mm": 1.5244964774260807,
+        "cell_mm": 10.50687219081192,
+        "band_half_mm": 1.5852258654635012,
+        "target": 0.14,
+        "achieved": 0.1111111111111111,
+        "error": -0.02888888888888891
+      },
+      {
+        "band": 3,
+        "z_mm": [
+          29.999999999999996,
+          43.4
+        ],
+        "thickness_mm": 1.192872500586196,
+        "cell_mm": 13.717869931813928,
+        "band_half_mm": 1.2124033053085836,
+        "target": 0.28,
+        "achieved": 0.2638888888888889,
+        "error": -0.01611111111111113
+      },
+      {
+        "band": 4,
+        "z_mm": [
+          43.4,
+          56.8
+        ],
+        "thickness_mm": 0.85,
+        "cell_mm": 17.475207579144914,
+        "band_half_mm": 0.8,
+        "target": 0.4,
+        "achieved": 0.3472222222222222,
+        "error": -0.05277777777777781
+      }
+    ],
+    "mean_abs_error": 0.03694444444444446,
+    "features_removed": 141,
+    "largest_drop": 0.00447466479824199,
+    "export_features_removed": 141,
+    "coverage": {
+      "top_rim_occupancy": 1.0,
+      "bottom_rim_occupancy": 1.0,
+      "seat_occupancy": 1.0,
+      "top_ring_voxels": 10324,
+      "seat_voxels": 13584,
+      "gyroid_window_voxels": 30325,
+      "solid_above_rim_window_outside_ring": 0
+    },
+    "bulb_rays": {
+      "n_rays": 3000,
+      "hit_solid": 0.6336666666666667,
+      "escape_top": 0.107,
+      "escape_bottom": 0.20866666666666667,
+      "escape_side": 0.050666666666666665,
+      "pore_transmission": 0.07403799318071115,
+      "pore_lower": 0.02274247491638796,
+      "pore_upper": 0.27624309392265195,
+      "n_lower": 1495,
+      "n_upper": 181
+    },
+    "wall_mm": {
+      "min_mm": 1.5,
+      "p05_mm": 1.5,
+      "median_mm": 1.5,
+      "max_mm": 6.18465843842649,
+      "n_medial": 10709
+    },
+    "overhang": {
+      "fdm_45_deg_failing_area_fraction": 0.1379744069645984,
+      "sla_30_deg_failing_area_fraction": 0.10351838772333151,
+      "downward_area_fraction": 0.48501751786166114
+    },
+    "fdm_wall_ok": true,
+    "sla_wall_ok": true,
+    "mesh": {
+      "n_vertices": 74017,
+      "n_faces": 149390,
+      "surface_area": 27757.175179934085,
+      "volume": 24661.338851406483,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "voxel_volume_fraction": 0.03716681985294118,
+      "level": 0.0,
+      "components_removed": 1
+    },
+    "stl_bytes": 7469584,
+    "mesh_components": 1
+  },
+  "stand": {
+    "source": "results/lamp_stand.npz",
+    "threshold": 0.3,
+    "pitch_mm": 5.333333333333333,
+    "shape": [
+      14,
+      14,
+      30
+    ],
+    "solid_elements": 992,
+    "volume_fraction": 0.16870748299319727,
+    "zoom": 3,
+    "mesh": {
+      "n_vertices": 11100,
+      "n_faces": 22200,
+      "surface_area": 29496.58242541061,
+      "volume": 157375.2777998043,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "voxel_volume_fraction": 0.15610402443406396,
+      "level": 0.0,
+      "components_removed": 0
+    },
+    "stl_bytes": 1110084,
+    "fit": {
+      "socket_overlap_mm": 9.0,
+      "stand_elements_in_overlap": 32,
+      "elements_outside_bore": 0,
+      "max_radius_in_overlap_mm": 11.313708498984761,
+      "bore_radius_mm": 15.5,
+      "clearance_mm": 4.186291501015239
+    },
+    "assembly_stl": "examples/surfaces/lamp_assembly_two_parts.stl",
+    "assembly_bytes": 8579584,
+    "assembly_watertight": true,
+    "assembly_bodies": 2
+  },
+  "anisotropy": {
+    "n": 24,
+    "cells": 1,
+    "target_volume_fraction": 0.3,
+    "nu": 0.3,
+    "solid_young": 0.9906636046715149,
+    "solid_shear": 0.25896767042236696,
+    "continuum_shear_for_nu_0.3": 0.3846153846153846,
+    "lattices": {
+      "gyroid": {
+        "directions": {
+          "100": {
+            "parameter": 2.5968750000000003,
+            "volume_fraction": 0.30092592592592593,
+            "density_gap": 0.0009259259259259411,
+            "young": 0.044548975895574355,
+            "young_over_es": 0.04496882260083224,
+            "dropped_solid_fraction": 0.00048076923076922906
+          },
+          "110": {
+            "parameter": 2.4328125000000003,
+            "volume_fraction": 0.3038194444444444,
+            "density_gap": 0.003819444444444431,
+            "young": 0.06100359816058246,
+            "young_over_es": 0.06157851956296516,
+            "dropped_solid_fraction": 0.0
+          },
+          "111": {
+            "parameter": 2.4328125000000003,
+            "volume_fraction": 0.2957175925925926,
+            "density_gap": 0.004282407407407374,
+            "young": 0.05662465197176332,
+            "young_over_es": 0.0571583044988707,
+            "dropped_solid_fraction": 0.0
+          }
+        },
+        "shear": 0.03288133638540117,
+        "shear_over_solid_shear": 0.12697081582335315,
+        "shear_volume_fraction": 0.30092592592592593,
+        "zener_from_e110": 1.7963503806674606,
+        "zener_from_e111": 1.4722140438685498,
+        "S11": 22.447205124177575,
+        "S12": -4.868448345810549,
+        "S44": 30.412389213109513
+      },
+      "grid": {
+        "directions": {
+          "100": {
+            "parameter": 4.787500000000001,
+            "volume_fraction": 0.296875,
+            "density_gap": 0.003124999999999989,
+            "young": 0.14631033583854675,
+            "young_over_es": 0.14768922078959432,
+            "dropped_solid_fraction": 0.0
+          },
+          "110": {
+            "parameter": 4.4625,
+            "volume_fraction": 0.2951388888888889,
+            "density_gap": 0.004861111111111094,
+            "young": 0.11410149414215998,
+            "young_over_es": 0.11517683056499672,
+            "dropped_solid_fraction": 0.0
+          },
+          "111": {
+            "parameter": 4.0765625000000005,
+            "volume_fraction": 0.29759837962962965,
+            "density_gap": 0.0024016203703703387,
+            "young": 0.011386822760277712,
+            "young_over_es": 0.01149413656319126,
+            "dropped_solid_fraction": 0.0
+          }
+        },
+        "shear": 0.013267262805021706,
+        "shear_over_solid_shear": 0.05123134784887734,
+        "shear_volume_fraction": 0.296875,
+        "zener_from_e110": 0.8976117567619096,
+        "zener_from_e111": -2.2233885534738316,
+        "S11": 6.834787127435061,
+        "S12": -26.993281629225145,
+        "S44": 75.37349751008901
+      }
+    },
+    "boundary_conditions": "Compression fixes uz on the bottom face plus three rigid-body anchors and puts a unit compressive force on the top. Shear fixes the whole bottom face and the top face's uy and uz, and puts a unit force in x on the top. These are engineering moduli of a 24 cubed coupon, not a periodic RVE. The solid coupon's shear is below E/2(1+nu); that bias is reported rather than corrected."
+  },
+  "bridge": {
+    "source": "results/bridge.npz",
+    "commit": "4686d0dabf9585d4868ad6e7e9ea43a5fb272e9e",
+    "raw_shape": [
+      80,
+      16,
+      24
+    ],
+    "coarse_shape": [
+      40,
+      8,
+      12
+    ],
+    "threshold": 0.5,
+    "thickness_scale": 1.9312500000000001,
+    "target_solid_voxels": 872,
+    "gyroid_solid_voxels": 872,
+    "gyroid_volume_fraction": 0.22708333333333333,
+    "solid_volume_fraction": 0.22708333333333333,
+    "gyroid_young": 0.010300022044197136,
+    "solid_young": 0.005588694212845157,
+    "dropped_solid_fraction": {
+      "gyroid": 0.0240825688073395,
+      "solid": 0.011467889908256867
+    },
+    "stiffer": "gyroid",
+    "error": null,
+    "note": "results/bridge.npz on main at 4686d0dabf9585d4868ad6e7e9ea43a5fb272e9e (no newer bridge density had landed). The field is 80\u00d716\u00d724. This check averages it to 40\u00d78\u00d712 and maps local density through the n=64 gyroid sheet table, with one cell of 8 voxels and no sheet where the averaged density is below 0.15. A global scale on that thickness matches the voxel count of the density cut at 0.5."
+  }
+}
