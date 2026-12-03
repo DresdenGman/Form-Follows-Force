@@ -16,6 +16,10 @@ Round 1 is a solver, three design studies, meshes, renders, a site, and a test p
 - Self-weight as a design-dependent load, with the correct sensitivity, or an explicit statement that self-weight was only reanalyzed.
 - One unstructured-mesh run, probably in scikit-fem or FEniCSx, of the rib-chair profile, to see how much of the compliance is the voxel stair-step.
 
+## Next, after the binary chair
+
+The printable bone chair connects and matches its baseline's solid count, and it still reads as a thick frame rather than a skeletal one. The minimum-length dilation that closed the joints is why. A later round should raise the resolution or shrink the length-scale filter and re-check that the binary compliance stays near the intermediate one. That work is not in the units pull request.
+
 ## Round 4 — lattices that carry a proven fraction of the load
 
 - Replace the density-to-gyroid thickness map with a documented homogenization step, even a 2-D one, and show the compliance before and after. Until that exists, the graded bridge is a geometric variant, and the coupon is the only lattice-versus-lattice comparison.

@@ -104,6 +104,8 @@ def optimize(
     store_every: int = 1,
     mirror: str | None = None,
     verbose: bool = False,
+    x_init: np.ndarray | None = None,
+    beta0: float = 1.0,
 ) -> OptimizeResult:
     """Minimize compliance of a rectangular design domain.
 
@@ -168,10 +170,17 @@ def optimize(
             raise ValueError("weights must match the number of load cases")
 
     filt = DensityFilter(shape, rmin)
-    x = np.full(shape, float(volfrac), dtype=float)
+    if x_init is None:
+        x = np.full(shape, float(volfrac), dtype=float)
+    else:
+        x = np.clip(np.asarray(x_init, dtype=float), 0.0, 1.0)
+        if x.shape != shape:
+            raise ValueError(f"x_init shape {x.shape} != {shape}")
     x[solid] = 1.0
     x[void] = 0.0
-    beta = 1.0
+    beta = float(beta0)
+    if beta < 0:
+        raise ValueError("beta0 must be non-negative")
     mma_state = MMAState()
     history: list[dict] = []
     frames: list[np.ndarray] = []
@@ -396,6 +405,7 @@ def reanalyze(
     young: float = 1.0,
     emin: float = 1e-9,
     nu: float = 0.3,
+    rtol: float | None = None,
 ) -> dict:
     """Forward FEA of a frozen density field. This is a simulation, not a test.
 
@@ -421,7 +431,7 @@ def reanalyze(
         ke0 = fem3d.element_stiffness(1.0, nu)
         edof = fem3d.element_dof_map(nelx, nely, nelz)
         K = fem3d.assemble(moduli, ke0, edof)
-        U = fem3d.solve(K, forces, fixed)
+        U = fem3d.solve(K, forces, fixed, rtol=1e-8 if rtol is None else rtol)
         ce = fem3d.element_energies(U, ke0, edof)
         vm = fem3d.von_mises(U, edof, moduli, nu)
     else:

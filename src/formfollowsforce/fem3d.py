@@ -142,7 +142,10 @@ def _cg(Kff: sparse.csc_matrix, rhs: np.ndarray, x0: np.ndarray | None, rtol: fl
     except TypeError:  # SciPy < 1.12 used tol=
         u, info = cg(Kff, rhs, tol=rtol, **kwargs)
     rel = np.linalg.norm(Kff @ u - rhs) / (np.linalg.norm(rhs) + 1e-30)
-    if info != 0 or rel > 100 * rtol:
+    # A sparse direct factorization of a hundred-thousand-dof SIMP matrix is
+    # slower than another CG pass and can sit for many minutes. Below 40k
+    # free dofs the factorization is still a safe fallback.
+    if (info != 0 or rel > 100 * rtol) and Kff.shape[0] < 40000:
         u = spsolve(Kff, rhs)
     return u
 
