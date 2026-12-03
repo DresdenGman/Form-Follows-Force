@@ -1,0 +1,41 @@
+{
+  "cases": [
+    {
+      "elements": [
+        10,
+        4,
+        4
+      ],
+      "element_size": 0.1,
+      "ndof": 825,
+      "compliance": 163.47235213963134,
+      "kind": "simulation",
+      "note": "Solid cantilever, fixed physical size 1 x 0.4 x 0.4, total tip load 1, E0=1."
+    },
+    {
+      "elements": [
+        20,
+        8,
+        8
+      ],
+      "element_size": 0.05,
+      "ndof": 5103,
+      "compliance": 169.10626531433854,
+      "kind": "simulation",
+      "note": "Solid cantilever, fixed physical size 1 x 0.4 x 0.4, total tip load 1, E0=1."
+    },
+    {
+      "elements": [
+        40,
+        16,
+        16
+      ],
+      "element_size": 0.025,
+      "ndof": 35547,
+      "compliance": 170.7820727295292,
+      "kind": "simulation",
+      "note": "Solid cantilever, fixed physical size 1 x 0.4 x 0.4, total tip load 1, E0=1."
+    }
+  ],
+  "kind": "simulation"
+}

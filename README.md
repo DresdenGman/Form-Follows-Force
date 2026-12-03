@@ -1,2 +1,111 @@
-# Form-Follows-Force
-Algorithmic structural design: topology optimization and minimal surfaces for furniture, lighting, and small bridges, with load-test methodology
+# Form Follows Force
+
+Algorithmic structural design: a chair, a lamp, and a small bridge model that put material only where a stated load needs it.
+
+The method is the standard one. **SIMP** (solid isotropic material with penalization) gives every finite element a density, stiffness scales with a power of that density, and an optimality-criteria update spends a fixed volume budget. A filter keeps the result from depending on the mesh in the usual checkerboard way. The density is then skinned as a printable triangle mesh, or, where a solid web would be wasteful, as a **gyroid** or a **Voronoi** lattice whose thickness follows the density. Each object is reanalyzed against a conventional baseline on the same mesh.
+
+This is a simulation study. **No physical prototype has been printed or load-tested.** Compliances, volumes, and von Mises values in [`results/SUMMARY.md`](results/SUMMARY.md) come from the code in this repository. The protocol for the missing experiment is [`docs/LOAD_TEST_PROTOCOL.md`](docs/LOAD_TEST_PROTOCOL.md). The CSV templates are empty on purpose.
+
+Author: [Dresden Goehner](https://github.com/DresdenGman). The solver was written from the published formulation of Andreassen et al. (2011) and Sigmund (2001). Their MATLAB sources are all-rights-reserved and are not included. What was read, what was not copied, and the license of each project is in [`docs/PRIOR_ART.md`](docs/PRIOR_ART.md).
+
+## Benchmark
+
+Half MBB beam, \(60 \times 20\), volume fraction \(0.5\), penalization \(3\), filter radius \(2.4\) (Andreassen, Clausen, Schevenels, Lazarov, and Sigmund, *Struct. Multidisc. Optim.* 43, 2011, Figure 3):
+
+| Filter | This code, printed compliance | Published |
+| --- | ---: | ---: |
+| Sensitivity | 216.81 | 216.81 |
+| Density | 233.71 | 233.71 |
+
+`tests/test_solver.py` fails if either printed value moves by more than 0.05. The picture is [`media/benchmark/mbb_sensitivity.png`](media/benchmark/mbb_sensitivity.png). Convergence: [`media/benchmark/mbb_convergence.gif`](media/benchmark/mbb_convergence.gif).
+
+Binary reanalysis against a conventional layout of matched solid volume, same mesh and loads. A ratio above 1 means the optimized design had lower compliance **in that linear model**. It is not a measured weight saving. Full table: [`results/SUMMARY.md`](results/SUMMARY.md).
+
+| Design | Elements | Optimized binary | Baseline | Ratio | Solid elements |
+| --- | --- | ---: | ---: | ---: | --- |
+| Chair side frame | 64×84 | 37.32 | 199.3 | 5.34 | 1159 = 1159 |
+| Bone chair | 36×24×48 | 4695 | 10.04 | 0.002 | 3568 = 3568 |
+| Lamp stand | 14×14×30 | 5.94 | 29.27 | 4.93 | 904 = 904 |
+| Bridge | 80×16×24 | 11.33 | 57.30 | 5.06 | 5588 = 5588 |
+
+Counts are exactly matched. A ratio above 1 means the optimized binary design had lower compliance in that linear model. The bone-chair ratio is below 1: its intermediate-field compliance is 2.12, but a hard threshold at 0.5 cuts a few joints and the binary structure is much more flexible than the four-leg baseline. The bridge binary and intermediate compliances agree (11.33 and 11.46). Nondimensional, \(E_0 = 1\).
+
+Lamp-stand buckling factor under its vertical load: **0.079**. Bridge buckling factor under the uniform deck load, on a connectivity-preserving 2× pool of the design: **0.287**. A solid cantilever of fixed size 1×0.4×0.4 converges under refinement: compliance 163.5, 169.1, 170.8 at element sizes 0.1, 0.05, 0.025 (`results/convergence.json`).
+
+A gyroid coupon and a Cartesian strut coupon were compressed on the same grid. The grid was stiffer (compliance \(7.43\times 10^5\) at volume fraction 0.62, versus \(1.71\times 10^6\) at volume fraction 0.36). Per solid element the grid was also stiffer (204 versus 821). At this resolution the gyroid did not win. The volumes were not matched tightly enough to call it a materials result; it is recorded so the miss is visible.
+
+## The objects
+
+Scale meshes are millimeters and are the files to print. Full-size files are the same triangles scaled up. They were not re-solved at full size, and they are not a chair you can sit in or a bridge you can cross.
+
+| | Scale mesh | Full-size concept | Baseline | Picture |
+| --- | --- | --- | --- | --- |
+| Rib chair (2-D frame, extruded) | [`models/chair_rib_scale.stl`](models/chair_rib_scale.stl) | [`models/chair_rib_full.stl`](models/chair_rib_full.stl) | [`models/chair_rib_baseline_scale.stl`](models/chair_rib_baseline_scale.stl) | [`media/renders/chair_rib_scale.png`](media/renders/chair_rib_scale.png) |
+| Bone chair (3-D) | [`models/chair_bone_scale.stl`](models/chair_bone_scale.stl) | [`models/chair_bone_full.stl`](models/chair_bone_full.stl) | [`models/chair_bone_baseline_scale.stl`](models/chair_bone_baseline_scale.stl) | [`media/renders/chair_bone_scale.png`](media/renders/chair_bone_scale.png) |
+| Lamp (stand + gyroid shade) | [`models/lamp_scale.stl`](models/lamp_scale.stl) | [`models/lamp_full.stl`](models/lamp_full.stl) | [`models/lamp_baseline_scale.stl`](models/lamp_baseline_scale.stl) | [`media/renders/lamp_scale.png`](media/renders/lamp_scale.png) |
+| Bridge model (span 240 mm; concept 5 m) | [`models/bridge_scale.stl`](models/bridge_scale.stl) | [`models/bridge_full.stl`](models/bridge_full.stl) | [`models/bridge_baseline_scale.stl`](models/bridge_baseline_scale.stl) | [`media/renders/bridge_scale.png`](media/renders/bridge_scale.png) |
+
+Also: a Voronoi-shade lamp ([`models/lamp_voronoi_scale.stl`](models/lamp_voronoi_scale.stl)), a density-graded gyroid bridge ([`models/bridge_graded_gyroid_scale.stl`](models/bridge_graded_gyroid_scale.stl)), and two compression coupons ([`models/coupon_gyroid.stl`](models/coupon_gyroid.stl), [`models/coupon_cartesian_grid.stl`](models/coupon_cartesian_grid.stl)). Every STL has a `.3mf` sibling.
+
+The chair-frame **design genome** — nine pairs of volume fraction and filter radius — is [`media/genome/chair_genome.png`](media/genome/chair_genome.png). Hero still: [`media/renders/hero.png`](media/renders/hero.png). Turntable: [`media/animations/turntable.mp4`](media/animations/turntable.mp4).
+
+![Half MBB beam](media/benchmark/mbb_sensitivity.png)
+
+## Poster and one-page sheet
+
+Generated from the renders and the simulation table, not from a layout program by hand:
+
+- [`media/promo/poster.png`](media/promo/poster.png)
+- [`media/promo/infographic.png`](media/promo/infographic.png)
+- [`media/promo/banner.png`](media/promo/banner.png)
+
+A static gallery with a mesh viewer is [`docs/index.html`](docs/index.html). On GitHub, serve the `docs/` folder as Pages.
+
+## Reproduce
+
+Python 3.10 or newer.
+
+```bash
+python -m pip install -e ".[dev]"
+fff benchmark          # the 60×20 MBB beam, printed to the console
+fff portfolio          # simulations, meshes, Blender stills, poster
+pytest                 # benchmark digits, patch tests, watertight meshes
+```
+
+`fff portfolio` writes `results/summary.json`, `results/SUMMARY.md`, and `results/numbers.tex` (pulled in by [`paper/main.tex`](paper/main.tex)). Headless Blender is optional; without it the Matplotlib previews in `media/previews/` remain. A faster smoke test, which must not be quoted as the result, is `fff portfolio --quick`.
+
+Expect a full portfolio run to spend a few minutes in the 3-D solves and longer in Blender. The MBB benchmark itself is about two seconds.
+
+## How the code is arranged
+
+| Path | Role |
+| --- | --- |
+| `src/formfollowsforce/fem2d.py`, `fem3d.py` | Quad and hex elements, assembly, solve |
+| `src/formfollowsforce/topopt.py` | SIMP loop, multi-load, reanalysis |
+| `src/formfollowsforce/filters.py`, `optimizers.py` | Hat filter, Heaviside, OC, MMA |
+| `src/formfollowsforce/problems.py` | MBB, chair, lamp, bridge, baselines |
+| `src/formfollowsforce/tpms.py`, `lattices.py` | Gyroid, Schwarz P/D, Voronoi struts |
+| `src/formfollowsforce/meshing.py` | Marching cubes, STL, 3MF |
+| `src/formfollowsforce/portfolio.py` | The regeneration script |
+| `docs/DESIGN.md` | The math and the decisions |
+| `docs/PRIOR_ART.md` | What was read, and the licenses |
+| `docs/STORY.md` | An honest draft, with blanks left for Dresden |
+| `docs/ROADMAP.md` | Later rounds |
+| `docs/COMPETITIONS.md` | Venues. Deadlines say: verify on the official site |
+| `docs/LOAD_TEST_PROTOCOL.md` | How to print and load the scale models |
+| `paper/main.tex` | A short note that reports simulations only |
+| `testing/templates/` | Empty data sheets |
+
+## License
+
+Code: [MIT](LICENSE), copyright 2026 Dresden Goehner.
+
+Meshes, figures, the poster, and the prose in `docs/` and `paper/`: [CC BY 4.0](LICENSE-MODELS).
+
+Cite the repository with [`CITATION.cff`](CITATION.cff). Please do not cite the compliance numbers as laboratory measurements.
+
+## Status of this round
+
+Round 1 of an iterative build. The bone-chair and bridge meshes are coarse on purpose so the run stays reproducible on a laptop; members are a few elements thick. There is no buckling check. The graded gyroid is a geometric reading of the density field, not a homogenization projection. `docs/ROADMAP.md` says what would make the next round more than another picture.
+
+Personal blanks — school, the sentence about why these three objects, the printer you actually own — are marked `TODO(Dresden)` in the docs. They are blank because inventing them would be a lie.

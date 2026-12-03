@@ -1,0 +1,184 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+% Written by `fff portfolio` into ../results/numbers.tex.
+% If you compile from this directory, the path below is correct.
+\IfFileExists{../results/numbers.tex}{\input{../results/numbers.tex}}{%
+  \newcommand{\MBBSens}{--}\newcommand{\MBBDens}{--}%
+  \newcommand{\MBBSensPublished}{216.81}\newcommand{\MBBDensPublished}{233.71}%
+}
+
+\title{Form Follows Force:\\
+simulation studies of a chair, a lamp, and a bridge model\\
+designed by topology optimization}
+\author{Dresden Goehner}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note reports linear-elastic simulations of three objects whose material
+layout comes from compliance minimization at a fixed volume: a chair, a lamp
+stand, and a scale model of a short pedestrian bridge. The solver is checked
+against the half MBB beam of Andreassen, Clausen, Schevenels, Lazarov, and
+Sigmund (2011). With a $60\times 20$ mesh, volume fraction $0.5$, penalization
+$3$, and filter radius $2.4$, the printed compliances are $\MBBSens$
+(sensitivity filter; published $\MBBSensPublished$) and $\MBBDens$ (density
+filter; published $\MBBDensPublished$). Each object is reanalyzed against a
+conventional layout of matched solid volume on the same mesh. No physical
+prototype has been tested. The numbers below are not measurements.
+\end{abstract}
+
+\section{Introduction}
+Topology optimization places material where a structure is working and removes
+it where it is not. The educational form of that idea is the 99-line and
+88-line MATLAB programs of Sigmund and of Andreassen and coauthors. Furniture
+and bridges have been designed this way for years: Laarman's Bone Chair, the
+Autodesk Elbo chair, Starck and Kartell's A.I.\ chair, and the MX3D bridge are
+the public examples this project is answering, not claiming to precede.
+
+The contribution of this study is narrower. The same small Python solver that
+reproduces a published beam compliance is applied to three design domains with
+passive regions and more than one load case, and each result is compared with
+an obvious conventional design. A gyroid sheet, graded in thickness by the
+optimized density, is offered as a geometric reading of the bridge webs. It is
+not a de-homogenization.
+
+\section{Method}
+The modulus of element $e$ is the modified SIMP interpolation
+\[
+E(x_e)=E_{\min}+x_e^{p}(E_0-E_{\min}),
+\]
+with $E_0=1$, $E_{\min}=10^{-9}$, $p=3$, and $\nu=0.3$. The objective is
+compliance $c=\mathbf{U}^{\mathsf{T}}\mathbf{K}\mathbf{U}$, summed over load
+cases. The volume constraint applies to designable elements only. Passive
+solid and passive void are fixed.
+
+Two-dimensional elements are bilinear plane-stress quads. Three-dimensional
+elements are trilinear hexahedra. Both stiffness matrices are integrated with
+Gauss quadrature. The two-dimensional system is factorized directly. The
+three-dimensional system is solved by Jacobi-preconditioned conjugate
+gradient to a relative residual of $10^{-8}$, with a direct fallback.
+Sensitivities are filtered with the linear hat kernel of radius $r_{\min}$,
+either on the sensitivity itself or on the density. The chair frame also uses
+the smooth Heaviside continuation written out by Andreassen et al. Densities
+are updated by the standard optimality-criteria rule with move limit $0.2$.
+A moving-asymptotes update is implemented and tested on a small cantilever; it
+is not the update behind the MBB figures or the three objects.
+
+Binary designs for reanalysis and for meshing use the threshold in
+$\{0.30,0.40,0.50,0.60\}$ that remains connected (compliance under 30 times the
+gray value) and has the lowest compliance. Von Mises stress is reported as the
+95th percentile on solid elements of the first load case, because a nodal load
+makes the maximum a singularity.
+
+Meshes are marching-cubes isosurfaces of a smoothed binary grid, written as
+STL and 3MF in millimeters. Full-size files are uniformly scaled copies.
+
+\section{Benchmark}
+The half MBB beam fixes the horizontal displacement on the symmetry plane,
+supports the bottom-right corner vertically, and applies a unit downward load
+at the top of the symmetry plane. Stopping when the maximum design change
+falls to $0.01$, and printing compliance before the last accepted update,
+matches the convention of the 88-line code. Results are in
+Table~\ref{tab:mbb}. The test suite fails if either printed value moves by
+more than $0.05$ from the published figure.
+
+\begin{table}[h]
+\centering
+\caption{Half MBB beam, $60\times 20$, $f=0.5$, $p=3$, $r_{\min}=2.4$.
+Simulation.}
+\label{tab:mbb}
+\begin{tabular}{lcc}
+\toprule
+Filter & This code, printed $c$ & Andreassen et al.\ 2011, Fig.\ 3 \\
+\midrule
+Sensitivity & \MBBSens & \MBBSensPublished \\
+Density & \MBBDens & \MBBDensPublished \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Design studies}
+Domains, passive regions, and load cases are specified in the software and
+described in the repository's \texttt{docs/DESIGN.md}. Short version:
+
+\begin{itemize}
+\item Chair frame. Plane stress. A seating void and an under-seat void. Feet
+fixed. Load cases: a distributed seat force, and the same force plus a push
+on the backrest. The mesh is an extrusion into two side frames. Reported
+compliance is per unit thickness and is the sum of the load cases.
+\item Bone chair. The same idea in three dimensions, with symmetry across the
+width. Coarse mesh ($22\times 16\times 28$ in the full run).
+\item Lamp stand. A tapered column. Vertical shade weight, plus a second case
+with a lateral component. The shade is a gyroid sheet in a flared drum, not
+a SIMP result. A separate coupon compares a gyroid cube with a Cartesian
+strut cube in compression.
+\item Bridge model. Passive deck. Abutments fixed. A uniform deck load and a
+quarter-span patch. Span of the scale mesh is 240~mm; a 5~m file is a
+coordinate scaling. It is not a designed footbridge.
+\end{itemize}
+
+Conventional baselines --- a rectangular frame, a straight column, a
+post-and-diagonal truss under the same deck --- are thickened until the solid
+count matches the optimized binary design, then reanalyzed with the same
+loads and supports. A ratio of baseline compliance to optimized compliance
+above one means the optimized binary design was stiffer in that model only.
+
+The numerical table is regenerated with the code and stored in
+\texttt{results/SUMMARY.md}. It is not retyped here, so this PDF cannot drift
+from the run. Compile after \texttt{fff portfolio}. Macros for the four
+ratios, when the run has defined them, are \texttt{\textbackslash ChairFrameRatio},
+\texttt{\textbackslash ChairBoneRatio}, \texttt{\textbackslash LampStandRatio},
+and \texttt{\textbackslash BridgeRatio}.
+
+\section{Limitations}
+Linear elasticity, small displacements, no buckling, no contact, no
+self-weight inside the optimizer, no fatigue, no layer-line anisotropy.
+Three-dimensional meshes are coarse. The graded gyroid does not inherit the
+homogenized stiffness of the density field it was painted onto. Point-load
+von Mises peaks are not failure predictions. Full-size geometry was not
+re-optimized and must not be built.
+
+\section{Physical tests}
+None have been run. A protocol for printing the scale models and loading them
+with bottled weights, a luggage scale, and a dial indicator is in the
+repository. Until those sheets contain measurements, this paper should not be
+cited for a stiffness in newtons.
+
+\begin{thebibliography}{9}
+\bibitem{andreassen2011}
+E.~Andreassen, A.~Clausen, M.~Schevenels, B.~S.~Lazarov, and O.~Sigmund.
+Efficient topology optimization in MATLAB using 88 lines of code.
+\textit{Structural and Multidisciplinary Optimization} 43 (2011), 1--16.
+\bibitem{sigmund2001}
+O.~Sigmund.
+A 99 line topology optimization code written in Matlab.
+\textit{Structural and Multidisciplinary Optimization} 21 (2001), 120--127.
+\bibitem{bendsoe2003}
+M.~P.~Bends{\o}e and O.~Sigmund.
+\textit{Topology Optimization: Theory, Methods and Applications}.
+Springer, 2003.
+\bibitem{svanberg1987}
+K.~Svanberg.
+The method of moving asymptotes---a new method for structural optimization.
+\textit{International Journal for Numerical Methods in Engineering}
+24 (1987), 359--373.
+\bibitem{schoen1970}
+A.~H.~Schoen.
+Infinite periodic minimal surfaces without self-intersections.
+NASA TN D-5541, 1970.
+\bibitem{groen2018}
+J.~P.~Groen and O.~Sigmund.
+Homogenization-based topology optimization for high-resolution manufacturable
+microstructures.
+\textit{International Journal for Numerical Methods in Engineering}
+113 (2018), 1148--1163.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,50 @@
+{
+  "sensitivity": {
+    "compliance_final": 216.77077963136557,
+    "compliance_printed": 216.81366296193875,
+    "volume_fraction": 0.4998668996253241,
+    "iterations": 106,
+    "converged": true,
+    "penal": 3.0,
+    "rmin": 2.4,
+    "filter": "sensitivity",
+    "optimizer": "oc",
+    "shape": [
+      20,
+      60
+    ],
+    "young": 1.0,
+    "nu": 0.3,
+    "emin": 1e-09,
+    "dim": 2,
+    "published_compliance_andreassen_2011_fig3": 216.81,
+    "abs_error_vs_published_printed": 0.003662961938744047,
+    "seconds": 1.253,
+    "kind": "simulation",
+    "rmin_note": "rmin = 0.04 * nelx = 2.4, the Figure 3 setting, not the rmin=1.5 illustration call."
+  },
+  "density": {
+    "compliance_final": 233.71320068179458,
+    "compliance_printed": 233.71457280605853,
+    "volume_fraction": 0.5000038591140481,
+    "iterations": 144,
+    "converged": true,
+    "penal": 3.0,
+    "rmin": 2.4,
+    "filter": "density",
+    "optimizer": "oc",
+    "shape": [
+      20,
+      60
+    ],
+    "young": 1.0,
+    "nu": 0.3,
+    "emin": 1e-09,
+    "dim": 2,
+    "published_compliance_andreassen_2011_fig3": 233.71,
+    "abs_error_vs_published_printed": 0.004572806058519063,
+    "seconds": 1.901,
+    "kind": "simulation",
+    "rmin_note": "rmin = 0.04 * nelx = 2.4, the Figure 3 setting, not the rmin=1.5 illustration call."
+  }
+}

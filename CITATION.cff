@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "Form Follows Force"
+message: "If you use this software or these simulation results, please cite this repository."
+type: software
+authors:
+  - family-names: Goehner
+    given-names: Dresden
+    alias: DresdenGman
+repository-code: "https://github.com/DresdenGman/Form-Follows-Force"
+url: "https://github.com/DresdenGman/Form-Follows-Force"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-03"
+abstract: >-
+  Topology optimization (SIMP) and triply periodic minimal surfaces used to
+  design a chair, a lamp, and a pedestrian-bridge scale model that spend as
+  little material as a volume budget allows. Numbers in this release are
+  linear-elastic simulations. No physical load test has been run.
+keywords:
+  - topology optimization
+  - SIMP
+  - minimal surfaces
+  - gyroid
+  - generative design

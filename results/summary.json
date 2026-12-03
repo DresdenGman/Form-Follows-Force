@@ -1,0 +1,1110 @@
+{
+  "kind": "simulation",
+  "quick": false,
+  "disclaimer": "Every number in this file is a linear-elastic finite-element simulation. No physical prototype has been built or load-tested.",
+  "environment": {
+    "formfollowsforce": "0.1.0",
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "scikit_image": "0.26.0",
+    "trimesh": "5.2.2",
+    "platform": "Linux-6.12.113+-x86_64-with-glibc2.39"
+  },
+  "designs": {
+    "chair_profile": {
+      "optimization": {
+        "compliance_final": 47.54932428372524,
+        "compliance_printed": 47.85377311849665,
+        "volume_fraction": 0.32706952269557393,
+        "iterations": 80,
+        "converged": false,
+        "penal": 3.0,
+        "rmin": 2.2,
+        "filter": "heaviside",
+        "optimizer": "oc",
+        "shape": [
+          84,
+          64
+        ],
+        "young": 1.0,
+        "nu": 0.3,
+        "emin": 1e-09,
+        "dim": 2
+      },
+      "analysis": {
+        "label": "chair_profile",
+        "kind": "simulation",
+        "gray_simp": {
+          "compliance": 47.54932428372524,
+          "volume_fraction": 0.20816477815237194,
+          "volume_elements": 1119.0938473471515,
+          "n_elements": 5376,
+          "max_von_mises_solid": 0.3416537092025894,
+          "p95_von_mises_solid": 0.15670957476221506,
+          "median_von_mises_solid": 0.04522932378244821,
+          "threshold": null,
+          "label": "simulation"
+        },
+        "binary": {
+          "compliance": 37.3210220489536,
+          "volume_fraction": 0.2261904761904762,
+          "volume_elements": 1216.0,
+          "n_elements": 5376,
+          "max_von_mises_solid": 0.3317185592730271,
+          "p95_von_mises_solid": 0.15236925400074783,
+          "median_von_mises_solid": 0.048785391163478936,
+          "threshold": 0.3,
+          "label": "simulation"
+        },
+        "threshold_trials": [
+          {
+            "compliance": 34.9198218667778,
+            "volume_fraction": 0.2261904761904762,
+            "volume_elements": 1216.0,
+            "n_elements": 5376,
+            "max_von_mises_solid": 0.3317185592730271,
+            "p95_von_mises_solid": 0.15236925400074783,
+            "median_von_mises_solid": 0.048785391163478936,
+            "threshold": 0.3,
+            "label": "simulation"
+          },
+          {
+            "compliance": 35.78653545242359,
+            "volume_fraction": 0.2222842261904762,
+            "volume_elements": 1195.0,
+            "n_elements": 5376,
+            "max_von_mises_solid": 0.33582026121639535,
+            "p95_von_mises_solid": 0.15555009739757847,
+            "median_von_mises_solid": 0.04981312417899287,
+            "threshold": 0.4,
+            "label": "simulation"
+          },
+          {
+            "compliance": 37.3210220489536,
+            "volume_fraction": 0.21558779761904762,
+            "volume_elements": 1159.0,
+            "n_elements": 5376,
+            "max_von_mises_solid": 0.34517152105547333,
+            "p95_von_mises_solid": 0.16049794506812312,
+            "median_von_mises_solid": 0.05142208454369364,
+            "threshold": 0.5,
+            "label": "simulation"
+          },
+          {
+            "compliance": 43.98244451713197,
+            "volume_fraction": 0.20684523809523808,
+            "volume_elements": 1112.0,
+            "n_elements": 5376,
+            "max_von_mises_solid": 0.34412568838111957,
+            "p95_von_mises_solid": 0.17636875630948157,
+            "median_von_mises_solid": 0.05128838053271005,
+            "threshold": 0.6,
+            "label": "simulation"
+          }
+        ]
+      },
+      "baseline": {
+        "compliance": 199.27181360196235,
+        "volume_fraction": 0.2265625,
+        "volume_elements": 1218.0,
+        "n_elements": 5376,
+        "max_von_mises_solid": 0.4108517197399018,
+        "p95_von_mises_solid": 0.2181456104213136,
+        "median_von_mises_solid": 0.07269601633917845,
+        "threshold": null,
+        "label": "simulation"
+      },
+      "stiffness_ratio_baseline_over_optimized_binary": 5.3393986193780965,
+      "uniform_compliance": 190.45530071772345,
+      "note": "Plane-stress simulation of one side frame, unit thickness, E0 = 1, loads summed over sit and sit-and-lean. The printed chair is this frame extruded twice.",
+      "volume_match": {
+        "optimized_solid_elements": 1159,
+        "baseline_solid_elements": 1159,
+        "delta_elements": 0,
+        "matched": true,
+        "optimized_binary_compliance": 37.3210220489536,
+        "baseline_compliance": 199.27181360196235,
+        "stiffness_ratio_baseline_over_optimized": 5.3393986193780965,
+        "note": "Round-1 side frame. Baseline peeled toward the optimized solid count without cutting thin members. Optimized STL was not recomputed."
+      }
+    },
+    "chair_bone": {
+      "optimization": {
+        "compliance_final": 2.1246131237828627,
+        "compliance_printed": 100.39918961458828,
+        "compliance_eroded": 100.39918961458828,
+        "volume_fraction": 0.12133153798099493,
+        "iterations": 40,
+        "converged": false,
+        "penal": 3.0,
+        "rmin": 1.8,
+        "filter": "robust",
+        "optimizer": "oc",
+        "shape": [
+          36,
+          24,
+          48
+        ],
+        "young": 1.0,
+        "nu": 0.3,
+        "emin": 1e-09,
+        "dim": 3
+      },
+      "analysis": {
+        "label": "chair_bone",
+        "kind": "simulation",
+        "gray_simp": {
+          "compliance": 2.124613030571669,
+          "volume_fraction": 0.08350215061817477,
+          "volume_elements": 3463.0011904369444,
+          "n_elements": 41472,
+          "max_von_mises_solid": 0.04292188943787544,
+          "p95_von_mises_solid": 0.025357390146006936,
+          "median_von_mises_solid": 0.008402671100783368,
+          "threshold": null,
+          "label": "simulation"
+        },
+        "binary": {
+          "compliance": 4694.53476469495,
+          "volume_fraction": 0.08603395061728394,
+          "volume_elements": 3568.0,
+          "n_elements": 41472,
+          "max_von_mises_solid": 0.039456806055396816,
+          "p95_von_mises_solid": 0.02380050827660042,
+          "median_von_mises_solid": 0.0083779172599276,
+          "threshold": 0.3,
+          "label": "simulation"
+        },
+        "threshold_trials": [
+          {
+            "compliance": 4694.53476469495,
+            "volume_fraction": 0.08603395061728394,
+            "volume_elements": 3568.0,
+            "n_elements": 41472,
+            "max_von_mises_solid": 0.039456806055396816,
+            "p95_von_mises_solid": 0.02380050827660042,
+            "median_von_mises_solid": 0.0083779172599276,
+            "threshold": 0.3,
+            "label": "simulation"
+          },
+          {
+            "compliance": 7152.5564182461285,
+            "volume_fraction": 0.08492476851851852,
+            "volume_elements": 3522.0,
+            "n_elements": 41472,
+            "max_von_mises_solid": 0.039244610498473616,
+            "p95_von_mises_solid": 0.024020653775045225,
+            "median_von_mises_solid": 0.00848314725273009,
+            "threshold": 0.4,
+            "label": "simulation"
+          },
+          {
+            "compliance": 12465.37979516041,
+            "volume_fraction": 0.08391203703703703,
+            "volume_elements": 3480.0,
+            "n_elements": 41472,
+            "max_von_mises_solid": 0.03850724245691484,
+            "p95_von_mises_solid": 0.024268369843987978,
+            "median_von_mises_solid": 0.008557146431221081,
+            "threshold": 0.5,
+            "label": "simulation"
+          },
+          {
+            "compliance": 12465.98609746789,
+            "volume_fraction": 0.08323688271604938,
+            "volume_elements": 3452.0,
+            "n_elements": 41472,
+            "max_von_mises_solid": 0.038720831037200386,
+            "p95_von_mises_solid": 0.024631475745544126,
+            "median_von_mises_solid": 0.008586045419040182,
+            "threshold": 0.6,
+            "label": "simulation"
+          }
+        ]
+      },
+      "baseline": {
+        "compliance": 10.03865116050131,
+        "volume_fraction": 0.08603395061728394,
+        "volume_elements": 3568.0,
+        "n_elements": 41472,
+        "max_von_mises_solid": 0.09424552123192492,
+        "p95_von_mises_solid": 0.04563230497414915,
+        "median_von_mises_solid": 0.011662976560490092,
+        "threshold": null,
+        "label": "simulation"
+      },
+      "stiffness_ratio_baseline_over_optimized_binary": 0.0021383697562528583,
+      "uniform_compliance": 125.91215766484811,
+      "seconds": 1045.871,
+      "elements": [
+        36,
+        24,
+        48
+      ],
+      "ndof": 135975,
+      "volume_match": {
+        "optimized_solid_elements": 3568,
+        "baseline_solid_elements": 3568,
+        "delta_elements": 0,
+        "matched": true,
+        "optimized_volume_fraction": 0.08603395061728394,
+        "baseline_volume_fraction": 0.08603395061728394
+      },
+      "note": "Robust projection (eroded objective, dilated volume, intermediate field meshed). One-element seating surface and one-element shoes; the back is designable. 3-D linear elasticity, E0=1. Simulation only. The intermediate-field compliance is the optimizer reanalysis. A hard 0.5 threshold removes a few joint elements and the binary compliance is much higher; both are reported. Volumes of the binary chair and its baseline match."
+    },
+    "lamp_stand": {
+      "optimization": {
+        "compliance_final": 10.110091995134017,
+        "compliance_printed": 10.12323279868675,
+        "volume_fraction": 0.28227266990076516,
+        "iterations": 24,
+        "converged": false,
+        "penal": 3.0,
+        "rmin": 1.5,
+        "filter": "density",
+        "optimizer": "oc",
+        "shape": [
+          14,
+          14,
+          30
+        ],
+        "young": 1.0,
+        "nu": 0.3,
+        "emin": 1e-09,
+        "dim": 3
+      },
+      "analysis": {
+        "label": "lamp_stand",
+        "kind": "simulation",
+        "gray_simp": {
+          "compliance": 10.110091995000314,
+          "volume_fraction": 0.15139886559592938,
+          "volume_elements": 890.2253297040647,
+          "n_elements": 5880,
+          "max_von_mises_solid": 0.15856240693423035,
+          "p95_von_mises_solid": 0.09190414557419607,
+          "median_von_mises_solid": 0.028869636284725587,
+          "threshold": null,
+          "label": "simulation"
+        },
+        "binary": {
+          "compliance": 5.937773523772628,
+          "volume_fraction": 0.16870748299319727,
+          "volume_elements": 992.0,
+          "n_elements": 5880,
+          "max_von_mises_solid": 0.15909232937588186,
+          "p95_von_mises_solid": 0.06940320235740803,
+          "median_von_mises_solid": 0.02961234137553674,
+          "threshold": 0.3,
+          "label": "simulation"
+        },
+        "threshold_trials": [
+          {
+            "compliance": 5.17399033107951,
+            "volume_fraction": 0.16870748299319727,
+            "volume_elements": 992.0,
+            "n_elements": 5880,
+            "max_von_mises_solid": 0.15909232937588186,
+            "p95_von_mises_solid": 0.06940320235740803,
+            "median_von_mises_solid": 0.02961234137553674,
+            "threshold": 0.3,
+            "label": "simulation"
+          },
+          {
+            "compliance": 5.441217924166256,
+            "volume_fraction": 0.16258503401360544,
+            "volume_elements": 956.0,
+            "n_elements": 5880,
+            "max_von_mises_solid": 0.1591739518366734,
+            "p95_von_mises_solid": 0.07507622549911691,
+            "median_von_mises_solid": 0.03033798609745928,
+            "threshold": 0.4,
+            "label": "simulation"
+          },
+          {
+            "compliance": 5.937773523772628,
+            "volume_fraction": 0.15374149659863945,
+            "volume_elements": 904.0,
+            "n_elements": 5880,
+            "max_von_mises_solid": 0.1591739389613609,
+            "p95_von_mises_solid": 0.08069695506898203,
+            "median_von_mises_solid": 0.03174451543545723,
+            "threshold": 0.5,
+            "label": "simulation"
+          },
+          {
+            "compliance": 6.914909304215765,
+            "volume_fraction": 0.14421768707482993,
+            "volume_elements": 848.0,
+            "n_elements": 5880,
+            "max_von_mises_solid": 0.17474789012978773,
+            "p95_von_mises_solid": 0.0904265076288247,
+            "median_von_mises_solid": 0.032706184146033324,
+            "threshold": 0.6,
+            "label": "simulation"
+          }
+        ]
+      },
+      "baseline": {
+        "compliance": 29.27178358410014,
+        "volume_fraction": 0.19387755102040816,
+        "volume_elements": 1140.0,
+        "n_elements": 5880,
+        "max_von_mises_solid": 0.06241776763141679,
+        "p95_von_mises_solid": 0.05392256240729594,
+        "median_von_mises_solid": 0.02530784303341612,
+        "threshold": null,
+        "label": "simulation"
+      },
+      "stiffness_ratio_baseline_over_optimized_binary": 4.9297575037018255,
+      "uniform_compliance": 91.82917135537389,
+      "seconds": 32.245,
+      "note": "Stand only. Shade weight is load case 1; load case 2 adds a lateral bump. E0 = 1. Matched-volume stand reanalysis; the shade mesh was not rebuilt.",
+      "volume_match": {
+        "optimized_solid_elements": 904,
+        "baseline_solid_elements": 904,
+        "delta_elements": 0,
+        "matched": true,
+        "optimized_volume_fraction": 0.15374149659863945,
+        "baseline_volume_fraction": 0.15374149659863945,
+        "optimized_binary_compliance": 5.937773523772628,
+        "baseline_compliance": 29.27178358410014,
+        "stiffness_ratio_baseline_over_optimized": 4.9297575037018255,
+        "source": "reanalysis of results/lamp_stand.npz; shade meshes were not regenerated"
+      },
+      "buckling": {
+        "label": "simulation",
+        "converged": true,
+        "load_factor": 0.07937230460857282,
+        "eigenvalues": [
+          0.07937230460857282,
+          0.15166696972253277,
+          0.15229890788544317,
+          0.1539042998898378
+        ],
+        "accepted_positive": [
+          0.07937230460857282
+        ],
+        "n_free": 4242,
+        "elements": [
+          14,
+          14,
+          30
+        ],
+        "note": "Linearized buckling about the linear pre-buckling stress. The factor is the smallest positive eigenvalue whose residual is under 1e-4, and it multiplies the analyzed load. Not a physical test."
+      },
+      "stiffness_ratio_at_matched_volume": 4.9297575037018255
+    },
+    "bridge": {
+      "optimization": {
+        "compliance_final": 11.464520350522083,
+        "compliance_printed": 13.98370682704344,
+        "compliance_eroded": 13.98370682704344,
+        "volume_fraction": 0.14188045875803176,
+        "iterations": 32,
+        "converged": false,
+        "penal": 3.0,
+        "rmin": 1.6,
+        "filter": "robust",
+        "optimizer": "oc",
+        "shape": [
+          80,
+          16,
+          24
+        ],
+        "young": 1.0,
+        "nu": 0.3,
+        "emin": 1e-09,
+        "dim": 3
+      },
+      "analysis": {
+        "label": "bridge",
+        "kind": "simulation",
+        "gray_simp": {
+          "compliance": 11.46452049324825,
+          "volume_fraction": 0.18121093773162195,
+          "volume_elements": 5566.8000071154265,
+          "n_elements": 30720,
+          "max_von_mises_solid": 0.08431327959214677,
+          "p95_von_mises_solid": 0.03192261211579258,
+          "median_von_mises_solid": 0.015432007726490091,
+          "threshold": null,
+          "label": "simulation"
+        },
+        "binary": {
+          "compliance": 11.334103444537366,
+          "volume_fraction": 0.18190104166666668,
+          "volume_elements": 5588.0,
+          "n_elements": 30720,
+          "max_von_mises_solid": 0.08353643649713527,
+          "p95_von_mises_solid": 0.0316999626552025,
+          "median_von_mises_solid": 0.015413253515930665,
+          "threshold": 0.3,
+          "label": "simulation"
+        },
+        "threshold_trials": [
+          {
+            "compliance": 11.334103444537366,
+            "volume_fraction": 0.18190104166666668,
+            "volume_elements": 5588.0,
+            "n_elements": 30720,
+            "max_von_mises_solid": 0.08353643649713527,
+            "p95_von_mises_solid": 0.0316999626552025,
+            "median_von_mises_solid": 0.015413253515930665,
+            "threshold": 0.3,
+            "label": "simulation"
+          },
+          {
+            "compliance": 11.356634595505007,
+            "volume_fraction": 0.18151041666666667,
+            "volume_elements": 5576.0,
+            "n_elements": 30720,
+            "max_von_mises_solid": 0.08371911893947995,
+            "p95_von_mises_solid": 0.03168274187988567,
+            "median_von_mises_solid": 0.01547820613881244,
+            "threshold": 0.4,
+            "label": "simulation"
+          },
+          {
+            "compliance": 11.359614097429471,
+            "volume_fraction": 0.1814453125,
+            "volume_elements": 5574.0,
+            "n_elements": 30720,
+            "max_von_mises_solid": 0.0840919455511456,
+            "p95_von_mises_solid": 0.03173694022664693,
+            "median_von_mises_solid": 0.015519783013931344,
+            "threshold": 0.5,
+            "label": "simulation"
+          },
+          {
+            "compliance": 11.36842913652488,
+            "volume_fraction": 0.18118489583333333,
+            "volume_elements": 5566.0,
+            "n_elements": 30720,
+            "max_von_mises_solid": 0.08431454284545079,
+            "p95_von_mises_solid": 0.03189123522431804,
+            "median_von_mises_solid": 0.015532039104263264,
+            "threshold": 0.6,
+            "label": "simulation"
+          }
+        ]
+      },
+      "baseline": {
+        "compliance": 57.29866849998271,
+        "volume_fraction": 0.18190104166666668,
+        "volume_elements": 5588.0,
+        "n_elements": 30720,
+        "max_von_mises_solid": 0.23308794125819535,
+        "p95_von_mises_solid": 0.0860532833074137,
+        "median_von_mises_solid": 0.020749334117811505,
+        "threshold": null,
+        "label": "simulation"
+      },
+      "stiffness_ratio_baseline_over_optimized_binary": 5.055421346767276,
+      "uniform_compliance": 271.9473223997114,
+      "seconds": 788.318,
+      "elements": [
+        80,
+        16,
+        24
+      ],
+      "ndof": 103275,
+      "volume_match": {
+        "requested_solid_elements": 5588,
+        "baseline_solid_elements": 5588,
+        "delta_elements": 0,
+        "matched": true,
+        "untrimmed_solid_elements": 5912,
+        "optimized_solid_elements": 5588,
+        "optimized_volume_fraction": 0.18190104166666668,
+        "baseline_volume_fraction": 0.18190104166666668
+      },
+      "load_cases": [
+        "uniform_deck",
+        "half_span",
+        "midspan_patch"
+      ],
+      "note": "Robust projection. One-element deck. Left abutment fixed, right abutment a roller. Load cases: uniform deck, half-span, midspan patch, each of total force 1. Baseline is a Warren truss trimmed to the same solid-element count. Scale-model study, not an engineered footbridge. Simulation only.",
+      "buckling": {
+        "label": "simulation",
+        "converged": true,
+        "load_factor": 0.2872471420790385,
+        "eigenvalues": [
+          -0.022175286954612766,
+          0.0213486849076761,
+          0.024939506378961616,
+          0.025046127195529493
+        ],
+        "accepted_positive": [
+          0.2872471420790385
+        ],
+        "n_free": 6000,
+        "elements": [
+          40,
+          8,
+          12
+        ],
+        "note": "Linearized buckling about the linear pre-buckling stress. The factor is the smallest positive eigenvalue whose residual is under 1e-4, and it multiplies the analyzed load. Not a physical test.",
+        "mesh_note": "Uniform deck load. Connectivity-preserving 2\u00d7 maximum-pool of the 80\u00d716\u00d724 binary design, mesh [40, 8, 12], 878 solid elements. Members are up to one pool-cell thicker than the design mesh. Simulation only.",
+        "load_case": "uniform_deck"
+      }
+    }
+  },
+  "meshes": {
+    "chair_rib": {
+      "scale": {
+        "stl": "/workspace/models/chair_rib_scale.stl",
+        "threemf": "/workspace/models/chair_rib_scale.3mf",
+        "vertices": 17064,
+        "faces": 34152,
+        "watertight": true,
+        "volume_mm3": 320016.7575682917,
+        "extents_mm": [
+          121.33567485780942,
+          107.07791923767046,
+          161.8122517069181
+        ],
+        "bounds_mm": [
+          [
+            -0.9196026481333233,
+            -0.9199133870147522,
+            -0.9197342537698292
+          ],
+          [
+            120.4160722096761,
+            106.1580058506557,
+            160.89251745314826
+          ]
+        ]
+      },
+      "full": {
+        "stl": "/workspace/models/chair_rib_full.stl",
+        "threemf": "/workspace/models/chair_rib_full.3mf",
+        "vertices": 17064,
+        "faces": 34152,
+        "watertight": true,
+        "volume_mm3": 38673054.70424917,
+        "extents_mm": [
+          599.8837471346893,
+          529.3933832976503,
+          800.0
+        ],
+        "bounds_mm": [
+          [
+            -4.546516785633516,
+            -4.548053079100301,
+            -4.547167444085481
+          ],
+          [
+            595.3372303490557,
+            524.84533021855,
+            795.4528325559145
+          ]
+        ]
+      },
+      "baseline_scale": {
+        "stl": "/workspace/models/chair_rib_baseline_scale.stl",
+        "threemf": "/workspace/models/chair_rib_baseline_scale.3mf",
+        "vertices": 16008,
+        "faces": 32004,
+        "watertight": true,
+        "volume_mm3": 333683.8185373123,
+        "extents_mm": [
+          113.33333333333333,
+          107.07791923767046,
+          169.81583534252076
+        ],
+        "bounds_mm": [
+          [
+            5.059523809523809,
+            -0.9199133870147522,
+            -0.9197342537698292
+          ],
+          [
+            118.39285714285714,
+            106.1580058506557,
+            168.89610108875092
+          ]
+        ]
+      },
+      "scale_to_full": 4.944001406327361,
+      "full_height_target_mm": 800.0,
+      "units": "millimeter"
+    },
+    "chair_bone": {
+      "scale": {
+        "stl": "/workspace/models/chair_bone_scale.stl",
+        "threemf": "/workspace/models/chair_bone_scale.3mf",
+        "vertices": 5162,
+        "faces": 10364,
+        "watertight": true,
+        "volume_mm3": 133873.59588093535,
+        "extents_mm": [
+          125.84029577672482,
+          89.11215372383595,
+          179.53282244503498
+        ],
+        "bounds_mm": [
+          [
+            -1.6926708072423935,
+            -1.4310771971940994,
+            -1.6488493233919144
+          ],
+          [
+            124.14762496948242,
+            87.68107652664185,
+            177.88397312164307
+          ]
+        ]
+      },
+      "full": {
+        "stl": "/workspace/models/chair_bone_full.stl",
+        "threemf": "/workspace/models/chair_bone_full.3mf",
+        "vertices": 5162,
+        "faces": 10364,
+        "watertight": true,
+        "volume_mm3": 12755718.03040073,
+        "extents_mm": [
+          574.7642193310156,
+          407.0117377891549,
+          820.0000000000001
+        ],
+        "bounds_mm": [
+          [
+            -7.731121490966946,
+            -6.536316232974226,
+            -7.530970809503704
+          ],
+          [
+            567.0330978400486,
+            400.47542155618066,
+            812.4690291904964
+          ]
+        ]
+      },
+      "baseline_scale": {
+        "stl": "/workspace/models/chair_bone_baseline_scale.stl",
+        "threemf": "/workspace/models/chair_bone_baseline_scale.3mf",
+        "vertices": 6010,
+        "faces": 10640,
+        "watertight": true,
+        "volume_mm3": 109024.91479749612,
+        "extents_mm": [
+          122.61702865362167,
+          82.50956878066063,
+          178.44895631074905
+        ],
+        "bounds_mm": [
+          [
+            2.4389711022377014,
+            1.870216280221939,
+            -1.3670280575752258
+          ],
+          [
+            125.05599975585938,
+            84.37978506088257,
+            177.08192825317383
+          ]
+        ]
+      },
+      "scale_to_full": 4.567409952300214,
+      "full_height_target_mm": 820.0,
+      "units": "millimeter"
+    },
+    "lamp": {
+      "scale": {
+        "stl": "/workspace/models/lamp_scale.stl",
+        "threemf": "/workspace/models/lamp_scale.3mf",
+        "vertices": 31938,
+        "faces": 63528,
+        "watertight": true,
+        "volume_mm3": 147001.7015118368,
+        "extents_mm": [
+          120.20109758377076,
+          120.22160682678225,
+          244.40358924865723
+        ],
+        "bounds_mm": [
+          [
+            6.462723827362061,
+            6.462923812866211,
+            0.8987880706787108
+          ],
+          [
+            126.66382141113282,
+            126.68453063964846,
+            245.30237731933593
+          ]
+        ]
+      },
+      "full": {
+        "stl": "/workspace/models/lamp_full.stl",
+        "threemf": "/workspace/models/lamp_full.3mf",
+        "vertices": 31938,
+        "faces": 63528,
+        "watertight": true,
+        "volume_mm3": 800580.4669411645,
+        "extents_mm": [
+          211.4800037099103,
+          211.51608736368172,
+          429.99999999999994
+        ],
+        "bounds_mm": [
+          [
+            11.370419126448873,
+            11.370770977937832,
+            1.581314217110946
+          ],
+          [
+            222.85042283635917,
+            222.88685834161956,
+            431.5813142171109
+          ]
+        ]
+      },
+      "baseline_scale": {
+        "stl": "/workspace/models/lamp_baseline_scale.stl",
+        "threemf": "/workspace/models/lamp_baseline_scale.3mf",
+        "vertices": 40986,
+        "faces": 77056,
+        "watertight": true,
+        "volume_mm3": 179840.21141861624,
+        "extents_mm": [
+          120.43331508636474,
+          120.43331508636474,
+          244.53110082149504
+        ],
+        "bounds_mm": [
+          [
+            6.3833398818969735,
+            6.3833398818969735,
+            0.899953866004944
+          ],
+          [
+            126.81665496826172,
+            126.81665496826172,
+            245.4310546875
+          ]
+        ]
+      },
+      "voronoi_scale": {
+        "stl": "/workspace/models/lamp_voronoi_scale.stl",
+        "threemf": "/workspace/models/lamp_voronoi_scale.3mf",
+        "vertices": 12424,
+        "faces": 24568,
+        "watertight": true,
+        "volume_mm3": 138164.49654489916,
+        "extents_mm": [
+          118.34145555496218,
+          120.14145641326907,
+          244.57074623107908
+        ],
+        "bounds_mm": [
+          [
+            8.329273509979247,
+            6.529272651672364,
+            0.899996566772461
+          ],
+          [
+            126.67072906494143,
+            126.67072906494143,
+            245.47074279785156
+          ]
+        ]
+      },
+      "scale_to_full": 1.7593849637065526,
+      "full_height_target_mm": 430.0,
+      "units": "millimeter",
+      "shade_note": "Gyroid sheet clipped to a flared drum. Voronoi file swaps the shade lattice."
+    },
+    "bridge": {
+      "scale": {
+        "stl": "/workspace/models/bridge_scale.stl",
+        "threemf": "/workspace/models/bridge_scale.3mf",
+        "vertices": 8440,
+        "faces": 16936,
+        "watertight": true,
+        "volume_mm3": 128134.61476930777,
+        "extents_mm": [
+          239.6595962047577,
+          47.72624337673187,
+          71.7251443862915
+        ],
+        "bounds_mm": [
+          [
+            -1.3297927379608154,
+            -1.363120436668396,
+            -1.3620214462280273
+          ],
+          [
+            238.32980346679688,
+            46.36312294006348,
+            70.36312294006348
+          ]
+        ]
+      },
+      "full": {
+        "stl": "/workspace/models/bridge_full.stl",
+        "threemf": "/workspace/models/bridge_full.3mf",
+        "vertices": 8440,
+        "faces": 16936,
+        "watertight": true,
+        "volume_mm3": 1158624607.163846,
+        "extents_mm": [
+          4992.908254265785,
+          994.2966972788174,
+          1494.273801644643
+        ],
+        "bounds_mm": [
+          [
+            -27.704015374183655,
+            -28.398342430591583,
+            -28.375446796417236
+          ],
+          [
+            4965.204238891602,
+            965.8983548482258,
+            1465.8983548482258
+          ]
+        ]
+      },
+      "baseline_scale": {
+        "stl": "/workspace/models/bridge_baseline_scale.stl",
+        "threemf": "/workspace/models/bridge_baseline_scale.3mf",
+        "vertices": 9632,
+        "faces": 19212,
+        "watertight": true,
+        "volume_mm3": 124893.77626994648,
+        "extents_mm": [
+          239.7204372882843,
+          47.72727423906326,
+          71.6440013051033
+        ],
+        "bounds_mm": [
+          [
+            -1.360215425491333,
+            -1.363636314868927,
+            -1.363636314868927
+          ],
+          [
+            238.36022186279297,
+            46.363637924194336,
+            70.28036499023438
+          ]
+        ]
+      },
+      "scale_to_full": 20.833333333333332,
+      "full_height_target_mm": 1500.0,
+      "units": "millimeter",
+      "scale_span_mm": 240.0,
+      "concept_span_mm": 5000.0,
+      "scale_to_full_span": 20.833333333333332
+    },
+    "bridge_graded_gyroid": {
+      "scale": {
+        "stl": "/workspace/models/bridge_graded_gyroid_scale.stl",
+        "threemf": "/workspace/models/bridge_graded_gyroid_scale.3mf",
+        "vertices": 40673,
+        "faces": 81866,
+        "watertight": true,
+        "volume_mm3": 352644.62441653205,
+        "extents_mm": [
+          239.8484825094541,
+          49.848485688368484,
+          69.8484825094541
+        ],
+        "bounds_mm": [
+          [
+            -0.7575757304827373,
+            -0.7575757304827373,
+            -0.7575757304827373
+          ],
+          [
+            239.09090677897137,
+            49.09090995788575,
+            69.09090677897136
+          ]
+        ]
+      },
+      "units": "millimeter",
+      "note": "Mid-density webs become a gyroid sheet. The deck stays solid. Geometric grading, not de-homogenization."
+    }
+  },
+  "benchmarks": {
+    "sensitivity": {
+      "compliance_final": 216.77077963136557,
+      "compliance_printed": 216.81366296193875,
+      "volume_fraction": 0.4998668996253241,
+      "iterations": 106,
+      "converged": true,
+      "penal": 3.0,
+      "rmin": 2.4,
+      "filter": "sensitivity",
+      "optimizer": "oc",
+      "shape": [
+        20,
+        60
+      ],
+      "young": 1.0,
+      "nu": 0.3,
+      "emin": 1e-09,
+      "dim": 2,
+      "published_compliance_andreassen_2011_fig3": 216.81,
+      "abs_error_vs_published_printed": 0.003662961938744047,
+      "seconds": 1.253,
+      "kind": "simulation",
+      "rmin_note": "rmin = 0.04 * nelx = 2.4, the Figure 3 setting, not the rmin=1.5 illustration call."
+    },
+    "density": {
+      "compliance_final": 233.71320068179458,
+      "compliance_printed": 233.71457280605853,
+      "volume_fraction": 0.5000038591140481,
+      "iterations": 144,
+      "converged": true,
+      "penal": 3.0,
+      "rmin": 2.4,
+      "filter": "density",
+      "optimizer": "oc",
+      "shape": [
+        20,
+        60
+      ],
+      "young": 1.0,
+      "nu": 0.3,
+      "emin": 1e-09,
+      "dim": 2,
+      "published_compliance_andreassen_2011_fig3": 233.71,
+      "abs_error_vs_published_printed": 0.004572806058519063,
+      "seconds": 1.901,
+      "kind": "simulation",
+      "rmin_note": "rmin = 0.04 * nelx = 2.4, the Figure 3 setting, not the rmin=1.5 illustration call."
+    }
+  },
+  "coupon": {
+    "kind": "simulation",
+    "gyroid": {
+      "compliance": 1714411.417685728,
+      "volume_fraction": 0.35802469135802467,
+      "volume_elements": 2088.0,
+      "n_elements": 5832,
+      "max_von_mises_solid": 0.034378517509532705,
+      "p95_von_mises_solid": 0.021157185036414877,
+      "median_von_mises_solid": 0.010783190334756422,
+      "threshold": null,
+      "label": "simulation",
+      "mesh": {
+        "stl": "/workspace/models/coupon_gyroid.stl",
+        "threemf": "/workspace/models/coupon_gyroid.3mf",
+        "vertices": 6216,
+        "faces": 13632,
+        "watertight": true,
+        "volume_mm3": 99739.61632214025,
+        "extents_mm": [
+          70.50123238563538,
+          70.50123238563538,
+          70.50123238563538
+        ],
+        "bounds_mm": [
+          [
+            -1.2506144046783447,
+            -1.2506144046783447,
+            -1.2506144046783447
+          ],
+          [
+            69.25061798095703,
+            69.25061798095703,
+            69.25061798095703
+          ]
+        ]
+      },
+      "compliance_per_solid_volume": 821.0782651751571
+    },
+    "cartesian_grid": {
+      "compliance": 742785.1689664552,
+      "volume_fraction": 0.6232853223593965,
+      "volume_elements": 3635.0,
+      "n_elements": 5832,
+      "max_von_mises_solid": 0.00841291369499264,
+      "p95_von_mises_solid": 0.006551186710489307,
+      "median_von_mises_solid": 0.0053447389581652875,
+      "threshold": null,
+      "label": "simulation",
+      "mesh": {
+        "stl": "/workspace/models/coupon_cartesian_grid.stl",
+        "threemf": "/workspace/models/coupon_cartesian_grid.3mf",
+        "vertices": 6000,
+        "faces": 11740,
+        "watertight": true,
+        "volume_mm3": 423412.18450962944,
+        "extents_mm": [
+          71.59683585166931,
+          71.59683585166931,
+          71.59683585166931
+        ],
+        "bounds_mm": [
+          [
+            -1.8127095699310303,
+            -1.8127095699310303,
+            -1.8127095699310303
+          ],
+          [
+            69.78412628173828,
+            69.78412628173828,
+            69.78412628173828
+          ]
+        ]
+      },
+      "compliance_per_solid_volume": 204.34254992199592
+    },
+    "note": "Same outer cube, bottom face fixed, top face loaded by a unit compressive force. E0 = 1. A lower compliance is a stiffer coupon. Volume fractions are close but not identical; compare compliance per unit solid volume as well."
+  },
+  "profile_note": {
+    "pitch_mm": 2.0238095238095237,
+    "iterations": 80
+  },
+  "runtime_seconds": 183.035,
+  "round": 2,
+  "mesh_convergence": {
+    "cases": [
+      {
+        "elements": [
+          10,
+          4,
+          4
+        ],
+        "element_size": 0.1,
+        "ndof": 825,
+        "compliance": 163.47235213963134,
+        "kind": "simulation",
+        "note": "Solid cantilever, fixed physical size 1 x 0.4 x 0.4, total tip load 1, E0=1."
+      },
+      {
+        "elements": [
+          20,
+          8,
+          8
+        ],
+        "element_size": 0.05,
+        "ndof": 5103,
+        "compliance": 169.10626531433854,
+        "kind": "simulation",
+        "note": "Solid cantilever, fixed physical size 1 x 0.4 x 0.4, total tip load 1, E0=1."
+      },
+      {
+        "elements": [
+          40,
+          16,
+          16
+        ],
+        "element_size": 0.025,
+        "ndof": 35547,
+        "compliance": 170.7820727295292,
+        "kind": "simulation",
+        "note": "Solid cantilever, fixed physical size 1 x 0.4 x 0.4, total tip load 1, E0=1."
+      }
+    ],
+    "kind": "simulation"
+  }
+}
