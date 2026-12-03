@@ -1,0 +1,9 @@
+# Runtime dependencies for fff.surfaces.
+# Merge these into pyproject.toml when the package scaffold lands.
+# scikit-image pulls in its own dependencies (including its SciPy stack);
+# scipy is also imported directly by the discrete minimal-surface solver.
+numpy>=1.24
+scipy>=1.11
+scikit-image>=0.21
+trimesh>=4.0
+matplotlib>=3.7
