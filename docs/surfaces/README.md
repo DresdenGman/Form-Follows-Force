@@ -193,3 +193,7 @@ Runtime dependencies (`numpy`, `scipy`, `scikit-image`, `trimesh`, `matplotlib`)
 
 * U. Pinkall and K. Polthier, Computing discrete minimal surfaces and their conjugates, Experimental Mathematics 2, 15–36, 1993.
 * Nervous System, Jessica Rosenkrantz and Jesse Louis-Rosenberg, https://n-e-r-v-o-u-s.com/
+
+## Round 4
+
+- [`round4_lamp_fit.md`](round4_lamp_fit.md): the finished shade seated on the 0.5-threshold binary stand, checked on the STL meshes. It replaces the round-3 element-center clearance, which used the 0.3-threshold stand.
