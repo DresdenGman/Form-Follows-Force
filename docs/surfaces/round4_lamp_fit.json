@@ -1,0 +1,47 @@
+{
+  "label": "geometry check on meshes, not a fitted joint or a measurement",
+  "stand_stl": "models/lamp_stand_only_scale.stl",
+  "shade_stl": "examples/surfaces/gyroid_shade_finished.stl",
+  "stand_height_mm": 159.5149097442627,
+  "stand_top_mm": 157.09068298339844,
+  "socket_bottom_in_shade_frame_mm": -8.883838653564453,
+  "bore_radius_mesh_mm": {
+    "min": 15.25850855966742,
+    "median": 15.25850855966742,
+    "max": 15.947953738753238
+  },
+  "nominal": {
+    "bore_radius_mm": 15.5,
+    "depth_mm": 9.0
+  },
+  "round3_assumption": {
+    "shade_z0_at_stand_mm": 157.09068298339844,
+    "min_radial_gap_mm": 2.1076605594647546,
+    "at_stand_z_mm": 149.3757732391352,
+    "interferes": false
+  },
+  "seated": {
+    "shade_z0_at_stand_mm": 153.02452163695972,
+    "drop_below_stand_top_mm": 4.066161346438719,
+    "contact_stand_z_mm": 144.3757732391352,
+    "contact_radial_gap_mm": 0.015908405951646998,
+    "stand_length_inside_socket_mm": 12.950000000003172,
+    "radial_play_in_socket_mm": {
+      "min": 0.015908405951646998,
+      "median": 2.0854937381133265,
+      "max": 2.115363890023774
+    },
+    "drop_step_mm": 0.05
+  },
+  "method": "Exact planar sections every 0.05 mm. r_stand(z) is the largest vertex radius of the stand section, r_bore(z) the smallest of the shade section. No contact at z iff r_stand < r_bore there, because the bore is a circle. The shade is lowered in 0.05 mm steps until the first height with r_stand >= r_bore.",
+  "exports": {
+    "stand_part": "examples/surfaces/lamp_round4_stand.stl",
+    "shade_part": "examples/surfaces/gyroid_shade_finished.stl (unchanged; translate by z = 153.02 mm to seat it)",
+    "assembly": "examples/surfaces/lamp_round4_assembly.stl",
+    "assembly_bytes": 7585584,
+    "assembly_bodies": 2,
+    "stand_watertight": true,
+    "shade_watertight": true,
+    "note": "The assembly file is two separate bodies in one STL, for viewing. It is not one printable solid."
+  }
+}
