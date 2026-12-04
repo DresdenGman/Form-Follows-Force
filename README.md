@@ -32,7 +32,7 @@ Then comes the step that most demos skip. The gray density field is cut to solid
 The answer depends on the question. The same chair problem with nine pairs of material budget and filter radius gives nine different chairs:
 
 <p align="center">
-  <img src="media/genome/chair_genome.png" alt="Nine side frames of the chair for three volume fractions and three filter radii" width="46%">
+  <img src="media/genome/chair_genome.png" alt="Nine side frames of the chair for three volume fractions and three filter radii" width="34%">
 </p>
 
 ## Three objects, each against a conventional twin
