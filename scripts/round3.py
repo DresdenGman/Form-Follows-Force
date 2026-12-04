@@ -26,8 +26,8 @@ from formfollowsforce.problems import (
     chair_bone,
     chair_profile,
     conventional_chair_3d,
+    grow_to_solid_count,
     lamp_stand,
-    match_solid_count,
 )
 from formfollowsforce.topopt import optimize, reanalyze
 from formfollowsforce.units import G, PLA, scale_3d, scale_plane_stress
@@ -156,7 +156,11 @@ def rebuild() -> None:
     protected = problem.passive_solid
     opt_des = int(np.count_nonzero((field >= 0.5) & ~protected))
     rough = conventional_chair_3d(36, 24, 48, max(opt_des, 1), problem)
-    matched, delta = match_solid_count(rough, int(field.sum()), protected)
+    # The frame tops out below the binary chair's solid count on this grid, so it is
+    # thickened by whole face layers inside the non-void region, then trimmed. This is
+    # the step that produced the stored baseline in results/chair_bone.npz; it was
+    # missing from the committed script until round 4 (tests/test_round4_chair.py).
+    matched, delta, _layers = grow_to_solid_count(rough, int(field.sum()), ~problem.passive_void, protected)
     base = reanalyze(matched, problem.forces, problem.fixed, threshold=None, penal=1.0, rtol=1e-5)
     binary = reanalyze(field, problem.forces, problem.fixed, threshold=None, penal=1.0, rtol=1e-5)
     ratio = base["compliance"] / binary["compliance"]
