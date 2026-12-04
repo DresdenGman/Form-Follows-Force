@@ -196,4 +196,4 @@ Runtime dependencies (`numpy`, `scipy`, `scikit-image`, `trimesh`, `matplotlib`)
 
 ## Round 4
 
-- [`round4_lamp_fit.md`](round4_lamp_fit.md): the finished shade seated on the 0.5-threshold binary stand, checked on the STL meshes. It replaces the round-3 element-center clearance, which used the 0.3-threshold stand.
+- [`round4_lamp_fit.md`](round4_lamp_fit.md): the finished shade seated on the 0.5-threshold binary stand, checked on the STL meshes. It replaces the round-3 element-center clearance, which used the 0.3-threshold stand. The same page has the Cycles glow render (`figures/lamp_glow.png`) that replaces the round-3 matplotlib schematic (`figures/lamp_glow_schematic.png`).

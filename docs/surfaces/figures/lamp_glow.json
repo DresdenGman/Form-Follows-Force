@@ -1,0 +1,23 @@
+{
+  "label": "Cycles path-traced render of the STL files; not a photograph, not photometric",
+  "blender": "5.3.0",
+  "device": "CPU",
+  "samples": 512,
+  "denoised": true,
+  "resolution": [
+    1200,
+    1600
+  ],
+  "shade_z0_mm": 153.02452163695972,
+  "bulb": {
+    "z_mm": 163.82452163695973,
+    "radius_mm": 4.0,
+    "emission_strength": 900.0,
+    "note": "assumed size and power"
+  },
+  "materials": "opaque diffuse-dominant PLA white, no transmission, no subsurface",
+  "files": [
+    "examples/surfaces/lamp_round4_stand.stl",
+    "examples/surfaces/gyroid_shade_finished.stl"
+  ]
+}
