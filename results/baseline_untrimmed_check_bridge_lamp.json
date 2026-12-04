@@ -1,0 +1,30 @@
+{
+  "bridge": {
+    "optimized_solids": 5588,
+    "optimized_compliance": 11.334103444513318,
+    "stored_baseline_equals_rebuilt": true,
+    "trimmed_baseline_solids": 5588,
+    "trimmed_baseline_compliance": 57.29866849945952,
+    "ratio_trimmed": 5.055421346731841,
+    "untrimmed_solids": 5912,
+    "voxels_removed_by_trim": 324,
+    "untrimmed_compliance": 50.245443894757386,
+    "ratio_untrimmed_lower_bound": 4.433120285229133
+  },
+  "lamp_stand": {
+    "optimized_solids": 904,
+    "optimized_compliance": 5.937773523770912,
+    "trimmed_baseline_solids": 904,
+    "trim_delta": 0,
+    "trimmed_baseline_compliance": 29.271783584024078,
+    "ratio_trimmed": 4.92975750369044,
+    "untrimmed_solids": 1140,
+    "voxels_removed_by_trim": 236,
+    "untrimmed_compliance": 9.478276861114985,
+    "ratio_untrimmed_lower_bound": 1.5962678305547093,
+    "smaller_column_radius_fraction": 0.16941176470588237,
+    "smaller_column_solids": 692,
+    "smaller_column_compliance": 31.63621795928558,
+    "ratio_smaller_column_upper_bound": 5.3279596860060625
+  }
+}
