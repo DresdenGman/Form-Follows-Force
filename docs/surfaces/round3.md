@@ -112,7 +112,9 @@ The two meshes are also written, unfused, as `examples/surfaces/lamp_assembly_tw
 
 ![Assembled lamp](figures/lamp_assembly.png)
 
-![Emissive-bulb shading](figures/lamp_glow.png)
+![Emissive-bulb shading, matplotlib schematic](figures/lamp_glow_schematic.png)
+
+*Round 4 note:* a Cycles path-traced render now exists as `figures/lamp_glow.png`; see [`round4_lamp_fit.md`](round4_lamp_fit.md#glow-render-cycles). The round-3 figure above was renamed `lamp_glow_schematic.png` and is unchanged.
 
 Blender and Cycles are not installed in this environment, so there is no path-traced glow. The figure is a matplotlib stand-in: a warm tint on shade faces that point toward a point on the axis, on the same mid-grey backdrop as the assembly view. It is not a photograph and not a Cycles render. The stand mesh was not changed.
 

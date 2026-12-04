@@ -511,7 +511,7 @@ def main() -> None:
     )
     bulb_point = np.array([0.0, 0.0, 30.0 * STAND_PITCH + 0.22 * SHADE.height])
     plot_meshes(
-        FIGURES / "lamp_glow.png",
+        FIGURES / "lamp_glow_schematic.png",
         [stand, placed],
         [(0.55, 0.50, 0.46), (0.50, 0.55, 0.60)],
         "Not a Cycles render: Blender is not installed",
@@ -852,7 +852,7 @@ def _markdown(data: dict) -> str:
             "",
             "![Assembled lamp](figures/lamp_assembly.png)",
             "",
-            "![Emissive-bulb shading](figures/lamp_glow.png)",
+            "![Emissive-bulb shading, matplotlib schematic](figures/lamp_glow_schematic.png)",
             "",
             "Blender and Cycles are not installed in this environment, so there is no path-traced "
             "glow. The figure is a matplotlib stand-in: a warm tint on shade faces that point toward "

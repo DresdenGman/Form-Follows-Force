@@ -35,9 +35,9 @@ CI (`.github/workflows/ci.yml`) runs the `test` job on **both** `push` and `pull
 
 - Package in `src/formfollowsforce/`. Surfaces and homogenization live under `src/formfollowsforce/surfaces/`.
 - Portfolio numbers belong in `results/` and should be regenerated, not hand-edited in `SUMMARY.md`.
-- 3-D linear solves use Jacobi-preconditioned CG. Geometric multigrid failed at SIMP contrast \(10^9\); do not silently put it back on the design path.
+- 3-D linear solves use CG with a Jacobi preconditioner by default; round 4 added an optional smoothed-aggregation AMG preconditioner (`precond="amg"`, pyamg), tested against a direct solve at 10⁹ contrast. Geometric multigrid failed at SIMP contrast \(10^9\); do not silently put it back on the design path.
 - UltiMaker PLA 3250 MPa is a **datasheet** modulus (TDS v5.00), not a coupon test of these parts.
-- `docs/surfaces/figures/lamp_glow.png` is a matplotlib **schematic** until a real Cycles (or similarly honest light-transport) render replaces it.
+- `docs/surfaces/figures/lamp_glow.png` is a Cycles path-traced **render** of the STL files (assumed bulb, opaque PLA, not photometric); the old matplotlib schematic is `lamp_glow_schematic.png`. Neither is a photograph.
 - Do not enable GitHub Pages unless Dresden asks.
 - Do not delete leftover `cursor/*` branches unless Dresden asks.
 - Prefer `results/SUMMARY.md` / JSON when a rounded README cell disagrees, and fix the drift rather than papering over it.
@@ -53,11 +53,11 @@ CI (`.github/workflows/ci.yml`) runs the `test` job on **both** `push` and `pull
 
 ## Current backlog (see HANDOFF.md for detail)
 
-Round 4 was assigned and then stopped; it produced no code.
+Round 4 status (4 December 2026):
 
-1. Skeletal bone chair (less chunky), equal-solid baseline, honest stiffness cost, convergence animation, round-3 vs round-4 comparison.
-2. Reassemble finished gyroid shade (15.5 mm socket) onto the binarized lamp post; numeric clearance; export parts and assembly.
-3. Cycles light-transmission render to replace the `lamp_glow.png` schematic.
+1. Skeletal bone chair: done (PR #8, `docs/DESIGN.md` §7d). Open: an equal-volume comparison with round 3, a Blender still of both chairs, and Dresden's choice of which chair is reported.
+2. Shade on the binary lamp stand: done (PR #7, `docs/surfaces/round4_lamp_fit.md`).
+3. ~~Cycles light-transmission render~~ done in round 4 (`scripts/render_lamp_glow_cycles.py`).
 4. Bridge de-homogenization under real pedestrian loads: equal-mass solid / uniform gyroid / stress-graded gyroid / graded grid; sections and STL; honest if solid wins.
 5. Keep stating: buckling is a post-check; no physical load tests yet.
 

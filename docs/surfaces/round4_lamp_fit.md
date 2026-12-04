@@ -42,4 +42,19 @@ The figure is matplotlib. The left panel is the two radius profiles from the mes
 - Tolerances. Printed bores usually come out smaller and printed pegs larger than the file. The 2.1 mm play and the shoulder seat are file geometry. TODO(Dresden): the printer and slicer settings, and a caliper check of a printed socket, once a part exists.
 - Whether 2.1 mm of play is acceptable is a design decision. A bore near 13.5 mm would cut the play above the shoulder to about 0.3 mm; the shade would still come to rest on the shoulder. That would change the shade's socket and was not done here.
 - The shade's weight, the bulb, and the cable are not modeled. Nothing here is a load on the stand.
-- Light is not modeled. `figures/lamp_glow.png` is still a matplotlib schematic, not a Cycles render.
+- Light is only rendered, not measured; see the next section.
+
+## Glow render (Cycles)
+
+![Cycles render of the seated lamp](figures/lamp_glow.png)
+
+A Cycles path-traced render of the two STL files above, with the shade at the rest height found here (z = 153.02 mm). Script: [`scripts/render_lamp_glow_cycles.py`](../../scripts/render_lamp_glow_cycles.py); settings: [`figures/lamp_glow.json`](figures/lamp_glow.json). It replaces the round-3 matplotlib schematic, now `figures/lamp_glow_schematic.png`.
+
+What the picture assumes, so it is not read as more than it is:
+
+- The bulb is a sphere of radius 4 mm on the axis at 18% of the shade height, the bulb position of the ray-count transmission study. Its size, color, and power are assumptions, and the exposure was chosen for a readable picture. Nothing here is in lumens or lux.
+- Both parts are opaque, diffuse PLA-white. Light leaves the shade only through its openings, directly or after bouncing off the gyroid walls. Printed PLA is somewhat translucent, so a print would glow more evenly than this.
+- A dark floor and a back wall catch the escaping light. Some light also leaks down through the 2.1 mm play in the socket and lights the top of the stand.
+
+It is a render of files, not a photograph of a print. TODO(Dresden): a photograph of the printed lamp, lit, labeled as a photograph, once one exists.
+
