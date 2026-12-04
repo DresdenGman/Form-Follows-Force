@@ -22,7 +22,7 @@ Round 4 raised the resolution, kept the physical filter radius, and dropped the 
 
 ## Lattices that carry a proven fraction of the load
 
-- Replace the density-to-gyroid thickness map with a documented homogenization step, even a 2-D one, and show the compliance before and after. Until that exists, the graded bridge is a geometric variant, and the coupon is the only lattice-versus-lattice comparison.
+- Done in round 4 for the bridge (`docs/surfaces/round4_bridge.md`): uniform gyroid, stress-graded gyroid and graded grid in the members, resolved at 0.75 mm, at equal solid voxel count, under the three bridge load cases. Solid members were stiffest; the best lattice was 1.38 times as compliant. `bridge_graded_gyroid_scale` from round 1 is still a geometric variant only. Still open: an oriented (stress-aligned) lattice, a solid skin, and a lattice buckling check.
 - A Schwarz P and a diamond shade next to the gyroid, same envelope, same volume fraction, same coupon test.
 - Minimum printable wall thickness as a constraint inside the optimizer, not only as a filter radius chosen by eye.
 
