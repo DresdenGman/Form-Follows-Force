@@ -211,6 +211,14 @@ The cost, stated plainly: the round-4 chair uses about a third of the material a
 
 **A reproducibility note on round 3.** The stored round-3 baseline (`results/chair_bone.npz`, 10158 solids, compliance 2.610) re-solves to the reported number, but `scripts/round3.py` as committed does not regenerate it: `conventional_chair_3d` reaches only 5976 solids on that grid and `match_solid_count` cannot add material, so the script would report a delta of 4182. The stored field fills the full bounding box in x and y, so it came from a different construction that is not in the repository. The round-3 ratio 5.521 is a correct re-solve of the stored fields; how that baseline was built is not documented.
 
+## 7e. Round 4: bridge members filled with a lattice, at equal mass
+
+Full write-up: [`docs/surfaces/round4_bridge.md`](surfaces/round4_bridge.md). Driver: `scripts/round4_bridge_infill.py`. Numbers: `results/round4_bridge.json`.
+
+The reported binary bridge (`results/bridge.npz` cut at 0.3, 5588 solids) is compared with three infills of its members: uniform gyroid, stress-graded gyroid, stress-graded grid. Deck and bearings stay solid. The lattices fill the members dilated by one voxel, at exactly the same solid voxel count. The members are about two voxels thick, so the lattice is drawn and solved at four times the design pitch (0.75 mm, 9 mm cells, 1.3 to 1.7 million dofs). The load cases are the three of `problems.bridge`.
+
+**Solid wins.** Summed compliance over the three load cases is 13.019 for solid members, 18.018 for the stress-graded gyroid (1.384 times solid), 19.604 for the uniform gyroid (1.506), and 21.497 for the stress-graded grid (1.651). Solid is also the stiffest in each load case, and at every other pitch and period in the sensitivity sweep. The planned shortcut, one-voxel dilation plus periodic C* per element, was evaluated rather than used. With C* from a cell of at least 12 voxels it predicts the uniform gyroid's penalty within about 3% (1.460 against 1.506), on the optimistic side. With an 8-voxel cell, C* is about 18% too stiff. Linear statics only; no lattice buckling check.
+
 ## 8. Decisions log
 
 | Choice | Why | What it costs |
@@ -221,6 +229,7 @@ The cost, stated plainly: the round-4 chair uses about a third of the material a
 | Heaviside only on the 2-D frame | 3-D continuation would multiply an already long solve | 3-D designs are grayer before thresholding |
 | CG in 3-D | A 37k-dof direct factorization was tens of seconds per iteration on this machine | Residual \(10^{-8}\), not exact arithmetic |
 | Geometric gyroid grading | A full de-homogenization is a project of its own, and saying so is better than faking it | No stiffness guarantee that the lattice matches the SIMP density |
+| Round 4 bridge infill resolved at 4× the design pitch, not homogenized | Members are about 1.3 converged cells wide, so periodic C* has no scale separation; the resolved solve also gives a printable shape | 7 to 10 minutes and up to 1.7 M dofs per lattice solve; C* is used only as a check (§7e) |
 | One resolution, committed | Admissions readers should be able to regenerate the files. Overnight 100³ runs are round 2 | Members are coarse. The bone chair will not look like a foundry casting |
 | Isotropic element pitch | Stretching the mesh after the solve would lie about the aspect ratio the solver saw | Chair proportions are whatever the element counts imply, then scaled uniformly to a target height or span |
 

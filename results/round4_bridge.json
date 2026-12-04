@@ -1,0 +1,570 @@
+{
+  "schema": "round4_bridge/1",
+  "kind": "linear-elastic simulation; nothing printed or load-tested",
+  "source_field": "results/bridge.npz xphys, cut at 0.3 (the reported binary in results/summary.json)",
+  "units": "E = 1, nu = 0.3, total vertical force 1 per load case, coarse voxel = 1 length unit = 3 mm on the 240 mm scale model",
+  "load_cases": [
+    "uniform_deck",
+    "half_span",
+    "midspan_patch"
+  ],
+  "refinement_r": 4,
+  "fine_pitch_mm": 0.75,
+  "fine_shape": [
+    320,
+    64,
+    96
+  ],
+  "lattice_period_fine_voxels": 12.0,
+  "lattice_period_mm": 9.0,
+  "coarse": {
+    "solid_voxels": 5588,
+    "passive_voxels_kept_solid": 1408,
+    "member_voxels": 4180,
+    "envelope_voxels": 7890,
+    "envelope_rule": "members dilated by one coarse voxel across faces, outside deck and bearings",
+    "member_volume_fraction_of_envelope": 0.5297845373891001
+  },
+  "grading": {
+    "signal": "max over the three load cases of element von Mises in the coarse solid design, nearest-member fill in the envelope, divided by the member median",
+    "gyroid_thickness_multiplier": "clip(s^0.635, 0.3, 3.0)",
+    "grid_radius_multiplier": "sqrt(clip(s^0.681, 0.3, 3.0))",
+    "exponent_rule": "local density proportional to strain-energy density^(1/(n+1)) with Gibson-Ashby n from docs/surfaces/lamp_and_modulus.md",
+    "member_median_von_mises": 0.031471718384855435,
+    "member_p05_over_median": 0.4780192136646567,
+    "member_p95_over_median": 1.6450176968734869,
+    "coarse_compliance_sum": 11.33410383961004
+  },
+  "variants": {
+    "solid": {
+      "compliance_per_case": [
+        3.052679167331329,
+        3.5692111421777493,
+        6.396642197755816
+      ],
+      "compliance_sum": 13.018532507264894,
+      "residual_per_case": [
+        9.113241834753699e-09,
+        7.050497633442764e-09,
+        9.488538359728647e-09
+      ],
+      "cg_iterations_per_case": [
+        40,
+        39,
+        33
+      ],
+      "n_elements": 357632,
+      "n_dof": 1285854,
+      "n_free_dof": 1284229,
+      "seconds": 199.0,
+      "label": "solid members",
+      "solid_voxels": 357632,
+      "solid_volume_coarse_units": 5588.0,
+      "solid_volume_mm3_scale_model": 150876.0,
+      "infill_voxels": 267520,
+      "infill_fraction_of_envelope": 0.5297845373891001,
+      "match": {
+        "solid_count": 357632,
+        "scale": null,
+        "dropped_islands": 0,
+        "excess_after_bisection": 0,
+        "trimmed_voxels": 0
+      },
+      "compliance_sum_over_solid": 1.0,
+      "per_case_over_solid": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "gyroid": {
+      "compliance_per_case": [
+        4.26841056466734,
+        4.923629785156388,
+        10.411586819448324
+      ],
+      "compliance_sum": 19.603627169272052,
+      "residual_per_case": [
+        8.925513686898391e-09,
+        9.221657202287275e-09,
+        9.022092862258915e-09
+      ],
+      "cg_iterations_per_case": [
+        122,
+        120,
+        108
+      ],
+      "n_elements": 357632,
+      "n_dof": 1728663,
+      "n_free_dof": 1727038,
+      "seconds": 590.6,
+      "label": "uniform gyroid",
+      "solid_voxels": 357632,
+      "solid_volume_coarse_units": 5588.0,
+      "solid_volume_mm3_scale_model": 150876.0,
+      "infill_voxels": 267520,
+      "infill_fraction_of_envelope": 0.5297845373891001,
+      "match": {
+        "scale": 2.7016455299963127,
+        "dropped_islands": 51,
+        "excess_after_bisection": 114,
+        "trimmed_voxels": 114,
+        "solid_count": 357632
+      },
+      "compliance_sum_over_solid": 1.505824650999058,
+      "per_case_over_solid": [
+        1.398250628610543,
+        1.3794728271951548,
+        1.6276644054127496
+      ]
+    },
+    "gyroid_graded": {
+      "compliance_per_case": [
+        4.06700027595434,
+        4.721046052673344,
+        9.229733717019663
+      ],
+      "compliance_sum": 18.01778004564735,
+      "residual_per_case": [
+        9.63844425972879e-09,
+        7.965772463815942e-09,
+        8.671975751972377e-09
+      ],
+      "cg_iterations_per_case": [
+        121,
+        121,
+        109
+      ],
+      "n_elements": 357632,
+      "n_dof": 1712673,
+      "n_free_dof": 1711048,
+      "seconds": 458.8,
+      "label": "stress-graded gyroid",
+      "solid_voxels": 357632,
+      "solid_volume_coarse_units": 5588.0,
+      "solid_volume_mm3_scale_model": 150876.0,
+      "infill_voxels": 267520,
+      "infill_fraction_of_envelope": 0.5297845373891001,
+      "match": {
+        "scale": 2.7509765625,
+        "dropped_islands": 73,
+        "excess_after_bisection": 6,
+        "trimmed_voxels": 6,
+        "solid_count": 357632
+      },
+      "compliance_sum_over_solid": 1.3840100668483688,
+      "per_case_over_solid": [
+        1.332272424655008,
+        1.3227141417564903,
+        1.4429029218263612
+      ]
+    },
+    "grid_graded": {
+      "compliance_per_case": [
+        4.949003588955581,
+        5.854412793282272,
+        10.69393821380939
+      ],
+      "compliance_sum": 21.497354596047245,
+      "residual_per_case": [
+        9.448073284149504e-09,
+        9.743439752279214e-09,
+        8.805747694749685e-09
+      ],
+      "cg_iterations_per_case": [
+        141,
+        139,
+        125
+      ],
+      "n_elements": 357632,
+      "n_dof": 1448568,
+      "n_free_dof": 1446943,
+      "seconds": 417.6,
+      "label": "stress-graded grid",
+      "solid_voxels": 357632,
+      "solid_volume_coarse_units": 5588.0,
+      "solid_volume_mm3_scale_model": 150876.0,
+      "infill_voxels": 267520,
+      "infill_fraction_of_envelope": 0.5297845373891001,
+      "match": {
+        "scale": 3.5555419921875,
+        "dropped_islands": 48,
+        "excess_after_bisection": 33,
+        "trimmed_voxels": 33,
+        "solid_count": 357632
+      },
+      "compliance_sum_over_solid": 1.651288621359651,
+      "per_case_over_solid": [
+        1.6212000402525202,
+        1.6402539833242282,
+        1.6718049694199293
+      ]
+    }
+  },
+  "best_overall": "solid",
+  "best_lattice": "gyroid_graded",
+  "solid_wins": true,
+  "homogenization_check": {
+    "cell_voxels": 12,
+    "cell_volume_fraction": 0.5289351851851852,
+    "C11": 0.3417636741913334,
+    "C12": 0.134463259405994,
+    "C44": 0.1190090488187992,
+    "zener": 1.1481795532539927,
+    "min_eigenvalue": 0.11822664274521591,
+    "coarse_solid": {
+      "compliance_per_case": [
+        2.5680255706965145,
+        3.01210928780701,
+        5.753968981106656
+      ],
+      "compliance_sum": 11.33410383961018
+    },
+    "coarse_homogenized_gyroid": {
+      "compliance_per_case": [
+        3.522336512851802,
+        4.070328361388525,
+        8.955799834569067
+      ],
+      "compliance_sum": 16.548464708809394,
+      "lattice_elements": 7890
+    },
+    "homogenized_ratio_over_coarse_solid": 1.4600593874017793,
+    "resolved_ratio_over_fine_solid": 1.505824650999058,
+    "envelope_volume_fraction_of_resolved_gyroid": 0.5297845373891001
+  },
+  "cstar_resolution": {
+    "note": "periodic C* of one gyroid cell at the resolved gyroid's envelope volume fraction, against voxels per period; E100 from cubic C11, C12",
+    "rows": [
+      {
+        "voxels_per_period": 8,
+        "volume_fraction": 0.53125,
+        "C11": 0.3738935450483894,
+        "C12": 0.12955014682716934,
+        "C44": 0.12640709186723006,
+        "zener": 1.0346675440175834,
+        "E100": 0.3072197906095728,
+        "E100_over_rho_pow_2152": 1.1984112115742975
+      },
+      {
+        "voxels_per_period": 12,
+        "volume_fraction": 0.5347222222222222,
+        "C11": 0.3462484977929045,
+        "C12": 0.13668669095777733,
+        "C44": 0.12084718800725004,
+        "zener": 1.153332182350638,
+        "E100": 0.26887475522790677,
+        "E100_over_rho_pow_2152": 1.0342322366480863
+      },
+      {
+        "voxels_per_period": 16,
+        "volume_fraction": 0.52685546875,
+        "C11": 0.33420444758289625,
+        "C12": 0.13527599811053104,
+        "C44": 0.11723014567234054,
+        "zener": 1.1786161907286765,
+        "E100": 0.25624765158568824,
+        "E100_over_rho_pow_2152": 1.017606335862541
+      },
+      {
+        "voxels_per_period": 24,
+        "volume_fraction": 0.5274884259259259,
+        "C11": 0.3346489277986548,
+        "C12": 0.13523086195214484,
+        "C44": 0.11587116507233602,
+        "zener": 1.1620929586341577,
+        "E100": 0.25681035536710267,
+        "E100_over_rho_pow_2152": 1.017209238843273
+      }
+    ]
+  },
+  "sensitivity": [
+    {
+      "refinement_r": 3,
+      "period_fine_voxels": 12.0,
+      "period_mm": 12.0,
+      "fine_pitch_mm": 1.0,
+      "variants": {
+        "solid": {
+          "compliance_per_case": [
+            2.995550310532858,
+            3.5028782601101387,
+            6.318856720423034
+          ],
+          "compliance_sum": 12.817285291066032,
+          "compliance_sum_over_solid": 1.0,
+          "solid_voxels": 150876,
+          "match": {
+            "solid_count": 150876,
+            "scale": null,
+            "dropped_islands": 0,
+            "excess_after_bisection": 0,
+            "trimmed_voxels": 0
+          }
+        },
+        "gyroid": {
+          "compliance_per_case": [
+            4.300011229037468,
+            4.898706471395862,
+            10.618334461011496
+          ],
+          "compliance_sum": 19.817052161444828,
+          "compliance_sum_over_solid": 1.5461192999470652,
+          "solid_voxels": 150876,
+          "match": {
+            "scale": 2.702985603507841,
+            "dropped_islands": 24,
+            "excess_after_bisection": 67,
+            "trimmed_voxels": 67,
+            "solid_count": 150876
+          }
+        },
+        "gyroid_graded": {
+          "compliance_per_case": [
+            4.107022912347461,
+            4.706217701976522,
+            9.422659820024522
+          ],
+          "compliance_sum": 18.23590043434851,
+          "compliance_sum_over_solid": 1.4227584094628358,
+          "solid_voxels": 150876,
+          "match": {
+            "scale": 2.7333984375,
+            "dropped_islands": 15,
+            "excess_after_bisection": 43,
+            "trimmed_voxels": 43,
+            "solid_count": 150876
+          }
+        },
+        "grid_graded": {
+          "compliance_per_case": [
+            6.590931587069359,
+            6.9016140919395035,
+            12.924232343019698
+          ],
+          "compliance_sum": 26.41677802202856,
+          "compliance_sum_over_solid": 2.0610275438311194,
+          "solid_voxels": 150876,
+          "match": {
+            "scale": 3.66064453125,
+            "dropped_islands": 32,
+            "excess_after_bisection": 7,
+            "trimmed_voxels": 7,
+            "solid_count": 150876
+          }
+        }
+      }
+    },
+    {
+      "refinement_r": 3,
+      "period_fine_voxels": 8.0,
+      "period_mm": 8.0,
+      "fine_pitch_mm": 1.0,
+      "variants": {
+        "solid": {
+          "compliance_per_case": [
+            2.9955503105329013,
+            3.502878260110408,
+            6.318856720422939
+          ],
+          "compliance_sum": 12.817285291066248,
+          "compliance_sum_over_solid": 1.0,
+          "solid_voxels": 150876,
+          "match": {
+            "solid_count": 150876,
+            "scale": null,
+            "dropped_islands": 0,
+            "excess_after_bisection": 0,
+            "trimmed_voxels": 0
+          }
+        },
+        "gyroid": {
+          "compliance_per_case": [
+            3.8432584195055757,
+            4.386565033419043,
+            9.443507429394726
+          ],
+          "compliance_sum": 17.673330882319345,
+          "compliance_sum_over_solid": 1.3788669348444478,
+          "solid_voxels": 150876,
+          "match": {
+            "scale": 1.5633151064103004,
+            "dropped_islands": 10,
+            "excess_after_bisection": 159,
+            "trimmed_voxels": 159,
+            "solid_count": 150876
+          }
+        },
+        "gyroid_graded": {
+          "compliance_per_case": [
+            3.5756075186702176,
+            4.110897349510933,
+            8.139215490239508
+          ],
+          "compliance_sum": 15.825720358420657,
+          "compliance_sum_over_solid": 1.2347170246301151,
+          "solid_voxels": 150876,
+          "match": {
+            "scale": 1.7177734375,
+            "dropped_islands": 569,
+            "excess_after_bisection": 38,
+            "trimmed_voxels": 38,
+            "solid_count": 150876
+          }
+        },
+        "grid_graded": {
+          "compliance_per_case": [
+            4.255176920191994,
+            5.221743125165254,
+            9.794223411783443
+          ],
+          "compliance_sum": 19.271143457140692,
+          "compliance_sum_over_solid": 1.5035276986908324,
+          "solid_voxels": 150876,
+          "match": {
+            "scale": 2.4521484375,
+            "dropped_islands": 1,
+            "excess_after_bisection": 34,
+            "trimmed_voxels": 34,
+            "solid_count": 150876
+          }
+        }
+      }
+    },
+    {
+      "refinement_r": 2,
+      "period_fine_voxels": 6.0,
+      "period_mm": 9.0,
+      "fine_pitch_mm": 1.5,
+      "variants": {
+        "solid": {
+          "compliance_per_case": [
+            2.8806254295920035,
+            3.369970576875943,
+            6.166548104144276
+          ],
+          "compliance_sum": 12.417144110612222,
+          "compliance_sum_over_solid": 1.0,
+          "solid_voxels": 44704,
+          "match": {
+            "solid_count": 44704,
+            "scale": null,
+            "dropped_islands": 0,
+            "excess_after_bisection": 0,
+            "trimmed_voxels": 0
+          }
+        },
+        "gyroid": {
+          "compliance_per_case": [
+            3.4865984740054667,
+            4.038984070235473,
+            8.547176891871853
+          ],
+          "compliance_sum": 16.072759436112793,
+          "compliance_sum_over_solid": 1.2944006522704625,
+          "solid_voxels": 44704,
+          "match": {
+            "scale": 1.1467005160175177,
+            "dropped_islands": 27,
+            "excess_after_bisection": 468,
+            "trimmed_voxels": 468,
+            "solid_count": 44704
+          }
+        },
+        "gyroid_graded": {
+          "compliance_per_case": [
+            3.275506233311815,
+            3.779556987780923,
+            7.4875066737821445
+          ],
+          "compliance_sum": 14.542569894874882,
+          "compliance_sum_over_solid": 1.1711686491941558,
+          "solid_voxels": 44704,
+          "match": {
+            "scale": 1.3623046875,
+            "dropped_islands": 481,
+            "excess_after_bisection": 8,
+            "trimmed_voxels": 8,
+            "solid_count": 44704
+          }
+        },
+        "grid_graded": {
+          "compliance_per_case": [
+            4.6813597737787145,
+            5.448769189075922,
+            10.118690538860083
+          ],
+          "compliance_sum": 20.24881950171472,
+          "compliance_sum_over_solid": 1.6307147055182531,
+          "solid_voxels": 44704,
+          "match": {
+            "scale": 1.76953125,
+            "dropped_islands": 4,
+            "excess_after_bisection": 42,
+            "trimmed_voxels": 42,
+            "solid_count": 44704
+          }
+        }
+      }
+    }
+  ],
+  "meshes": {
+    "solid": {
+      "stl": "models/bridge_round4_solid_scale.stl",
+      "threemf": "models/bridge_round4_solid_scale.3mf",
+      "vertices": 138722,
+      "faces": 277500,
+      "watertight": true,
+      "volume_mm3": 149462.36108847606,
+      "extents_mm": [
+        239.93182857334614,
+        47.93181712925434,
+        71.93181712925434
+      ],
+      "bounds_mm": [
+        [
+          -0.34090907871723175,
+          -0.34090907871723175,
+          -0.34090907871723175
+        ],
+        [
+          239.5909194946289,
+          47.59090805053711,
+          71.59090805053711
+        ]
+      ]
+    },
+    "gyroid_graded": {
+      "stl": null,
+      "threemf": "models/bridge_round4_gyroid_graded_scale.3mf",
+      "vertices": 428743,
+      "faces": 867562,
+      "watertight": true,
+      "volume_mm3": 150039.5145897667,
+      "extents_mm": [
+        239.93182857334614,
+        47.93181712925434,
+        71.93181712925434
+      ],
+      "bounds_mm": [
+        [
+          -0.34090907871723175,
+          -0.34090907871723175,
+          -0.34090907871723175
+        ],
+        [
+          239.5909194946289,
+          47.59090805053711,
+          71.59090805053711
+        ]
+      ],
+      "note": "STL (43 MB) not kept; the 3MF holds the same triangles"
+    }
+  },
+  "seconds": 2762.6,
+  "versions": {
+    "python": "3.11.15",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  }
+}
