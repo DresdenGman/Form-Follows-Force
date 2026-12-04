@@ -32,3 +32,17 @@ def test_grow_to_solid_count_matches_a_larger_target():
     assert int(field.sum()) == target
     assert not np.any(field[problem.passive_void] > 0.5)
     assert np.all(field[problem.passive_solid] > 0.5)
+
+
+def test_round3_baseline_is_regenerated_bit_for_bit():
+    """scripts/round3.py's baseline construction rebuilds the stored round-3 baseline."""
+    from pathlib import Path
+
+    stored = np.load(Path(__file__).resolve().parents[1] / "results" / "chair_bone.npz")
+    field, baseline = stored["binary"], stored["baseline"]
+    problem = chair_bone(*field.shape)
+    opt_des = int(np.count_nonzero((field >= 0.5) & ~problem.passive_solid))
+    rough = conventional_chair_3d(*field.shape, opt_des, problem)
+    rebuilt, delta, layers = grow_to_solid_count(rough, int(field.sum()), ~problem.passive_void, problem.passive_solid)
+    assert delta == 0 and layers == 2
+    assert np.array_equal(rebuilt >= 0.5, baseline >= 0.5)

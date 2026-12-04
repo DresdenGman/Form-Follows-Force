@@ -1,0 +1,32 @@
+{
+  "round3": {
+    "optimized_solids": 10158,
+    "optimized_compliance": 0.4728054331635436,
+    "trimmed_baseline_compliance": 2.6101525108210213,
+    "ratio_trimmed": 5.520563698594741,
+    "untrimmed_frame_solids": 11810,
+    "untrimmed_frame_layers": 2,
+    "untrimmed_frame_compliance": 1.94370808146767,
+    "ratio_untrimmed_lower_bound": 4.111010460396593
+  },
+  "round4": {
+    "optimized_solids": 8277,
+    "optimized_compliance": 1.4965642699970843,
+    "trimmed_baseline_compliance": 8.03071315089689,
+    "ratio_trimmed": 5.3660997471979845,
+    "untrimmed_frame_solids": 10025,
+    "untrimmed_frame_layers": 0,
+    "untrimmed_frame_compliance": 7.0180674906749125,
+    "ratio_untrimmed_lower_bound": 4.689452789547478
+  },
+  "round4_equalvol": {
+    "optimized_solids": 24078,
+    "optimized_compliance": 0.5604987549391177,
+    "trimmed_baseline_compliance": 2.6890935081110987,
+    "ratio_trimmed": 4.797679717242534,
+    "untrimmed_frame_solids": 24724,
+    "untrimmed_frame_layers": 2,
+    "untrimmed_frame_compliance": 2.341792233357329,
+    "ratio_untrimmed_lower_bound": 4.178050731997965
+  }
+}

@@ -55,7 +55,7 @@ CI (`.github/workflows/ci.yml`) runs the `test` job on **both** `push` and `pull
 
 Round 4 status (4 December 2026):
 
-1. Skeletal bone chair: done (PR #8, `docs/DESIGN.md` §7d). Open: an equal-volume comparison with round 3, a Blender still of both chairs, and Dresden's choice of which chair is reported.
+1. Skeletal bone chair: done (PR #8, `docs/DESIGN.md` §7d), with an equal-volume run and Blender stills in the follow-up (at equal volume round 3 is about 1.9× stiffer under the sit load). The trimmed conventional baselines are perforated by `match_solid_count`; quote the untrimmed-frame lower bound next to their ratios. Open: Dresden's choice of which chair is reported.
 2. Shade on the binary lamp stand: done (PR #7, `docs/surfaces/round4_lamp_fit.md`).
 3. ~~Cycles light-transmission render~~ done in round 4 (`scripts/render_lamp_glow_cycles.py`).
 4. Bridge de-homogenization under real pedestrian loads: equal-mass solid / uniform gyroid / stress-graded gyroid / graded grid; sections and STL; honest if solid wins.

@@ -23,7 +23,7 @@ from formfollowsforce.binarize import load_path_report, select_binary
 from formfollowsforce.buckling import critical_load_factor
 from formfollowsforce.geometry import mesh_from_density
 from formfollowsforce.meshing import save_mesh, scale_mesh
-from formfollowsforce.problems import chair_bone, conventional_chair_3d, grow_to_solid_count
+from formfollowsforce.problems import chair_bone, conventional_chair_3d, grow_to_solid_count, match_solid_count
 from formfollowsforce.topopt import reanalyze
 from formfollowsforce.units import G, PLA, scale_3d
 from formfollowsforce.viz import save_density, save_history, save_stress, write_animation
@@ -60,9 +60,22 @@ def sit_compliance(field, forces, fixed) -> float:
 
 
 def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--tag", default="", help="read chair_bone_round4_<tag>_opt.* and write *_<tag> outputs")
+    parser.add_argument(
+        "--match-volume-cm3",
+        type=float,
+        default=None,
+        help="trim or grow the binary field to the nearest element count of this solid volume",
+    )
+    args = parser.parse_args()
+    stem = "chair_bone_round4" + (f"_{args.tag}" if args.tag else "")
+    json_name = "round4_chair" + (f"_{args.tag}" if args.tag else "") + ".json"
     t0 = time.time()
-    opt = np.load(RESULTS / "chair_bone_round4_opt.npz")
-    meta = json.loads((RESULTS / "chair_bone_round4_opt.json").read_text())
+    opt = np.load(RESULTS / f"{stem}_opt.npz")
+    meta = json.loads((RESULTS / f"{stem}_opt.json").read_text())
     xphys = opt["xphys"]
     shape = tuple(xphys.shape)
     problem = chair_bone(*shape, backrest_pad=True)
@@ -76,18 +89,56 @@ def main() -> None:
     if not chosen["ok"]:
         raise SystemExit(f"no binary field kept the load path: {chosen}")
     field = chosen["field"]
+    volume_match = None
+    if args.match_volume_cm3 is not None:
+        # Nearest whole-element count to the requested solid volume. A short field
+        # grows by whole face layers inside the non-void region. A long one is cut at a
+        # higher threshold of the same intermediate field (the threshold whose solid
+        # count first reaches the target), and only the tie remainder is trimmed from
+        # buried voxels. Peeling the whole excess from buried voxels instead leaves
+        # checkerboard porosity in the thick parts, which is a trimming artifact and
+        # not the optimized shape. The change is reported.
+        target = int(round(args.match_volume_cm3 * 1e3 / pitch**3))
+        before = int(field.sum())
+        match_threshold = chosen["threshold"]
+        tie_trim = 0
+        if before < target:
+            field, vdelta, vlayers = grow_to_solid_count(field, target, ~problem.passive_void, problem.passive_solid)
+        else:
+            match_threshold = float(np.sort(xphys.ravel())[::-1][target - 1])
+            cut = np.where(xphys >= match_threshold, 1.0, 0.0)
+            field, vdelta = match_solid_count(cut, target, problem.passive_solid)
+            tie_trim = int(cut.sum()) - int(np.asarray(field).sum())
+            vlayers = 0
+        field = field.astype(float)
+        path = load_path_report(field, problem.forces, problem.fixed)
+        if not path["ok"]:
+            raise SystemExit(f"volume-matched field lost the load path: {path}")
+        volume_match = {
+            "target_volume_cm3": args.match_volume_cm3,
+            "target_solid_elements": target,
+            "solid_elements_at_selected_threshold": before,
+            "threshold": match_threshold,
+            "solid_elements_after": int(field.sum()),
+            "delta_elements": int(vdelta),
+            "tie_elements_trimmed": tie_trim,
+            "layers_grown": int(vlayers),
+            "load_path_after": path["ok"],
+        }
+        print(f"  volume match {volume_match}", flush=True)
     binary = reanalyze(field, problem.forces, problem.fixed, threshold=None, penal=1.0, rtol=1e-6, precond="amg")
     n_solid = int(field.sum())
-    print(f"  binary t={chosen['threshold']} dilated={chosen['dilated']} solids={n_solid} c={binary['compliance']:.5g}", flush=True)
+    t_used = volume_match["threshold"] if volume_match else chosen["threshold"]
+    print(f"  binary t={t_used:.4g} dilated={chosen['dilated']} solids={n_solid} c={binary['compliance']:.5g}", flush=True)
 
     # 2. Conventional four-leg frame, thickened layer by layer, trimmed to the same solid count.
     protected = problem.passive_solid
     allowed = ~problem.passive_void
-    # Start from the first frame of conventional_chair_3d's thickness loop (target 1
-    # stops it there): full-width seat and back slabs, one-element leg plates. If that
-    # is short of the target, every member grows by whole layers; any overshoot is
-    # trimmed from buried voxels farthest from the center, as in rounds 2-3.
-    rough = conventional_chair_3d(*shape, 1, problem)
+    # Same construction as round 3: conventional_chair_3d at the designable solid count,
+    # then whole face layers inside the non-void region until the count is reached, then
+    # trimmed from buried voxels farthest from the center. For the 0.14 run the frame
+    # already exceeds the count (0 layers); the equal-volume run needs layers.
+    rough = conventional_chair_3d(*shape, int(np.count_nonzero(field[~protected])), problem)
     base_field, delta, layers = grow_to_solid_count(rough, n_solid, allowed, protected)
     base_path = load_path_report(base_field, problem.forces, problem.fixed)
     base = reanalyze(base_field, problem.forces, problem.fixed, threshold=None, penal=1.0, rtol=1e-6, precond="amg")
@@ -153,9 +204,9 @@ def main() -> None:
     print("  compare", json.dumps(compare["round4_over_round3"]), flush=True)
 
     # 5. Files.
-    np.savez_compressed(RESULTS / "chair_bone_round4.npz", xphys=xphys, binary=field, baseline=base_field)
+    np.savez_compressed(RESULTS / f"{stem}.npz", xphys=xphys, binary=field, baseline=base_field)
     np.savez_compressed(
-        RESULTS / "stress_chair_bone_round4.npz",
+        RESULTS / f"stress_{stem}.npz",
         vm=binary["von_mises"].astype(np.float32),
         p95=np.float32(binary["p95_von_mises_solid"]),
         pitch=np.float32(pitch),
@@ -164,22 +215,22 @@ def main() -> None:
     )
     mesh = mesh_from_density(field, pitch, threshold=0.5, void=problem.passive_void, sigma=0.4)
     base_mesh = mesh_from_density(base_field, pitch, threshold=0.5, void=problem.passive_void, sigma=0.4)
-    save_mesh(mesh, MODELS / "chair_bone_round4_scale")
-    save_mesh(base_mesh, MODELS / "chair_bone_round4_baseline_scale")
+    save_mesh(mesh, MODELS / f"{stem}_scale")
+    save_mesh(base_mesh, MODELS / f"{stem}_baseline_scale")
     height = float(mesh.bounds[1, 2] - mesh.bounds[0, 2])
-    save_mesh(scale_mesh(mesh, 820.0 / max(height, 1e-9)), MODELS / "chair_bone_round4_full")
+    save_mesh(scale_mesh(mesh, 820.0 / max(height, 1e-9)), MODELS / f"{stem}_full")
     fields = MEDIA / "fields"
-    save_density(fields / "chair_bone_round4_slices.png", field, "Bone chair round 4, binary")
-    save_stress(fields / "chair_bone_round4_stress.png", binary["von_mises"], field > 0.5, "Bone chair round 4 von Mises, binary, both cases")
+    save_density(fields / f"{stem}_slices.png", field, "Bone chair round 4, binary")
+    save_stress(fields / f"{stem}_stress.png", binary["von_mises"], field > 0.5, "Bone chair round 4 von Mises, binary, both cases")
     history = []
     import csv
 
-    with open(RESULTS / "chair_bone_round4_history.csv") as fh:
+    with open(RESULTS / f"{stem}_history.csv") as fh:
         for row in csv.DictReader(fh):
             history.append({k: float(v) for k, v in row.items()})
-    save_history(fields / "chair_bone_round4_history.png", history, "Bone chair, round 4")
+    save_history(fields / f"{stem}_history.png", history, "Bone chair, round 4")
     frames = [f for f in opt["frames"]]
-    write_animation(frames, MEDIA / "animations" / "chair_bone_round4.gif", MEDIA / "animations" / "chair_bone_round4.mp4", fps=6)
+    write_animation(frames, MEDIA / "animations" / f"{stem}.gif", MEDIA / "animations" / f"{stem}.mp4", fps=6)
 
     out = {
         "label": "simulation",
@@ -187,7 +238,8 @@ def main() -> None:
         "pitch_mm": pitch,
         "optimization": meta,
         "binary": {
-            "threshold": chosen["threshold"],
+            "threshold": t_used,
+            "load_path_threshold_selected": chosen["threshold"],
             "dilated": chosen["dilated"],
             "compliance": binary["compliance"],
             "intermediate_compliance": intermediate,
@@ -211,9 +263,10 @@ def main() -> None:
         "dimensional": dim,
         "material": {"name": PLA["name"], "young_mpa": PLA["young_pa"] / 1e6, "note": "datasheet XY modulus, not measured"},
         "round3_vs_round4": compare,
+        "volume_match": volume_match,
         "seconds_analysis": round(time.time() - t0, 1),
     }
-    (RESULTS / "round4_chair.json").write_text(json.dumps(out, indent=2, default=str))
+    (RESULTS / json_name).write_text(json.dumps(out, indent=2, default=str))
     print(f"written in {time.time() - t0:.0f}s", flush=True)
 
 

@@ -18,7 +18,7 @@ Round 1 is a solver, three design studies, meshes, renders, a site, and a test p
 
 ## The skeletal chair (round 4)
 
-Round 4 raised the resolution, kept the physical filter radius, and dropped the dilation; the binary compliance stays below the intermediate one with no dilation (`docs/DESIGN.md` §7d). Open: an equal-volume comparison with round 3, so the cost of the thinner shape is separated from the cost of using less material; a Blender still of both chairs; and the author's choice of which chair is the reported one.
+Round 4 raised the resolution, kept the physical filter radius, and dropped the dilation; the binary compliance stays below the intermediate one with no dilation (`docs/DESIGN.md` §7d). Done since: the equal-volume run (round 4's method at round 3's volume is 1.89 times as compliant under the sit load, so at equal material the thick round-3 frame is stiffer) and Blender stills of all chairs (`media/renders/chair_bone_round3_vs_round4.png`). Open: the author's choice of which chair is the reported one; a baseline that is not perforated by the trim (the current ratios are bracketed by the untrimmed-frame check in `results/chair_baseline_untrimmed_check.json`); and isolating the backrest panel and passive-void rounding, which make the two runs slightly different problems.
 
 ## Lattices that carry a proven fraction of the load
 

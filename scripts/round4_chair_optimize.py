@@ -59,8 +59,11 @@ PARAMS = dict(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--maxiter", type=int, default=PARAMS["maxiter"])
+    parser.add_argument("--volfrac", type=float, default=PARAMS["volfrac"])
+    parser.add_argument("--tag", default="", help="suffix for the output files, e.g. 'equalvol'")
     args = parser.parse_args()
-    params = dict(PARAMS, maxiter=args.maxiter)
+    params = dict(PARAMS, maxiter=args.maxiter, volfrac=args.volfrac)
+    stem = "chair_bone_round4" + (f"_{args.tag}" if args.tag else "")
 
     problem = chair_bone(*SHAPE, backrest_pad=True)
     print(f"chair_bone {SHAPE} ndof={problem.forces.shape[0]} params={params}", flush=True)
@@ -81,12 +84,12 @@ def main() -> None:
 
     results = ROOT / "results"
     np.savez_compressed(
-        results / "chair_bone_round4_opt.npz",
+        results / f"{stem}_opt.npz",
         xphys=res.xphys,
         x=res.x,
         frames=np.asarray(res.frames, dtype=np.float32),
     )
-    with open(results / "chair_bone_round4_history.csv", "w", newline="") as fh:
+    with open(results / f"{stem}_history.csv", "w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(res.history[0].keys()))
         writer.writeheader()
         writer.writerows(res.history)
@@ -98,7 +101,7 @@ def main() -> None:
         "optimization": res.summary(),
         "uniform_compliance": res.history[0]["compliance"],
     }
-    (results / "chair_bone_round4_opt.json").write_text(json.dumps(meta, indent=2, default=str))
+    (results / f"{stem}_opt.json").write_text(json.dumps(meta, indent=2, default=str))
 
 
 if __name__ == "__main__":

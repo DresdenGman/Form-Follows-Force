@@ -1,0 +1,9 @@
+{
+  "method": "round-3 binary field resampled nearest-neighbor from 36x24x48 to 48x32x64, passive solid of chair_bone(48,32,64) added; passive void NOT applied, so the geometry is the round-3 object",
+  "solid_elements": 24118,
+  "voxels_in_fine_passive_void_kept": 3690,
+  "solid_volume_cm3": 536.5607299804688,
+  "load_path_ok": true,
+  "sit_compliance": 0.11708681475793128,
+  "sit_deflection_mm": 0.00025123652090439476
+}

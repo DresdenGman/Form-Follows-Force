@@ -1,0 +1,207 @@
+{
+  "label": "simulation",
+  "grid": [
+    48,
+    32,
+    64
+  ],
+  "pitch_mm": 2.8125,
+  "optimization": {
+    "shape": [
+      48,
+      32,
+      64
+    ],
+    "params": {
+      "volfrac": 0.46,
+      "penal": 3.0,
+      "rmin": 2.4,
+      "filter_mode": "robust",
+      "beta0": 1.0,
+      "beta_max": 16.0,
+      "beta_every": 12,
+      "eta_delta": 0.12,
+      "maxiter": 100,
+      "change_tol": 0.01,
+      "move": 0.1,
+      "mirror": "y",
+      "precond": "amg",
+      "store_every": 2
+    },
+    "seconds": 2861.7,
+    "ndof": 315315,
+    "optimization": {
+      "compliance_final": 0.5504643901625907,
+      "compliance_printed": 0.5764371749082081,
+      "compliance_eroded": 0.5764371749082081,
+      "volume_fraction": 0.4315189055727023,
+      "iterations": 100,
+      "converged": false,
+      "penal": 3.0,
+      "rmin": 2.4,
+      "filter": "robust",
+      "optimizer": "oc",
+      "shape": [
+        48,
+        32,
+        64
+      ],
+      "young": 1.0,
+      "nu": 0.3,
+      "emin": 1e-09,
+      "dim": 3
+    },
+    "uniform_compliance": 2.6896229202748
+  },
+  "binary": {
+    "threshold": 0.9691624365073138,
+    "load_path_threshold_selected": 0.3,
+    "dilated": false,
+    "compliance": 0.5604987549391155,
+    "intermediate_compliance": 0.5504643901625907,
+    "binary_over_intermediate": 1.0182289080926032,
+    "solid_elements": 24078,
+    "volume_fraction_of_grid": 0.24493408203125,
+    "p95_von_mises_solid": 0.0036932069563833138,
+    "trials": [
+      {
+        "threshold": 0.3,
+        "load_path": true,
+        "solid_elements": 25697,
+        "compliance": 0.5422447158984507,
+        "rejected": null
+      },
+      {
+        "threshold": 0.4,
+        "load_path": true,
+        "solid_elements": 25566,
+        "compliance": 0.5434018176183062,
+        "rejected": null
+      },
+      {
+        "threshold": 0.5,
+        "load_path": true,
+        "solid_elements": 25420,
+        "compliance": 0.5448080997803889,
+        "rejected": null
+      },
+      {
+        "threshold": 0.6,
+        "load_path": true,
+        "solid_elements": 25256,
+        "compliance": 0.5467129865566505,
+        "rejected": null
+      },
+      {
+        "threshold": 0.7,
+        "load_path": true,
+        "solid_elements": 25018,
+        "compliance": 0.5496150435433049,
+        "rejected": null
+      }
+    ]
+  },
+  "baseline": {
+    "kind": "conventional four-leg frame (conventional_chair_3d), thickened by whole face layers inside the non-void region, trimmed to the same solid count",
+    "layers_added": 2,
+    "compliance": 2.689093508110796,
+    "solid_elements": 24078,
+    "delta_elements": 0,
+    "matched": true,
+    "load_path": true
+  },
+  "stiffness_ratio_baseline_over_optimized_binary": 4.797679717242013,
+  "buckling": {
+    "label": "simulation",
+    "converged": true,
+    "load_factor": 7.617602048046959,
+    "eigenvalues": [
+      0.30080765296530426,
+      0.4385665041955411,
+      0.4564963930668762
+    ],
+    "accepted_positive": [
+      7.617602048046959
+    ],
+    "n_free": 94800,
+    "elements": [
+      48,
+      32,
+      64
+    ],
+    "note": "Linearized buckling about the linear pre-buckling stress. The factor is the smallest positive eigenvalue whose residual is under 1e-4, and it multiplies the analyzed load. Not a physical test.",
+    "seconds": 235.2
+  },
+  "dimensional": {
+    "deflection_mm": 0.00046738522035683853,
+    "p95_von_mises_mpa": 0.009157338200194572,
+    "buckling_load_factor": 9984.723272662288,
+    "buckling_load_n": 195833.37296370722,
+    "buckling_load_g": 19969446.545324575,
+    "element_size_mm": 2.8125,
+    "force_n": 19.6133,
+    "force_g": 2000.0,
+    "young_mpa": 3250.0,
+    "compliance_sit": 0.21782122487415312,
+    "load": "2000 g on the seat, sit load case only, scale model"
+  },
+  "material": {
+    "name": "UltiMaker PLA",
+    "young_mpa": 3250.0,
+    "note": "datasheet XY modulus, not measured"
+  },
+  "round3_vs_round4": {
+    "round3": {
+      "solid_elements": 10158,
+      "pitch_mm": 3.75,
+      "solid_volume_cm3": 535.67578125,
+      "sit_deflection_mm": 0.0002475647327232922,
+      "stiffness_n_per_mm": 79224.93557239496,
+      "stiffness_per_volume_n_per_mm_per_cm3": 147.89717651136567,
+      "thickness": {
+        "median_mm": 13.020509831248424,
+        "p10_mm": 9.240381056766578,
+        "p90_mm": 18.75,
+        "max_mm": 26.25,
+        "skeleton_voxels": 287,
+        "method": "2*EDT-1 voxels on the 3-D medial skeleton (skimage.skeletonize), times the pitch"
+      }
+    },
+    "round4": {
+      "solid_elements": 24078,
+      "pitch_mm": 2.8125,
+      "solid_volume_cm3": 535.6708374023438,
+      "sit_deflection_mm": 0.00046738522035683853,
+      "stiffness_n_per_mm": 41963.88577504797,
+      "stiffness_per_volume_n_per_mm_per_cm3": 78.33894034356175,
+      "thickness": {
+        "median_mm": 9.765382373436317,
+        "p10_mm": 2.8125,
+        "p90_mm": 17.46872592448494,
+        "max_mm": 24.744259606310752,
+        "skeleton_voxels": 337,
+        "method": "2*EDT-1 voxels on the 3-D medial skeleton (skimage.skeletonize), times the pitch"
+      }
+    },
+    "note": "Different grids, same 135 x 90 x 180 mm domain, same loads. Volume is the voxel solid volume the solver saw, not a weighed print. Stiffness is 2000 g over the simulated sit deflection.",
+    "round4_over_round3": {
+      "solid_volume_cm3": 0.9999907708210277,
+      "sit_deflection_mm": 1.887931351188232,
+      "stiffness_n_per_mm": 0.5296802764415225,
+      "stiffness_per_volume_n_per_mm_per_cm3": 0.5296851650007093,
+      "median_thickness": 0.75
+    }
+  },
+  "volume_match": {
+    "target_volume_cm3": 535.67578125,
+    "target_solid_elements": 24078,
+    "solid_elements_at_selected_threshold": 25697,
+    "threshold": 0.9691624365073138,
+    "solid_elements_after": 24078,
+    "delta_elements": 0,
+    "tie_elements_trimmed": 1,
+    "layers_grown": 0,
+    "load_path_after": true
+  },
+  "seconds_analysis": 472.9
+}
