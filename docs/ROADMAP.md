@@ -20,6 +20,19 @@ Round 1 is a solver, three design studies, meshes, renders, a site, and a test p
 
 Round 4 raised the resolution, kept the physical filter radius, and dropped the dilation; the binary compliance stays below the intermediate one with no dilation (`docs/DESIGN.md` §7d). Done since: the equal-volume run (round 4's method at round 3's volume is 1.89 times as compliant under the sit load, so at equal material the thick round-3 frame is stiffer) and Blender stills of all chairs (`media/renders/chair_bone_round3_vs_round4.png`). Open: the author's choice of which chair is the reported one; a baseline that is thinned rather than perforated by the trim, for all four designs (the current ratios are bracketed in `results/chair_baseline_untrimmed_check.json` and `results/baseline_untrimmed_check_bridge_lamp.json`; the lamp's bracket, 1.60 to 5.33, is the widest); and isolating the backrest panel and passive-void rounding, which make the two runs slightly different problems.
 
+## The steel chair (round 5)
+
+Done (`docs/FABRICATION.md`): a full-size side plate optimized under the EN 12520 load magnitudes (from two named public test reports), turned into straight laser-cuttable bars at equal area, analyzed as S235 plate, with mesh refinement, braced bar buckling along whole skeleton paths, a sway check, a tipping check, DXF cut files, folded tray panels with a beam hand check, a parts list and cost proxies. The sway check fails (factor about 1.41 against 3), so the chair as drawn is not finished. Open, in the order that matters:
+
+- **Design the cross-brace.** A bar or a folded strap between the two side plates below the seat, bolted, sized so the legs act braced (K = 1). Add it to the parts list and the render, and rerun the sway check with the brace in place. Without it nobody should sit on the chair.
+- **Cut one side plate and test it in its own plane** (first test in `docs/LOAD_TEST_PROTOCOL.md`). Compare the dial-gauge readings with `production.test_predictions`. This needs no brace and no panels, and it is the next real result for the whole project and the most important item for a maker portfolio (`docs/APPLICATION_FIT.md`). TODO(Dresden): this is physical work only you can do; record the supplier, date and photographs yourself.
+- **Rear feet and tipping.** A free chair tips at about 454 N of back load with the full seat load, barely above 450 N. Move the rear foot back (or add a rear foot pad) and recheck.
+- **The panels.** Local bending of the 2 mm web under a sitter (a plate model, or ribs), the flanges and the bolted joints. The bend deduction must come from the shop that bends them.
+- A 3-D check of racking and sideways stability: two plates, two panels, the brace, the bolts as springs.
+- Optimize the plate *for* the cutter: straight members as a constraint inside the optimizer (or a member-based layout optimization), not as a post-processing step. Out-of-plane buckling belongs in that constraint, since the 2-D optimizer is what made the rear leg long and narrow.
+- Replace the raster-traced outline with exact vector geometry (bar rectangles, unions, true arcs).
+- Check the load magnitudes against a purchased copy of EN 12520.
+
 ## Lattices that carry a proven fraction of the load
 
 - Done in round 4 for the bridge (`docs/surfaces/round4_bridge.md`): uniform gyroid, stress-graded gyroid and graded grid in the members, resolved at 0.75 mm, at equal solid voxel count, under the three bridge load cases. Solid members were stiffest; the best lattice was 1.38 times as compliant. `bridge_graded_gyroid_scale` from round 1 is still a geometric variant only. Still open: an oriented (stress-aligned) lattice, a solid skin, and a lattice buckling check.

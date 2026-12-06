@@ -8,7 +8,7 @@ The simulation the measurements will be compared to is `results/summary.json`. R
 
 You are testing whether a small printed object, loaded in a way that resembles the finite-element supports, is stiffer than the conventional print of the same nominal volume, and where it breaks.
 
-You are not testing a full-size chair, a lamp in a house, or a pedestrian bridge. The full-size STL files are scaled geometry. They have not been checked for buckling, fatigue, connections, or code loads. Do not sit on the chair print. Do not stand on the bridge print. Do not hang the lamp print from a ceiling.
+You are not testing a full-size chair, a lamp in a house, or a pedestrian bridge. The full-size STL files are scaled geometry. They have not been checked for buckling, fatigue, connections, or code loads. Do not sit on the chair print. Do not stand on the bridge print. Do not hang the lamp print from a ceiling. The one exception is the round-5 steel chair, which has its own full-size section below. It is a different object, not a scaled-up print.
 
 ## Models to print
 
@@ -68,6 +68,43 @@ Do this separately for each optimized model and its baseline.
 4. Repeat three times in the elastic range, unloading fully between trials. The first trial often beds the supports in. Report trials 2 and 3, and say that you did.
 5. Only if the elastic cycles were boring and the model is still intact, increase toward failure on a separate row, behind the safety glasses, and stop at the first crack. Photograph the crack.
 6. Do not test a broken model again and average it in.
+
+## Full-size steel chair (round 5)
+
+Round 5 adds a chair that could be built from laser-cut steel ([`docs/FABRICATION.md`](FABRICATION.md)). If it is cut and assembled, it can be tested at full size with real loads. The scale-model rules above still apply, and so do these:
+
+**Before any load.** Check that every M6 bolt is fitted and tightened, that the plates are flat (not bowed by the cut), and that the chair stands on all four feet without rocking. Write down the sheet supplier, the grade on the mill certificate if there is one, and the measured plate thickness (caliper, three places per plate). The simulation used nominal S235 and the nominal thickness. A thinner plate or a different grade changes the prediction, and that has to be stated.
+
+**Loads.** The simulation used the EN 12520 magnitudes as static loads (sources in `docs/FABRICATION.md`). This protocol is not the EN 12520 test, and passing it is not a certification.
+
+- Seat: up to 1300 N (about 133 kg) of sandbags on a 200 mm wide pad centered at x = 270 mm, measured from the back edge of the side plate (x = 0 in the drawings and the DXF), which is 250 mm forward of the back edge of the rear feet. Build up in steps of about 200 N.
+- Back: up to 450 N horizontal, rearward, 300 mm above the seat. Use a strap over a pulley with a hanging weight. Do not push by hand.
+- Front edge: up to 1300 N on the front 80 mm of the seat, alone. (The EN 1728 text quoted in the SGS report puts this load 100 mm in from the front edge; the model's 80 mm strip is a simplification.)
+
+**Hold the chair the way the model holds it.** The simulation fixes both feet of each plate against sliding *and* lifting. A floor does neither: under the back load the front feet lift. By statics (`production.rearward_tipping` in the results), a free chair tips backwards at about 21 N of back load when the back is loaded alone, and at about 454 N with the full 1300 N on the seat. So:
+
+1. **For the deflection readings in the table below, bolt or clamp all four feet to a stiff base board** (through the foot, or with a clamp over it). Stops alone prevent sliding, not lifting, and the "Back 450 N" column assumes the front feet are held down. By statics (moments about the rear feet, with the 450 N back load at 750 mm and the chair weight and centre of gravity in `production.rearward_tipping`), the back load alone lifts the front feet with about 750 to 820 N per chair, about 380 to 410 N per plate; the lower value takes the rear reaction at the back edge of the rear feet, the higher one at their centre. Size each front clamp for at least 500 N.
+2. **Tipping is a separate check, done without the clamps**, with stops behind the rear feet and the full seat load in place: raise the back load slowly and record the force at which the front feet lift. The prediction is about 454 N. The SGS report's quotation of EN 1728 applies the back force only up to the force that just prevents rearward overturning, with a minimum of 410 N, so this measurement matters. A measured value below 410 N would mean the rear feet have to move rearward.
+
+**First test: one side plate, in its own plane.** This needs no panels and no brace, and it checks the part that was actually analyzed. Clamp the plate's two feet to a stiff base with the plate standing upright, guided sideways at the seat rail and the top of the back post (two blocks either side, lightly greased, so it cannot fall over but can move in its plane). Hang half of each load on it: 650 N on the seat rail over the same 200 mm pad, then 225 N rearward at the back post. Read the same gauge points as in the table below; the predictions are the same numbers, because they are already per plate. The guides must not carry vertical or in-plane load. Because they hold the plate sideways, the braced buckling factor (3.10) applies here, not the sway factor below.
+
+**Brace it sideways before any heavy load on the whole chair.** The legs below the seat are not braced out of the plate's plane. As a swaying frame, the sideways buckling factor of the chair under the full seat + back load is only about 1.41 (`sway_buckling` in the results, K = 2 legs; see `docs/FABRICATION.md`). That number is an upper bound, because it assumes the seat panel holds the leg tops against rotation. Until a cross-brace between the two side plates exists, keep every load at or below 45% of its full value (46.9% would bring the computed factor up to exactly 3). Because 1.41 is an upper bound, this keeps only the computed factor at 3 or more, not necessarily the real one, so watch the legs even below this limit. Fit a temporary diagonal brace (a strap or a clamped bar) between the two plates for anything heavier. A leg bowing sideways is a stop.
+
+**What to read and what the simulation predicts.** Values from `results/fab_chair.json` → `production.test_predictions`, for each full load applied alone. Displacements of a linear model scale with the load, so at half the load expect half the number.
+
+| Dial gauge at | Direction | Seat 1300 N | Back 450 N | Front edge 1300 N |
+| --- | --- | ---: | ---: | ---: |
+| Seat rail top, middle (270 mm from the back) | vertical | −0.299 | 0.341 | −0.019 |
+| Seat rail top, front (480 mm) | vertical | 0.041 | −0.043 | −0.014 |
+| Back post top (800 mm high) | horizontal | 0.971 | −2.739 | 0.033 |
+
+Units are mm, and negative is down or rearward. Each value is the displacement of one plate when the chair carries the full load, so each plate takes half of it. The gauge reads the chair, so it sees both plates and the panels together. The numbers are small (tenths of a millimeter on the seat), so the gauge needs 0.01 mm resolution and a base that does not move with the chair. The bolted joints are not in the model. If the measured deflection is several times the prediction, joint slip is the first suspect, not the plate.
+
+**Stop criteria.** Stop if you see any visible permanent set after unloading, a bolt slipping (a scratch mark beside the head shows it), a plate or leg bowing sideways, a foot lifting when it should not, or a sound. The side plates at these loads should stay elastic by the simulation's margin (governing yield factor 2.31 after mesh refinement). It does not cover the panels, which have only a beam hand check, or the bolts. The margin is a prediction, which is exactly what the test checks. Nobody sits on the chair until the static test is done and written up.
+
+**Log.** Use the same `load_test_log.csv`, with `specimen_id` set to `fab_chair_v1` and `load_location` set to `seat`, `back`, `front_edge` or `seat+back`.
+
+TODO(Dresden): the date, the place, who helped, and the photographs. None of these exist yet.
 
 ## How to compare with the simulation
 

@@ -1,0 +1,17 @@
+{
+  "volfrac": 0.08,
+  "iterations": 160,
+  "seconds": 147.0,
+  "intermediate_compliance_unit": 910108111.5805393,
+  "params": {
+    "penal": 3.0,
+    "rmin": 4.0,
+    "filter_mode": "robust",
+    "beta0": 1.0,
+    "beta_max": 16.0,
+    "beta_every": 20,
+    "maxiter": 160,
+    "move": 0.1,
+    "eta_delta": 0.12
+  }
+}

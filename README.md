@@ -78,6 +78,31 @@ The stand is topology-optimized for the shade's weight. The shade is a **gyroid*
 
 <sub>Left: Cycles path-traced render with an assumed bulb and opaque PLA. Not photometry, not a photograph. Real PLA is somewhat translucent, so a print would glow more evenly. Details: <a href="docs/surfaces/round4_lamp_fit.md"><code>docs/surfaces/round4_lamp_fit.md</code></a>.</sub>
 
+## From printer to laser cutter: a full-size steel chair
+
+The objects above are shaped for a 3-D printer. Round 5 asks what survives when the chair's side frame must be **cut from 5 mm steel plate** by an ordinary laser cutter: straight bars, clean edges, 8 mm fillets, full size, under the EN 12520 seating-load magnitudes (1300 N seat with 450 N back; 1300 N front edge).
+
+<table>
+<tr>
+<td width="42%"><img src="media/fab_chair/render.png" alt="Render of the steel chair designed for laser cutting (not a photograph)"><br><sub>Render of the assembly STL, assumed powder-coat finish. Not a photograph: nothing has been cut. The seat and back panels are drawn as flat plates; their flanges are not in the mesh.</sub></td>
+<td><img src="media/fab_chair/three_plates.png" alt="Organic, straight and conventional side plates at equal steel"></td>
+</tr>
+</table>
+
+The optimizer's plate is turned into straight members (skeleton → straight segments → bars of matched area, no trimming) and compared at **the same area of steel** with the organic optimum and a conventional frame:
+
+| Side plate, 5 mm S235, 1.64 kg | Compliance, both cases | Max deflection, seat + back | Yield factor, 2.5 mm mesh | Bar buckling, braced | Sway buckling of the legs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Organic optimum | 1.00× | 1.50 mm | 4.00 | n/a | n/a |
+| **Straight, for laser cutting** | **1.29×** | **1.88 mm** | **2.98** (2.31 refined) | **3.10** | **1.41** |
+| Conventional frame | 2.88× | 3.45 mm | 2.42 (not refined) | 2.64 | 1.30 |
+
+Making it cuttable costs 29% in compliance (about 22% in stiffness). With the same steel, the conventional frame is still 2.23× as compliant as the straight plate.
+
+The last column is the result that matters most, and it is a failure. Below the seat nothing braces the legs sideways, so the chair can sway out of the plates' plane, and against that the legs have a factor of at most 1.41 (an upper bound: the check assumes the 2 mm seat panel holds the leg tops against rotation). The conventional frame is no better (1.30). The 2-D optimizer could not see this problem at all: almost all of the load goes down one narrow rear leg, which is efficient in the plate's plane and slender out of it. **The chair needs a cross-brace before it is a chair**; that part is not designed yet. The side plate itself is analyzed and its cut file is ready for a test piece.
+
+As drawn, the chair is two identical side plates and two folded 2 mm panels: 4 parts, 11.2 m of cut, 0 welds, 12 M6 bolts, 9.5 kg of steel. The DXF files are in [`models/fab_chair/`](models/fab_chair/): the side plate's cut file, and flat patterns for the two panels, which are not released for cutting. The load sources, the margins (chosen here, not taken from the standard), the panel hand check and everything that was *not* analyzed are in [`docs/FABRICATION.md`](docs/FABRICATION.md).
+
 ## Where it lost
 
 Optimization projects are usually shown at their best angle. This one keeps a ledger: every time a sensible-sounding idea did *worse*, the run stays in the repository with its numbers.
@@ -97,6 +122,10 @@ Optimization projects are usually shown at their best angle. This one keeps a le
 **3. The gyroid coupon lost to a plain grid.** Compressed on the same grid, a Cartesian strut coupon was stiffer than a gyroid coupon, both in total and per solid element. The volumes were not matched tightly enough to call it a material result, so it is recorded as a miss.
 
 **4. The baselines were too easy.** Every conventional twin is trimmed to the optimized design's exact voxel count. The trim removes voxels whose four or more face-neighbors are solid. Inside a one-voxel-thick plate, every voxel qualifies, so the plates were quietly **perforated** in a checkerboard: 17% of the round-4 chair frame and 21% of the lamp column. A perforated twin is weaker than an honest one, which flatters the optimizer. The brackets in the table above come from re-solving the twins untrimmed. Every 3-D design still wins, but the lamp's margin shrinks the most. The fix, a baseline that is thinned rather than perforated, is open.
+
+**5. A refinement check that was wrong before it was right.** The steel plate's peak stress rose 43% when the mesh was halved. Part of that was not physics: the bands that exclude the load lines from the stress check were three *elements* wide, so they shrank with the mesh and let load artifacts in. With fixed 10 mm bands, the peak sits at the same corner on every mesh, but it still rises 27% from 2.5 to 1.25 mm and then only 2% at 1 mm (79, 100 and 102 MPa). Most of the rise was real: the stress concentration at that corner, which the coarse mesh did not resolve. The production margin now uses the lowest value over the three meshes (yield factor 2.31, not the coarse 2.98).
+
+**6. A chair that passed in 2-D and fails sideways.** The steel side plate met both of its margins. Then a review asked what holds the legs sideways. Nothing does. Treated as a swaying frame, the legs' buckling factor is at most 1.41, where the bar-by-bar check had said 3.10; the conventional frame is no better (1.30). A second review then found that the first sway check had counted both branches of the split rear foot as one long column (476 mm instead of 430 mm) and reported 1.28; that is fixed. The first review also found that the flat 2 mm seat panel would yield (424 MPa by a beam hand check), that the back-panel holes missed the plate holes by 2.3 mm because the recline was ignored, and that a free chair is on the verge of tipping at the full seat + back load (454 N against 450 N). The holes and the panel layout are fixed. The brace, the seat panel's web and the tipping margin are open. [`docs/FABRICATION.md`](docs/FABRICATION.md)
 
 ## Is the solver right?
 
@@ -135,12 +164,13 @@ All three stresses are far below the datasheet yield of 52.5 MPa. Buckling is ch
 ## What is missing
 
 - **Prints and load tests.** The protocol is written ([`docs/LOAD_TEST_PROTOCOL.md`](docs/LOAD_TEST_PROTOCOL.md)), and the data sheets in `testing/templates/` are empty on purpose. A measured load-deflection curve against the simulated slope is the next real result, including if it disagrees.
+- **The steel chair is not cut, and not finished.** Its DXF files exist, but it needs a cross-brace against sideways buckling, and its panels have only a hand check. Cutting one side plate and testing it in its own plane is the first physical step in the protocol. A free chair is on the verge of tipping backwards at the full seat + back load (454 N against 450 N); moving the rear foot back is left for the next round. Bolts, racking and fatigue were not analyzed.
 - **Which chair is the reported one.** The tables describe round 3, the stiffer chair at equal material. Round 4 is the lighter, more skeletal option. Choosing between them is the author's design decision (`TODO(Dresden)` in [`docs/ROADMAP.md`](docs/ROADMAP.md)).
 - **Buckling as a constraint**, an unperforated baseline, and an unstructured-mesh check of the voxel stair-step.
 
 ## Files
 
-Scale meshes are in millimeters and are the files to print. Full-size files are the same triangles scaled up; they were not re-solved at full size. Every STL has a `.3mf` sibling.
+Scale meshes are in millimeters and are the files to print. Full-size files are the same triangles scaled up; they were not re-solved at full size. The exception is the round-5 steel chair, whose side plate was designed and analyzed at full size and which would be cut from its DXF files; its STL is only for rendering. Every other STL has a `.3mf` sibling.
 
 | | Scale | Full-size concept | Conventional twin |
 | --- | --- | --- | --- |
@@ -150,6 +180,7 @@ Scale meshes are in millimeters and are the files to print. Full-size files are 
 | Lamp | [`lamp_scale.stl`](models/lamp_scale.stl) | [`lamp_full.stl`](models/lamp_full.stl) | [`lamp_baseline_scale.stl`](models/lamp_baseline_scale.stl) |
 | Lamp, round 4 assembly | [`lamp_round4_assembly.stl`](examples/surfaces/lamp_round4_assembly.stl) | | |
 | Bridge model | [`bridge_scale.stl`](models/bridge_scale.stl) | [`bridge_full.stl`](models/bridge_full.stl) | [`bridge_baseline_scale.stl`](models/bridge_baseline_scale.stl) |
+| Steel chair, round 5 | cut file: [`side_plate.dxf`](models/fab_chair/side_plate.dxf); flat patterns, not released for cutting: [`seat_panel.dxf`](models/fab_chair/seat_panel.dxf), [`back_panel.dxf`](models/fab_chair/back_panel.dxf) | [`assembly.stl`](models/fab_chair/assembly.stl) (render mesh; panels drawn flat without flanges; side plate analyzed at full size, panels hand-checked only) | [`side_plate_conventional.dxf`](models/fab_chair/side_plate_conventional.dxf) |
 
 Also: a Voronoi-shade lamp, a graded-gyroid bridge, the round-4 bridge variants, and two compression coupons, all in [`models/`](models/). Stress renders, turntables and convergence animations are in [`media/`](media/). A poster and a one-page sheet are in [`media/promo/`](media/promo/), generated from the renders and the result tables.
 
