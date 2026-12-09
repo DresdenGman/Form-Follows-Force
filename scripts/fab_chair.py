@@ -36,6 +36,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from formfollowsforce.fabrication import (
+    ChairGeometry,
     EN12520_BACK_N,
     EN12520_FRONT_EDGE_N,
     EN12520_SEAT_N,
@@ -68,6 +69,7 @@ THICKNESSES = (3.0, 4.0, 5.0, 6.0)
 YIELD_MARGIN = 2.0
 BUCKLING_MARGIN = 3.0
 FILLET_MM = 8.0
+HEEL_MM = 10.0  # forced-solid heel behind the rear foot pad (round 5d): the chair tips about x = 0, not x = 20
 CUT_MM, CUT_TOL_MM, CUT_SMOOTH_MM = 0.5, 0.3, 1.5  # raster, Douglas-Peucker tolerance, smoothing for the DXF
 OPT = dict(penal=3.0, rmin=4.0, filter_mode="robust", beta0=1.0, beta_max=16.0, beta_every=20,
            maxiter=160, move=0.1, eta_delta=0.12)
@@ -111,8 +113,11 @@ def main() -> None:
     for d in (OUT, MODELS, MEDIA):
         d.mkdir(parents=True, exist_ok=True)
     t_start = time.time()
+    # The optimization grid has no heel (round 5's cached designs); every plate that is analyzed
+    # or cut carries it as forced solid.
     pp_opt = side_plate_problem(h=5.0)  # optimization grid
-    pp = side_plate_problem(h=2.5)  # analysis grid: every version is rasterized and checked here
+    g_cut = ChairGeometry(heel=HEEL_MM)
+    pp = side_plate_problem(h=2.5, g=g_cut)  # analysis grid: every version is rasterized and checked here
     p, h, g = pp.problem, pp.h, pp.geometry
     po = pp_opt.problem
     print(f"side plate: optimize {po.nelx} x {po.nely}, analyze {p.nelx} x {p.nely} (h = {h} mm)", flush=True)
@@ -173,7 +178,7 @@ def main() -> None:
     ok = [r for r in sweep if (r["straight"]["yield_factor_away_from_loads"] or 0) >= YIELD_MARGIN
           and (r["straight"].get("min_bar_buckling_factor") or 0) >= BUCKLING_MARGIN]
     ok.sort(key=lambda r: r["straight"]["mass_kg_per_plate"])
-    pp2, pp1 = side_plate_problem(h=h / 2), side_plate_problem(h=1.0)
+    pp2, pp1 = side_plate_problem(h=h / 2, g=g_cut), side_plate_problem(h=1.0, g=g_cut)
     rejected = []
     choice = None
     for cand in ok:
@@ -207,7 +212,7 @@ def main() -> None:
     # Cut geometry: the same bars on a 0.5 mm raster, Gaussian-smoothed and simplified. On a
     # 1 mm raster a bar a few degrees off the axis keeps visible pixel steps; at 0.5 mm the
     # smoothing removes them and each bar edge becomes one straight segment.
-    ppc = side_plate_problem(h=CUT_MM)
+    ppc = side_plate_problem(h=CUT_MM, g=g_cut)
     cut = rasterize_members(d["members"], (ppc.problem.nely, ppc.problem.nelx), CUT_MM, d["scale"],
                             fillet_mm=FILLET_MM, keep=ppc.problem.passive_solid, forbid=ppc.problem.passive_void)
     side_polys = outline_polygons(cut, CUT_MM, tol_mm=CUT_TOL_MM, smooth_mm=CUT_SMOOTH_MM)
@@ -272,7 +277,9 @@ def main() -> None:
                         cut=cut.astype(np.uint8))
     final = {name: analyze_plate(d[name], pp, t) for name in ("organic", "straight", "conventional")}
     probes = _probes(d["straight"], pp, t)
-    tipping = _tipping(cut, g, t, parts)
+    floor_y = min(float(q[:, 1].min()) for q in side_polys)
+    rear_contact = min(float(q[q[:, 1] <= floor_y + 0.5, 0].min()) for q in side_polys if (q[:, 1] <= floor_y + 0.5).any())
+    tipping = _tipping(cut, g, t, parts, rear_contact)
     brace_checks = _brace_checks(g, cut, t, sway_check(d["members"], member_buckling(
         d["members"], final["straight"]["stress"], d["straight"], h, t, d["scale"]), d["scale"], t), brace)
     print("brace", json.dumps(brace_checks["governing"]), flush=True)
@@ -396,7 +403,7 @@ def _probes(field, pp, t):
     return out
 
 
-def _tipping(cut, g, t, parts):
+def _tipping(cut, g, t, parts, edge):
     """Rearward tipping of the whole chair under the back load, by statics (not FE).
 
     The model fixes the feet, so it can pull a foot down. A real chair on a floor
@@ -418,10 +425,10 @@ def _tipping(cut, g, t, parts):
     yb = g.seat_height + BACK_PANEL_BOTTOM + BACK_PANEL_LEN / 2 * np.cos(np.radians(g.back_recline_deg))
     m = m_plate + m_seat + m_back + m_brace
     x_cog = (m_plate * x_plate + m_seat * (x0 + seat_depth / 2) + m_back * g.post_front_x(yb) + m_brace * x_brace) / m
-    edge = g.foot_back[0]
     arm = g.seat_height + g.back_load_height
     weight = m * 9.81
-    out = {"method": "statics about the rear edge of the rear feet; chair weight from the cut raster, panel blanks and brace",
+    out = {"method": "statics about the rearmost point of the side plate's cut outline on the floor; chair weight from "
+                     "the cut raster, panel blanks and brace",
            "chair_mass_kg": m, "cog_x_mm": x_cog, "tipping_edge_x_mm": edge, "back_load_height_mm": arm}
     for name, seat in (("back_alone", 0.0), ("with_seat_1300n", EN12520_SEAT_N)):
         out[f"tipping_back_force_n_{name}"] = (seat * (g.seat_pad_center - edge) + weight * (x_cog - edge)) / arm
@@ -840,7 +847,8 @@ def _brace_checks(g, cut, t_plate, sway, part):
     L_bot = 2 * fl["u_bend"]
     pcr_bot = np.pi**2 * STEEL_E_MPA * I / L_bot**2
     # Side plate around its brace holes: edge distance from the cut raster.
-    edt = ndimage.distance_transform_edt(cut > 0.5) * CUT_MM
+    # Padded, so the raster's own border (the floor and the back of the domain) counts as an edge.
+    edt = ndimage.distance_transform_edt(np.pad(cut > 0.5, 1))[1:-1, 1:-1] * CUT_MM
     hole_edge = [float(edt[int(round(y / CUT_MM)), int(round(x / CUT_MM))]) for x, y in geo["plate_holes"]]
     # Bolts, two per joint, each taking half (tension-only diagonal force, the larger case).
     # Top joint: the lip lies on the tray's rear flange, so the across-chair force is shear and

@@ -33,7 +33,7 @@ There are no welds, so the chair would ship flat.
 | Back load | 450 N rearward on a 100 mm pad 300 mm above the seat, applied with the seat load | EN 12520 magnitude |
 | Front-edge load | 1300 N on the front 80 mm of the seat, alone | EN 12520 magnitude |
 | Load per plate | half of each, two plates | assumption: the panels share load equally |
-| Supports | both feet of the plate fixed, against sliding and against lifting | assumption: feet clamped to the floor. A free chair is on the verge of tipping at the full seat + back load and tips at about 21 N of back load alone (below) |
+| Supports | both feet of the plate fixed, against sliding and against lifting | assumption: feet clamped to the floor. A free chair tips backwards at about 503 N of back load with the full seat load, and at about 38 N of back load alone (below) |
 | Steel | E = 210 GPa, ν = 0.3, yield 235 MPa (S235), 7850 kg/m³ | nominal values (EN 1993-1-1, EN 10025-2), **not coupon tests** |
 
 **On the loads.** The magnitudes are the EN 12520 (domestic seating) static-load values as recorded in two public laboratory test reports, read on 6 December 2026:
@@ -64,18 +64,18 @@ The unit conversion is checked in `tests/test_fabrication.py`. The model has uni
 
 <p align="center"><img src="../media/fab_chair/three_plates.png" alt="Von Mises maps of the organic, straight and conventional side plates" width="100%"></p>
 
-Production budget (12%) at 5 mm, on the 2.5 mm analysis mesh. All three plates have the same area, 417 cm² (residuals: straight −0.01%, conventional 0.00%), so each weighs 1.64 kg.
+Production budget (12%) at 5 mm, on the 2.5 mm analysis mesh. All three plates have the same area, 417.8 cm² (residuals: straight −0.03%, conventional 0.00%), so each weighs 1.64 kg.
 
 | Side plate | Compliance, both cases (N·mm) | Max displacement, seat + back | Yield factor, 2.5 mm mesh | Bar buckling, braced (K = 1) | Sway buckling of the legs (K = 2) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Organic optimum | 254 | 1.50 mm | 4.00 | not computed (no bars) | not computed |
 | **Straight, for laser cutting** | **328** | **1.88 mm** | **2.98** (2.31 after refinement) | **3.10** | **1.41** |
-| Conventional frame | 733 | 3.45 mm | 2.42 (not refined) | 2.64 | 1.30 |
+| Conventional frame | 755 | 3.59 mm | 2.38 (not refined) | 2.64 | 1.31 |
 
 - **The cost of manufacturability.** Straightening raises compliance by 29% (328 / 254 = 1.29), which is a 22% loss of stiffness. The peak stress, on the same mesh, rises from 59 to 79 MPa. The organic optimum stays the better structure.
-- **What the optimizer still buys.** With the same steel, the conventional frame is **2.23 times** as compliant as the straight plate and deflects 3.45 mm against 1.88 mm.
+- **What the optimizer still buys.** With the same steel, the conventional frame is **2.30 times** as compliant as the straight plate and deflects 3.59 mm against 1.88 mm.
 - **The conventional frame fails a margin either way.** As matched here, with the extra steel in the back post, it fails braced bar buckling (2.64 < 3) in its 17.5 mm legs. A reviewer's re-match with the extra steel in the legs passed buckling and failed yield instead (about 1.7). Which margin fails depends on that choice; the compliance ratio does not.
-- **Not always a cost.** At the lowest budget (8%), the straight plate is *stiffer* than the organic one at every thickness (for example 768 against 828 N·mm at 5 mm). At that budget the organic plate is thin, and on the 2.5 mm analysis mesh it is still the stair-stepped 5 mm field. The straight version replaces those necks with full-width bars. That result belongs to this mesh and this budget only.
+- **Not always a cost.** At the lowest budget (8%), the straight plate is *stiffer* than the organic one at every thickness (for example 734 against 821 N·mm at 5 mm). At that budget the organic plate is thin, and on the 2.5 mm analysis mesh it is still the stair-stepped 5 mm field. The straight version replaces those necks with full-width bars. That result belongs to this mesh and this budget only.
 
 ### Sideways buckling: the check that failed
 
@@ -132,7 +132,7 @@ Not checked: bolt slip and preload, the tray's shear buckling, fatigue under the
 
 Twelve straight plates (three budgets × four thicknesses). The lightest one that meets both margins is the **12% budget at 5 mm**:
 
-- 8% fails on yield even at 6 mm (yield factor 1.66 on the 2.5 mm mesh).
+- 8% fails on yield up to 5 mm (1.73 at 5 mm). At 6 mm it passes yield (2.07) but fails bar buckling (1.53).
 - 12% at 4 mm passes yield (2.38) but fails bar buckling (1.59).
 - 12% at 5 mm passes both (2.98 and 3.10), with the bars taken as braced. It weighs 1.64 kg per plate, against 2.13 kg for the 18% plate at 5 mm.
 
@@ -140,11 +140,11 @@ Twelve straight plates (three budgets × four thicknesses). The lightest one tha
 
 | Mesh | Area (cm²) | Compliance (N·mm) | Max displacement (mm) | Max von Mises away from loads (MPa) | Yield factor |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 2.5 mm (analysis) | 416.8 | 327.9 | 1.881 | 79.0 | 2.98 |
-| 1.25 mm (same bars) | 415.8 | 330.4 | 1.889 | 100.0 | 2.35 |
-| 1 mm (same bars) | 415.8 | 326.7 | 1.867 | 101.9 | **2.31** |
+| 2.5 mm (analysis) | 417.7 | 327.9 | 1.881 | 79.0 | 2.98 |
+| 1.25 mm (same bars) | 417.0 | 328.4 | 1.878 | 99.2 | 2.37 |
+| 1 mm (same bars) | 416.7 | 326.1 | 1.865 | 101.9 | **2.31** |
 
-Displacement and compliance agree within 1.2%. The peak stress does not: it rises 27% from 2.5 to 1.25 mm, then 2% to 1 mm. The peak sits at the inside corner where the back post meets the seat rail and the diagonal leg. A coarse mesh averages a stress concentration away, so the production check uses the **lowest yield factor over all three meshes, 2.31**. That still clears the margin of 2.
+Displacement and compliance agree within 1%. The peak stress does not: it rises 26% from 2.5 to 1.25 mm, then 3% to 1 mm. The peak sits at the inside corner where the back post meets the seat rail and the diagonal leg. A coarse mesh averages a stress concentration away, so the production check uses the **lowest yield factor over all three meshes, 2.31**. That still clears the margin of 2.
 
 The first version of this check reported a 43% stress rise, partly for a reason that had nothing to do with physics. The bands that exclude the load lines and feet were defined as **three elements** wide, so they shrank as the mesh got finer and let load-point artifacts in. They are now a fixed 10 mm. With fixed bands, the peak sits at the same corner on every mesh and the rise is 27%, most of it a real stress concentration that the coarse mesh does not resolve. Without the refinement check, the 2.5 mm number (2.98) would have been reported as the margin.
 
@@ -171,7 +171,7 @@ No quote has been requested, so there are no prices. These are the quantities a 
 
 Totals: 5 parts (4 distinct), 14.7 m of cut, 43 pierces, 11 bends, **0 welds**, 18 M6 bolts, **15.7 kg** of steel.
 
-The two side plates are 3.3 kg of that, the brace 2.4 kg and the two panels 10.1 kg. For the cut-cost comparison, the conventional side plate was matched again at the cut raster, to the straight plate's 415.5 cm² (its bars come out 15.5 mm wide and its back post 38.2 mm, slightly different from the 2.5 mm analysis mesh). With the same holes (the brace holes left out of both), it needs 4.21 m of cut and 8 pierces, against 3.67 m and 7 for the straight plate. Its closed frame adds an interior cut-out.
+The two side plates are 3.3 kg of that, the brace 2.4 kg and the two panels 10.1 kg. For the cut-cost comparison, the conventional side plate was matched again at the cut raster, to the straight plate's 416.5 cm² (its bars come out 15.5 mm wide and its back post 35.2 mm, slightly different from the 2.5 mm analysis mesh). With the same holes (the brace holes left out of both), it needs 4.33 m of cut and 8 pierces, against 3.67 m and 7 for the straight plate. Its closed frame adds an interior cut-out.
 
 ### The panels: a beam check and a plate check
 
@@ -226,7 +226,7 @@ The test plan is in `docs/LOAD_TEST_PROTOCOL.md` (section "Full-size steel chair
 
 mm; negative is down or rearward. These are predictions and must be compared with measurements, not quoted as results.
 
-**Tipping.** The model's fixed feet can pull down. A real floor cannot. By statics about the rear edge of the rear feet (`production.rearward_tipping`), a free chair of 15.7 kg tips backwards at **34 N** of back load when the back is loaded alone, and at **467 N** with the full 1300 N on the seat. That is 17 N above the 450 N back load (the heavier seat panel added a little), so the chair is on the verge of tipping at the full seat + back load, and it clears the 410 N minimum by about 10%. The margin depends on where the seat load sits. A rear foot placed further back would raise it; that is a design change for the next round.
+**Tipping.** The model's fixed feet can pull down. A real floor cannot. A free chair tips backwards about the rearmost point where its side plates touch the floor. Until round 5d that was the back edge of the rear foot pad, 20 mm in from the back of the plate, and the chair tipped at 467 N of back load with the full seat load: 17 N above the 450 N back load. Round 5d adds a **heel**: the rear foot is carried along the floor to the back edge of the plate, 10 mm high, as forced solid in every plate that is analyzed and cut (the optimized field is unchanged; the heel is added before the bars are analyzed). The tipping edge moves to x = 1.75 mm, the rearmost point of the cut outline on the floor after its corner is smoothed. By statics about that point (`production.rearward_tipping`), a free chair of 15.7 kg now tips backwards at **38 N** of back load when the back is loaded alone, and at **503 N** with the full 1300 N on the seat: 53 N (12%) above the 450 N back load and 23% above the 410 N minimum. The margin depends on where the seat load sits, and a sitter leaning back puts it further back than this model does. The heel adds 4 g per plate and changes the side plate's checks by under 1% (the governing yield factor stays 2.31). The chair cannot gain more this way: the back of the plate is the back of its 500 mm envelope, so a larger margin needs a deeper base or a lower back load point.
 
 ## What was not analyzed
 

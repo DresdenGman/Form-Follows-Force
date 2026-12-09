@@ -304,3 +304,17 @@ def test_seat_panel_holes_do_not_depend_on_the_sheet_thickness():
     ys = sorted({round(float(q.mean(axis=0)[1]), 6) for q in seat["polygons"][3:]})
     length = fc._seat_span(g)[1]
     assert ys == sorted({round(f * length + fc.PANEL_FLANGE - bd, 6) for f in fc.HOLE_FRACTIONS})
+
+
+def test_heel_is_forced_solid_under_the_rear_foot_and_not_a_support():
+    plain = side_plate_problem(h=2.5)
+    heeled = side_plate_problem(h=2.5, g=ChairGeometry(heel=10.0))
+    added = heeled.problem.passive_solid & ~plain.problem.passive_solid
+    ys, xs = np.nonzero(added)
+    assert added.any()
+    assert ((xs + 0.5) * 2.5).min() < 2.5 and ((xs + 0.5) * 2.5).max() <= ChairGeometry().foot_back[1]
+    assert ((ys + 0.5) * 2.5).max() <= 10.0
+    # Same supports and loads: the heel only changes where the chair tips.
+    assert (heeled.problem.fixed == plain.problem.fixed).all()
+    assert np.allclose(heeled.problem.forces, plain.problem.forces)
+    assert not (heeled.problem.passive_solid & heeled.problem.passive_void).any()

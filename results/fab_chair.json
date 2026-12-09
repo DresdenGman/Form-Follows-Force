@@ -49,6 +49,7 @@
       415.0,
       480.0
     ],
+    "heel": 10.0,
     "sitter_clearance": 30.0,
     "seat_pad_center": 270.0,
     "seat_pad_width": 200.0,
@@ -122,66 +123,66 @@
       "volfrac": 0.08,
       "thickness_mm": 3.0,
       "area_residual_vs_organic": {
-        "straight": -0.00019305019305015936,
-        "conventional": 0.019305019305019266
+        "straight": 0.0,
+        "conventional": 0.030627871362940207
       },
       "organic": {
         "thickness_mm": 3.0,
-        "area_mm2": 32375.0,
-        "mass_kg_per_plate": 0.76243125,
-        "yield_factor_away_from_loads": 0.9336382227896759,
+        "area_mm2": 32650.0,
+        "mass_kg_per_plate": 0.7689075000000001,
+        "yield_factor_away_from_loads": 0.933719842898456,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 1354.7872059689266,
-            "max_displacement_mm": 7.790295490874356,
-            "mean_loaded_displacement_mm": 2.937122688922645,
-            "max_von_mises_mpa": 349.57365618192574,
-            "p99_von_mises_mpa": 174.35744521789368,
-            "max_von_mises_away_from_loads_mpa": 251.70349099229125
+            "compliance_n_mm": 1343.356424896389,
+            "max_displacement_mm": 7.755958534347726,
+            "mean_loaded_displacement_mm": 2.9073291275134676,
+            "max_von_mises_mpa": 328.16615965199776,
+            "p99_von_mises_mpa": 173.50741907348373,
+            "max_von_mises_away_from_loads_mpa": 251.68148860423943
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 24.969720710765483,
-            "max_displacement_mm": 0.12330613651792552,
-            "mean_loaded_displacement_mm": 0.10967438296115437,
-            "max_von_mises_mpa": 31.867898634118394,
-            "p99_von_mises_mpa": 23.584227384877103,
-            "max_von_mises_away_from_loads_mpa": 31.867898634118394
+            "compliance_n_mm": 24.954380938956994,
+            "max_displacement_mm": 0.12229509471970804,
+            "mean_loaded_displacement_mm": 0.10867450719327378,
+            "max_von_mises_mpa": 31.8882854597492,
+            "p99_von_mises_mpa": 23.581562763544643,
+            "max_von_mises_away_from_loads_mpa": 31.8882854597492
           }
         ],
-        "total_compliance_n_mm": 1379.756926679692
+        "total_compliance_n_mm": 1368.310805835346
       },
       "straight": {
         "thickness_mm": 3.0,
-        "area_mm2": 32368.75,
-        "mass_kg_per_plate": 0.7622840625,
-        "yield_factor_away_from_loads": 0.8314862919281306,
+        "area_mm2": 32650.0,
+        "mass_kg_per_plate": 0.7689075000000001,
+        "yield_factor_away_from_loads": 1.0353399517642807,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 1257.875028632688,
-            "max_displacement_mm": 7.09611600428262,
-            "mean_loaded_displacement_mm": 3.044162827941899,
-            "max_von_mises_mpa": 320.2416602675811,
-            "p99_von_mises_mpa": 164.5695889917034,
-            "max_von_mises_away_from_loads_mpa": 282.62642725601563
+            "compliance_n_mm": 1200.809017706933,
+            "max_displacement_mm": 6.908085468693087,
+            "mean_loaded_displacement_mm": 2.860870623176588,
+            "max_von_mises_mpa": 292.83015941617265,
+            "p99_von_mises_mpa": 161.06857368791333,
+            "max_von_mises_away_from_loads_mpa": 226.97858766055154
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 22.697961336675345,
-            "max_displacement_mm": 0.14632119304173474,
-            "mean_loaded_displacement_mm": 0.12948172560807508,
-            "max_von_mises_mpa": 21.69585025853129,
-            "p99_von_mises_mpa": 18.014125466837772,
-            "max_von_mises_away_from_loads_mpa": 21.69585025853129
+            "compliance_n_mm": 22.39520686636041,
+            "max_displacement_mm": 0.14013994902880475,
+            "mean_loaded_displacement_mm": 0.12411624023539602,
+            "max_von_mises_mpa": 21.015393121986726,
+            "p99_von_mises_mpa": 17.903194060812602,
+            "max_von_mises_away_from_loads_mpa": 21.015393121986726
           }
         ],
-        "min_bar_buckling_factor": 0.18879178102005023,
-        "min_bar_buckling_factor_per_segment": 0.5824015605329842,
+        "min_bar_buckling_factor": 0.19080142957664764,
+        "min_bar_buckling_factor_per_segment": 0.5895923157560021,
         "bars_in_compression": 10,
         "sway_buckling": {
-          "factor": 0.22560601407293004,
+          "factor": 0.2259298439334507,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -195,9 +196,9 @@
               ],
               "shaft": 4,
               "length_mm": 440.756890075035,
-              "width_mm": 10.144634494542549,
-              "p_cr_k2_n": 60.880715946370806,
-              "compression_n": 601.6597477029637
+              "width_mm": 10.246919838256666,
+              "p_cr_k2_n": 61.49455816606695,
+              "compression_n": 607.8341815559895
             },
             "front": {
               "members": [
@@ -208,44 +209,44 @@
               ],
               "shaft": 1,
               "length_mm": 425.0294107470682,
-              "width_mm": 14.3466796875,
-              "p_cr_k2_n": 92.58806398464363,
-              "compression_n": 78.59153266141382
+              "width_mm": 14.491333007812496,
+              "p_cr_k2_n": 93.52160199960008,
+              "compression_n": 78.2910220329979
             }
           }
         },
-        "total_compliance_n_mm": 1280.5729899693633
+        "total_compliance_n_mm": 1223.2042245732935
       },
       "conventional": {
         "thickness_mm": 3.0,
-        "area_mm2": 33000.0,
-        "mass_kg_per_plate": 0.77715,
-        "yield_factor_away_from_loads": 0.4225584267290114,
+        "area_mm2": 33650.0,
+        "mass_kg_per_plate": 0.7924575,
+        "yield_factor_away_from_loads": 0.4218522836301268,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 6966.484624074194,
-            "max_displacement_mm": 31.836171402079508,
-            "mean_loaded_displacement_mm": 28.41476059285004,
-            "max_von_mises_mpa": 556.1361107364842,
-            "p99_von_mises_mpa": 442.76931161708063,
-            "max_von_mises_away_from_loads_mpa": 556.1361107364842
+            "compliance_n_mm": 6908.834210455938,
+            "max_displacement_mm": 31.580196814423676,
+            "mean_loaded_displacement_mm": 28.160027127760657,
+            "max_von_mises_mpa": 557.0670329855182,
+            "p99_von_mises_mpa": 441.3292796536693,
+            "max_von_mises_away_from_loads_mpa": 557.0670329855182
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 56.15081427402985,
-            "max_displacement_mm": 0.14499693350705906,
-            "mean_loaded_displacement_mm": 0.11324654282510435,
-            "max_von_mises_mpa": 45.319479262418895,
-            "p99_von_mises_mpa": 44.1028747754514,
-            "max_von_mises_away_from_loads_mpa": 45.319479262418895
+            "compliance_n_mm": 56.15070901311543,
+            "max_displacement_mm": 0.14523061849541966,
+            "mean_loaded_displacement_mm": 0.11343049368238442,
+            "max_von_mises_mpa": 45.30164221188057,
+            "p99_von_mises_mpa": 44.101531694672026,
+            "max_von_mises_away_from_loads_mpa": 45.30164221188057
           }
         ],
-        "min_bar_buckling_factor": 0.20305653754377073,
-        "min_bar_buckling_factor_per_segment": 0.20305653754377073,
+        "min_bar_buckling_factor": 0.2030572454469357,
+        "min_bar_buckling_factor_per_segment": 0.2030572454469357,
         "bars_in_compression": 4,
         "sway_buckling": {
-          "factor": 0.10152826877188537,
+          "factor": 0.10152862272346785,
           "load_case": 1,
           "legs": {
             "rear": {
@@ -272,77 +273,77 @@
               "length_mm": 437.5,
               "width_mm": 7.499999999999992,
               "p_cr_k2_n": 45.68216894218497,
-              "compression_n": 899.8906313437508
+              "compression_n": 899.8874941228914
             }
           }
         },
-        "total_compliance_n_mm": 7022.635438348223
+        "total_compliance_n_mm": 6964.984919469053
       }
     },
     {
       "volfrac": 0.08,
       "thickness_mm": 4.0,
       "area_residual_vs_organic": {
-        "straight": -0.00019305019305015936,
-        "conventional": 0.019305019305019266
+        "straight": 0.0,
+        "conventional": 0.030627871362940207
       },
       "organic": {
         "thickness_mm": 4.0,
-        "area_mm2": 32375.0,
-        "mass_kg_per_plate": 1.016575,
-        "yield_factor_away_from_loads": 1.2448509637195677,
+        "area_mm2": 32650.0,
+        "mass_kg_per_plate": 1.02521,
+        "yield_factor_away_from_loads": 1.2449597905312746,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 1016.0904044766951,
-            "max_displacement_mm": 5.8427216181557675,
-            "mean_loaded_displacement_mm": 2.202842016691984,
-            "max_von_mises_mpa": 262.1802421364443,
-            "p99_von_mises_mpa": 130.76808391342027,
-            "max_von_mises_away_from_loads_mpa": 188.77761824421844
+            "compliance_n_mm": 1007.5173186722918,
+            "max_displacement_mm": 5.816968900760795,
+            "mean_loaded_displacement_mm": 2.180496845635101,
+            "max_von_mises_mpa": 246.1246197389983,
+            "p99_von_mises_mpa": 130.1305643051128,
+            "max_von_mises_away_from_loads_mpa": 188.7611164531796
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 18.72729053307411,
-            "max_displacement_mm": 0.09247960238844415,
-            "mean_loaded_displacement_mm": 0.08225578722086578,
-            "max_von_mises_mpa": 23.900923975588796,
-            "p99_von_mises_mpa": 17.688170538657825,
-            "max_von_mises_away_from_loads_mpa": 23.900923975588796
+            "compliance_n_mm": 18.715785704217744,
+            "max_displacement_mm": 0.09172132103978102,
+            "mean_loaded_displacement_mm": 0.08150588039495532,
+            "max_von_mises_mpa": 23.9162140948119,
+            "p99_von_mises_mpa": 17.68617207265848,
+            "max_von_mises_away_from_loads_mpa": 23.9162140948119
           }
         ],
-        "total_compliance_n_mm": 1034.8176950097693
+        "total_compliance_n_mm": 1026.2331043765096
       },
       "straight": {
         "thickness_mm": 4.0,
-        "area_mm2": 32368.75,
-        "mass_kg_per_plate": 1.01637875,
-        "yield_factor_away_from_loads": 1.1086483892375076,
+        "area_mm2": 32650.0,
+        "mass_kg_per_plate": 1.02521,
+        "yield_factor_away_from_loads": 1.380453269019041,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 943.4062714745161,
-            "max_displacement_mm": 5.322087003211965,
-            "mean_loaded_displacement_mm": 2.2831221209564236,
-            "max_von_mises_mpa": 240.18124520068582,
-            "p99_von_mises_mpa": 123.42719174377756,
-            "max_von_mises_away_from_loads_mpa": 211.96982044201172
+            "compliance_n_mm": 900.6067632801996,
+            "max_displacement_mm": 5.181064101519815,
+            "mean_loaded_displacement_mm": 2.145652967382441,
+            "max_von_mises_mpa": 219.62261956212947,
+            "p99_von_mises_mpa": 120.801430265935,
+            "max_von_mises_away_from_loads_mpa": 170.23394074541366
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 17.023471002506508,
-            "max_displacement_mm": 0.10974089478130106,
-            "mean_loaded_displacement_mm": 0.09711129420605633,
-            "max_von_mises_mpa": 16.27188769389847,
-            "p99_von_mises_mpa": 13.510594100128328,
-            "max_von_mises_away_from_loads_mpa": 16.27188769389847
+            "compliance_n_mm": 16.796405149770308,
+            "max_displacement_mm": 0.10510496177160357,
+            "mean_loaded_displacement_mm": 0.093087180176547,
+            "max_von_mises_mpa": 15.761544841490043,
+            "p99_von_mises_mpa": 13.42739554560945,
+            "max_von_mises_away_from_loads_mpa": 15.761544841490043
           }
         ],
-        "min_bar_buckling_factor": 0.4475064438993784,
-        "min_bar_buckling_factor_per_segment": 1.3805074027448514,
+        "min_bar_buckling_factor": 0.45227005529279424,
+        "min_bar_buckling_factor_per_segment": 1.397552155866079,
         "bars_in_compression": 10,
         "sway_buckling": {
-          "factor": 0.5347698111358343,
+          "factor": 0.5355374078422535,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -356,9 +357,9 @@
               ],
               "shaft": 4,
               "length_mm": 440.756890075035,
-              "width_mm": 10.144634494542549,
-              "p_cr_k2_n": 144.30984520621232,
-              "compression_n": 601.6597477029637
+              "width_mm": 10.246919838256666,
+              "p_cr_k2_n": 145.76487861586241,
+              "compression_n": 607.8341815559895
             },
             "front": {
               "members": [
@@ -369,44 +370,44 @@
               ],
               "shaft": 1,
               "length_mm": 425.0294107470682,
-              "width_mm": 14.3466796875,
-              "p_cr_k2_n": 219.4680035191553,
-              "compression_n": 78.59153266141382
+              "width_mm": 14.491333007812496,
+              "p_cr_k2_n": 221.6808343694224,
+              "compression_n": 78.2910220329979
             }
           }
         },
-        "total_compliance_n_mm": 960.4297424770226
+        "total_compliance_n_mm": 917.4031684299699
       },
       "conventional": {
         "thickness_mm": 4.0,
-        "area_mm2": 33000.0,
-        "mass_kg_per_plate": 1.0362,
-        "yield_factor_away_from_loads": 0.5634112356386818,
+        "area_mm2": 33650.0,
+        "mass_kg_per_plate": 1.05661,
+        "yield_factor_away_from_loads": 0.5624697115068357,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 5224.863468055643,
-            "max_displacement_mm": 23.877128551559633,
-            "mean_loaded_displacement_mm": 21.31107044463753,
-            "max_von_mises_mpa": 417.1020830523631,
-            "p99_von_mises_mpa": 332.07698371281055,
-            "max_von_mises_away_from_loads_mpa": 417.1020830523631
+            "compliance_n_mm": 5181.6256578419525,
+            "max_displacement_mm": 23.685147610817754,
+            "mean_loaded_displacement_mm": 21.120020345820492,
+            "max_von_mises_mpa": 417.8002747391386,
+            "p99_von_mises_mpa": 330.996959740252,
+            "max_von_mises_away_from_loads_mpa": 417.8002747391386
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 42.11311070552239,
-            "max_displacement_mm": 0.1087477001302943,
-            "mean_loaded_displacement_mm": 0.08493490711882826,
-            "max_von_mises_mpa": 33.98960944681417,
-            "p99_von_mises_mpa": 33.07715608158854,
-            "max_von_mises_away_from_loads_mpa": 33.98960944681417
+            "compliance_n_mm": 42.113031759836566,
+            "max_displacement_mm": 0.10892296387156473,
+            "mean_loaded_displacement_mm": 0.08507287026178832,
+            "max_von_mises_mpa": 33.976231658910436,
+            "p99_von_mises_mpa": 33.07614877100402,
+            "max_von_mises_away_from_loads_mpa": 33.976231658910436
           }
         ],
-        "min_bar_buckling_factor": 0.48131920010375295,
-        "min_bar_buckling_factor_per_segment": 0.48131920010375295,
+        "min_bar_buckling_factor": 0.4813208780964402,
+        "min_bar_buckling_factor_per_segment": 0.4813208780964402,
         "bars_in_compression": 4,
         "sway_buckling": {
-          "factor": 0.24065960005187648,
+          "factor": 0.2406604390482201,
           "load_case": 1,
           "legs": {
             "rear": {
@@ -433,77 +434,77 @@
               "length_mm": 437.5,
               "width_mm": 7.499999999999992,
               "p_cr_k2_n": 108.28365971480883,
-              "compression_n": 899.8906313437508
+              "compression_n": 899.8874941228916
             }
           }
         },
-        "total_compliance_n_mm": 5266.976578761166
+        "total_compliance_n_mm": 5223.738689601789
       }
     },
     {
       "volfrac": 0.08,
       "thickness_mm": 5.0,
       "area_residual_vs_organic": {
-        "straight": -0.00019305019305015936,
-        "conventional": 0.019305019305019266
+        "straight": 0.0,
+        "conventional": 0.030627871362940207
       },
       "organic": {
         "thickness_mm": 5.0,
-        "area_mm2": 32375.0,
-        "mass_kg_per_plate": 1.2707187500000001,
-        "yield_factor_away_from_loads": 1.5560637046494599,
+        "area_mm2": 32650.0,
+        "mass_kg_per_plate": 1.2815125,
+        "yield_factor_away_from_loads": 1.5561997381640933,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 812.8723235813562,
-            "max_displacement_mm": 4.674177294524613,
-            "mean_loaded_displacement_mm": 1.7622736133535872,
-            "max_von_mises_mpa": 209.74419370915547,
-            "p99_von_mises_mpa": 104.6144671307362,
-            "max_von_mises_away_from_loads_mpa": 151.02209459537474
+            "compliance_n_mm": 806.0138549378336,
+            "max_displacement_mm": 4.653575120608636,
+            "mean_loaded_displacement_mm": 1.7443974765080803,
+            "max_von_mises_mpa": 196.89969579119864,
+            "p99_von_mises_mpa": 104.10445144409024,
+            "max_von_mises_away_from_loads_mpa": 151.00889316254367
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 14.98183242645929,
-            "max_displacement_mm": 0.07398368191075531,
-            "mean_loaded_displacement_mm": 0.06580462977669263,
-            "max_von_mises_mpa": 19.120739180471038,
-            "p99_von_mises_mpa": 14.150536430926262,
-            "max_von_mises_away_from_loads_mpa": 19.120739180471038
+            "compliance_n_mm": 14.9726285633742,
+            "max_displacement_mm": 0.07337705683182481,
+            "mean_loaded_displacement_mm": 0.06520470431596428,
+            "max_von_mises_mpa": 19.13297127584952,
+            "p99_von_mises_mpa": 14.148937658126783,
+            "max_von_mises_away_from_loads_mpa": 19.13297127584952
           }
         ],
-        "total_compliance_n_mm": 827.8541560078155
+        "total_compliance_n_mm": 820.9864835012078
       },
       "straight": {
         "thickness_mm": 5.0,
-        "area_mm2": 32368.75,
-        "mass_kg_per_plate": 1.2704734375000002,
-        "yield_factor_away_from_loads": 1.3858104865468845,
+        "area_mm2": 32650.0,
+        "mass_kg_per_plate": 1.2815125,
+        "yield_factor_away_from_loads": 1.7255665862738012,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 754.7250171796129,
-            "max_displacement_mm": 4.257669602569571,
-            "mean_loaded_displacement_mm": 1.826497696765139,
-            "max_von_mises_mpa": 192.14499616054866,
-            "p99_von_mises_mpa": 98.74175339502204,
-            "max_von_mises_away_from_loads_mpa": 169.57585635360937
+            "compliance_n_mm": 720.4854106241597,
+            "max_displacement_mm": 4.144851281215852,
+            "mean_loaded_displacement_mm": 1.7165223739059525,
+            "max_von_mises_mpa": 175.6980956497036,
+            "p99_von_mises_mpa": 96.641144212748,
+            "max_von_mises_away_from_loads_mpa": 136.18715259633092
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 13.618776802005208,
-            "max_displacement_mm": 0.08779271582504085,
-            "mean_loaded_displacement_mm": 0.07768903536484506,
-            "max_von_mises_mpa": 13.017510155118776,
-            "p99_von_mises_mpa": 10.808475280102662,
-            "max_von_mises_away_from_loads_mpa": 13.017510155118776
+            "compliance_n_mm": 13.43712411981625,
+            "max_displacement_mm": 0.08408396941728287,
+            "mean_loaded_displacement_mm": 0.07446974414123762,
+            "max_von_mises_mpa": 12.609235873192034,
+            "p99_von_mises_mpa": 10.741916436487559,
+            "max_von_mises_away_from_loads_mpa": 12.609235873192034
           }
         ],
-        "min_bar_buckling_factor": 0.8740360232409734,
-        "min_bar_buckling_factor_per_segment": 2.696303520986038,
+        "min_bar_buckling_factor": 0.8833399517437386,
+        "min_bar_buckling_factor_per_segment": 2.7295940544259354,
         "bars_in_compression": 10,
         "sway_buckling": {
-          "factor": 1.0444722873746763,
+          "factor": 1.0459714996919014,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -517,9 +518,9 @@
               ],
               "shaft": 4,
               "length_mm": 440.756890075035,
-              "width_mm": 10.144634494542549,
-              "p_cr_k2_n": 281.8551664183834,
-              "compression_n": 601.6597477029636
+              "width_mm": 10.246919838256666,
+              "p_cr_k2_n": 284.6970285466063,
+              "compression_n": 607.8341815559896
             },
             "front": {
               "members": [
@@ -530,44 +531,44 @@
               ],
               "shaft": 1,
               "length_mm": 425.0294107470682,
-              "width_mm": 14.3466796875,
-              "p_cr_k2_n": 428.6484443733501,
-              "compression_n": 78.59153266141382
+              "width_mm": 14.491333007812496,
+              "p_cr_k2_n": 432.97037962777813,
+              "compression_n": 78.29102203299792
             }
           }
         },
-        "total_compliance_n_mm": 768.3437939816181
+        "total_compliance_n_mm": 733.922534743976
       },
       "conventional": {
         "thickness_mm": 5.0,
-        "area_mm2": 33000.0,
-        "mass_kg_per_plate": 1.29525,
-        "yield_factor_away_from_loads": 0.7042640445483523,
+        "area_mm2": 33650.0,
+        "mass_kg_per_plate": 1.3207625000000003,
+        "yield_factor_away_from_loads": 0.7030871393835446,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 4179.890774444516,
-            "max_displacement_mm": 19.101702841247707,
-            "mean_loaded_displacement_mm": 17.048856355710022,
-            "max_von_mises_mpa": 333.68166644189046,
-            "p99_von_mises_mpa": 265.6615869702484,
-            "max_von_mises_away_from_loads_mpa": 333.68166644189046
+            "compliance_n_mm": 4145.300526273563,
+            "max_displacement_mm": 18.948118088654205,
+            "mean_loaded_displacement_mm": 16.896016276656393,
+            "max_von_mises_mpa": 334.2402197913109,
+            "p99_von_mises_mpa": 264.7975677922016,
+            "max_von_mises_away_from_loads_mpa": 334.2402197913109
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 33.69048856441791,
-            "max_displacement_mm": 0.08699816010423544,
-            "mean_loaded_displacement_mm": 0.06794792569506261,
-            "max_von_mises_mpa": 27.191687557451335,
-            "p99_von_mises_mpa": 26.46172486527084,
-            "max_von_mises_away_from_loads_mpa": 27.191687557451335
+            "compliance_n_mm": 33.690425407869256,
+            "max_displacement_mm": 0.0871383710972518,
+            "mean_loaded_displacement_mm": 0.06805829620943066,
+            "max_von_mises_mpa": 27.180985327128344,
+            "p99_von_mises_mpa": 26.460919016803217,
+            "max_von_mises_away_from_loads_mpa": 27.180985327128344
           }
         ],
-        "min_bar_buckling_factor": 0.9400765627026423,
-        "min_bar_buckling_factor_per_segment": 0.9400765627026423,
+        "min_bar_buckling_factor": 0.9400798400321098,
+        "min_bar_buckling_factor_per_segment": 0.9400798400321098,
         "bars_in_compression": 4,
         "sway_buckling": {
-          "factor": 0.47003828135132114,
+          "factor": 0.4700399200160549,
           "load_case": 1,
           "legs": {
             "rear": {
@@ -594,77 +595,77 @@
               "length_mm": 437.5,
               "width_mm": 7.499999999999992,
               "p_cr_k2_n": 211.491522880486,
-              "compression_n": 899.8906313437509
+              "compression_n": 899.8874941228916
             }
           }
         },
-        "total_compliance_n_mm": 4213.581263008934
+        "total_compliance_n_mm": 4178.990951681432
       }
     },
     {
       "volfrac": 0.08,
       "thickness_mm": 6.0,
       "area_residual_vs_organic": {
-        "straight": -0.00019305019305015936,
-        "conventional": 0.019305019305019266
+        "straight": 0.0,
+        "conventional": 0.030627871362940207
       },
       "organic": {
         "thickness_mm": 6.0,
-        "area_mm2": 32375.0,
-        "mass_kg_per_plate": 1.5248625,
-        "yield_factor_away_from_loads": 1.8672764455793518,
+        "area_mm2": 32650.0,
+        "mass_kg_per_plate": 1.5378150000000002,
+        "yield_factor_away_from_loads": 1.867439685796912,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 677.3936029844633,
-            "max_displacement_mm": 3.895147745437178,
-            "mean_loaded_displacement_mm": 1.4685613444613226,
-            "max_von_mises_mpa": 174.78682809096287,
-            "p99_von_mises_mpa": 87.17872260894684,
-            "max_von_mises_away_from_loads_mpa": 125.85174549614563
+            "compliance_n_mm": 671.6782124481945,
+            "max_displacement_mm": 3.877979267173863,
+            "mean_loaded_displacement_mm": 1.4536645637567338,
+            "max_von_mises_mpa": 164.08307982599888,
+            "p99_von_mises_mpa": 86.75370953674187,
+            "max_von_mises_away_from_loads_mpa": 125.84074430211972
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 12.484860355382741,
-            "max_displacement_mm": 0.06165306825896276,
-            "mean_loaded_displacement_mm": 0.05483719148057718,
-            "max_von_mises_mpa": 15.933949317059197,
-            "p99_von_mises_mpa": 11.792113692438551,
-            "max_von_mises_away_from_loads_mpa": 15.933949317059197
+            "compliance_n_mm": 12.477190469478497,
+            "max_displacement_mm": 0.06114754735985402,
+            "mean_loaded_displacement_mm": 0.05433725359663689,
+            "max_von_mises_mpa": 15.9441427298746,
+            "p99_von_mises_mpa": 11.790781381772321,
+            "max_von_mises_away_from_loads_mpa": 15.9441427298746
           }
         ],
-        "total_compliance_n_mm": 689.878463339846
+        "total_compliance_n_mm": 684.155402917673
       },
       "straight": {
         "thickness_mm": 6.0,
-        "area_mm2": 32368.75,
-        "mass_kg_per_plate": 1.524568125,
-        "yield_factor_away_from_loads": 1.6629725838562612,
+        "area_mm2": 32650.0,
+        "mass_kg_per_plate": 1.5378150000000002,
+        "yield_factor_away_from_loads": 2.0706799035285615,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 628.937514316344,
-            "max_displacement_mm": 3.54805800214131,
-            "mean_loaded_displacement_mm": 1.5220814139709495,
-            "max_von_mises_mpa": 160.12083013379055,
-            "p99_von_mises_mpa": 82.2847944958517,
-            "max_von_mises_away_from_loads_mpa": 141.31321362800782
+            "compliance_n_mm": 600.4045088534665,
+            "max_displacement_mm": 3.4540427343465434,
+            "mean_loaded_displacement_mm": 1.430435311588294,
+            "max_von_mises_mpa": 146.41507970808632,
+            "p99_von_mises_mpa": 80.53428684395666,
+            "max_von_mises_away_from_loads_mpa": 113.48929383027577
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 11.348980668337672,
-            "max_displacement_mm": 0.07316059652086737,
-            "mean_loaded_displacement_mm": 0.06474086280403754,
-            "max_von_mises_mpa": 10.847925129265645,
-            "p99_von_mises_mpa": 9.007062733418886,
-            "max_von_mises_away_from_loads_mpa": 10.847925129265645
+            "compliance_n_mm": 11.197603433180205,
+            "max_displacement_mm": 0.07006997451440238,
+            "mean_loaded_displacement_mm": 0.06205812011769801,
+            "max_von_mises_mpa": 10.507696560993363,
+            "p99_von_mises_mpa": 8.951597030406301,
+            "max_von_mises_away_from_loads_mpa": 10.507696560993363
           }
         ],
-        "min_bar_buckling_factor": 1.5103342481604018,
-        "min_bar_buckling_factor_per_segment": 4.659212484263874,
+        "min_bar_buckling_factor": 1.5264114366131811,
+        "min_bar_buckling_factor_per_segment": 4.716738526048017,
         "bars_in_compression": 10,
         "sway_buckling": {
-          "factor": 1.8048481125834404,
+          "factor": 1.8074387514676056,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -678,9 +679,9 @@
               ],
               "shaft": 4,
               "length_mm": 440.756890075035,
-              "width_mm": 10.144634494542549,
-              "p_cr_k2_n": 487.04572757096645,
-              "compression_n": 601.6597477029637
+              "width_mm": 10.246919838256666,
+              "p_cr_k2_n": 491.9564653285356,
+              "compression_n": 607.8341815559895
             },
             "front": {
               "members": [
@@ -691,44 +692,44 @@
               ],
               "shaft": 1,
               "length_mm": 425.0294107470682,
-              "width_mm": 14.3466796875,
-              "p_cr_k2_n": 740.704511877149,
-              "compression_n": 78.59153266141382
+              "width_mm": 14.491333007812496,
+              "p_cr_k2_n": 748.1728159968006,
+              "compression_n": 78.2910220329979
             }
           }
         },
-        "total_compliance_n_mm": 640.2864949846817
+        "total_compliance_n_mm": 611.6021122866467
       },
       "conventional": {
         "thickness_mm": 6.0,
-        "area_mm2": 33000.0,
-        "mass_kg_per_plate": 1.5543,
-        "yield_factor_away_from_loads": 0.8451168534580228,
+        "area_mm2": 33650.0,
+        "mass_kg_per_plate": 1.584915,
+        "yield_factor_away_from_loads": 0.8437045672602536,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 3483.242312037097,
-            "max_displacement_mm": 15.918085701039754,
-            "mean_loaded_displacement_mm": 14.20738029642502,
-            "max_von_mises_mpa": 278.0680553682421,
-            "p99_von_mises_mpa": 221.38465580854032,
-            "max_von_mises_away_from_loads_mpa": 278.0680553682421
+            "compliance_n_mm": 3454.417105227969,
+            "max_displacement_mm": 15.790098407211838,
+            "mean_loaded_displacement_mm": 14.080013563880328,
+            "max_von_mises_mpa": 278.5335164927591,
+            "p99_von_mises_mpa": 220.66463982683464,
+            "max_von_mises_away_from_loads_mpa": 278.5335164927591
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 28.075407137014924,
-            "max_displacement_mm": 0.07249846675352953,
-            "mean_loaded_displacement_mm": 0.056623271412552176,
-            "max_von_mises_mpa": 22.659739631209447,
-            "p99_von_mises_mpa": 22.0514373877257,
-            "max_von_mises_away_from_loads_mpa": 22.659739631209447
+            "compliance_n_mm": 28.075354506557716,
+            "max_displacement_mm": 0.07261530924770983,
+            "mean_loaded_displacement_mm": 0.05671524684119221,
+            "max_von_mises_mpa": 22.650821105940285,
+            "p99_von_mises_mpa": 22.050765847336013,
+            "max_von_mises_away_from_loads_mpa": 22.650821105940285
           }
         ],
-        "min_bar_buckling_factor": 1.6244523003501659,
-        "min_bar_buckling_factor_per_segment": 1.6244523003501659,
+        "min_bar_buckling_factor": 1.6244579635754857,
+        "min_bar_buckling_factor_per_segment": 1.6244579635754857,
         "bars_in_compression": 4,
         "sway_buckling": {
-          "factor": 0.8122261501750829,
+          "factor": 0.8122289817877428,
           "load_case": 1,
           "legs": {
             "rear": {
@@ -755,77 +756,77 @@
               "length_mm": 437.5,
               "width_mm": 7.499999999999992,
               "p_cr_k2_n": 365.4573515374798,
-              "compression_n": 899.8906313437508
+              "compression_n": 899.8874941228914
             }
           }
         },
-        "total_compliance_n_mm": 3511.3177191741115
+        "total_compliance_n_mm": 3482.4924597345266
       }
     },
     {
       "volfrac": 0.12,
       "thickness_mm": 3.0,
       "area_residual_vs_organic": {
-        "straight": -0.00014994751836860942,
+        "straight": -0.00029917726252803867,
         "conventional": 0.0
       },
       "organic": {
         "thickness_mm": 3.0,
-        "area_mm2": 41681.25,
-        "mass_kg_per_plate": 0.9815934375,
-        "yield_factor_away_from_loads": 2.4015573665365104,
+        "area_mm2": 41781.25,
+        "mass_kg_per_plate": 0.9839484375000002,
+        "yield_factor_away_from_loads": 2.401557366431826,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 405.38859844799214,
-            "max_displacement_mm": 2.5043344210512193,
-            "mean_loaded_displacement_mm": 0.932682562106904,
-            "max_von_mises_mpa": 159.0605071744042,
-            "p99_von_mises_mpa": 69.78956562836784,
-            "max_von_mises_away_from_loads_mpa": 97.85316947848446
+            "compliance_n_mm": 405.3494723344591,
+            "max_displacement_mm": 2.5042184317573013,
+            "mean_loaded_displacement_mm": 0.9325630384651841,
+            "max_von_mises_mpa": 159.0605304168699,
+            "p99_von_mises_mpa": 69.78764519779092,
+            "max_von_mises_away_from_loads_mpa": 97.8531694827499
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 18.61963137809019,
-            "max_displacement_mm": 0.07335686552190916,
-            "mean_loaded_displacement_mm": 0.06292904417590406,
-            "max_von_mises_mpa": 22.95366220452584,
-            "p99_von_mises_mpa": 17.157461893228362,
-            "max_von_mises_away_from_loads_mpa": 22.95366220452584
+            "compliance_n_mm": 18.619529339114003,
+            "max_displacement_mm": 0.07335089987167269,
+            "mean_loaded_displacement_mm": 0.06292322665505244,
+            "max_von_mises_mpa": 22.95389457327954,
+            "p99_von_mises_mpa": 17.156506501064392,
+            "max_von_mises_away_from_loads_mpa": 22.95389457327954
           }
         ],
-        "total_compliance_n_mm": 424.00822982608236
+        "total_compliance_n_mm": 423.96900167357313
       },
       "straight": {
         "thickness_mm": 3.0,
-        "area_mm2": 41675.0,
-        "mass_kg_per_plate": 0.9814462500000002,
-        "yield_factor_away_from_loads": 1.7852678956767811,
+        "area_mm2": 41768.75,
+        "mass_kg_per_plate": 0.9836540625,
+        "yield_factor_away_from_loads": 1.7853289247477977,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 527.2853011351833,
-            "max_displacement_mm": 3.135719254580646,
-            "mean_loaded_displacement_mm": 1.3393228632799095,
-            "max_von_mises_mpa": 185.6224759484208,
-            "p99_von_mises_mpa": 93.33542887442725,
-            "max_von_mises_away_from_loads_mpa": 131.63290538584033
+            "compliance_n_mm": 527.1377950274541,
+            "max_displacement_mm": 3.135410154584097,
+            "mean_loaded_displacement_mm": 1.338658106867446,
+            "max_von_mises_mpa": 185.62178504510655,
+            "p99_von_mises_mpa": 93.32755734841011,
+            "max_von_mises_away_from_loads_mpa": 131.62840569179542
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 19.297224358529654,
-            "max_displacement_mm": 0.07034073219510943,
-            "mean_loaded_displacement_mm": 0.045607485127974086,
-            "max_von_mises_mpa": 20.293983580037878,
-            "p99_von_mises_mpa": 15.461281503801802,
-            "max_von_mises_away_from_loads_mpa": 20.293983580037878
+            "compliance_n_mm": 19.293408051442857,
+            "max_displacement_mm": 0.07034394631147083,
+            "mean_loaded_displacement_mm": 0.045308695867118935,
+            "max_von_mises_mpa": 20.299684130703127,
+            "p99_von_mises_mpa": 15.461232238690489,
+            "max_von_mises_away_from_loads_mpa": 20.299684130703127
           }
         ],
-        "min_bar_buckling_factor": 0.6690969163199338,
-        "min_bar_buckling_factor_per_segment": 0.6690969163199338,
+        "min_bar_buckling_factor": 0.6691045733615674,
+        "min_bar_buckling_factor_per_segment": 0.6691045733615674,
         "bars_in_compression": 9,
         "sway_buckling": {
-          "factor": 0.30363219195443214,
+          "factor": 0.30500505055251326,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -842,9 +843,9 @@
               ],
               "shaft": 12,
               "length_mm": 429.6995560535398,
-              "width_mm": 16.05060594555583,
-              "p_cr_k2_n": 101.34520127476625,
-              "compression_n": 605.2413573599075
+              "width_mm": 16.063232421874996,
+              "p_cr_k2_n": 101.42492616417526,
+              "compression_n": 602.6671907587552
             },
             "front": {
               "members": [
@@ -855,44 +856,44 @@
               ],
               "shaft": 8,
               "length_mm": 420.0297608503474,
-              "width_mm": 16.05060594555583,
-              "p_cr_k2_n": 106.065189790978,
-              "compression_n": 77.85614205435587
+              "width_mm": 16.063232421874996,
+              "p_cr_k2_n": 106.14862773791448,
+              "compression_n": 77.89056894414989
             }
           }
         },
-        "total_compliance_n_mm": 546.582525493713
+        "total_compliance_n_mm": 546.4312030788969
       },
       "conventional": {
         "thickness_mm": 3.0,
-        "area_mm2": 41681.25,
-        "mass_kg_per_plate": 0.9815934375,
-        "yield_factor_away_from_loads": 1.4518923431537676,
+        "area_mm2": 41781.25,
+        "mass_kg_per_plate": 0.9839484375000002,
+        "yield_factor_away_from_loads": 1.425471178674491,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 1200.9548712185704,
-            "max_displacement_mm": 5.742233653678487,
-            "mean_loaded_displacement_mm": 3.4913355738158898,
-            "max_von_mises_mpa": 218.4089987746348,
-            "p99_von_mises_mpa": 121.65252716865962,
-            "max_von_mises_away_from_loads_mpa": 161.8577307801888
+            "compliance_n_mm": 1237.8226248434619,
+            "max_displacement_mm": 5.978647190291887,
+            "mean_loaded_displacement_mm": 3.521320170363899,
+            "max_von_mises_mpa": 218.27911322293608,
+            "p99_von_mises_mpa": 122.83287816891443,
+            "max_von_mises_away_from_loads_mpa": 164.85777019954938
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 20.2550692350572,
-            "max_displacement_mm": 0.058959372096616815,
-            "mean_loaded_displacement_mm": 0.04864286832062545,
-            "max_von_mises_mpa": 20.681216349095614,
-            "p99_von_mises_mpa": 15.99710934295789,
-            "max_von_mises_away_from_loads_mpa": 20.681216349095614
+            "compliance_n_mm": 20.255142803071415,
+            "max_displacement_mm": 0.0590802399545615,
+            "mean_loaded_displacement_mm": 0.04878371022965876,
+            "max_von_mises_mpa": 20.678688531180764,
+            "p99_von_mises_mpa": 15.994999766731,
+            "max_von_mises_away_from_loads_mpa": 20.678688531180764
           }
         ],
-        "min_bar_buckling_factor": 0.571242464862687,
-        "min_bar_buckling_factor_per_segment": 0.571242464862687,
+        "min_bar_buckling_factor": 0.5712455573169817,
+        "min_bar_buckling_factor_per_segment": 0.5712455573169817,
         "bars_in_compression": 4,
         "sway_buckling": {
-          "factor": 0.2812667867349059,
+          "factor": 0.2820001655433858,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -906,7 +907,7 @@
               "length_mm": 437.5,
               "width_mm": 17.49999999999998,
               "p_cr_k2_n": 106.59172753176493,
-              "compression_n": 704.3999302564655
+              "compression_n": 703.661505751412
             },
             "front": {
               "members": [
@@ -919,77 +920,77 @@
               "length_mm": 437.5,
               "width_mm": 17.49999999999998,
               "p_cr_k2_n": 106.59172753176493,
-              "compression_n": 53.54044918995456
+              "compression_n": 52.30774927631769
             }
           }
         },
-        "total_compliance_n_mm": 1221.2099404536275
+        "total_compliance_n_mm": 1258.0777676465334
       }
     },
     {
       "volfrac": 0.12,
       "thickness_mm": 4.0,
       "area_residual_vs_organic": {
-        "straight": -0.00014994751836860942,
+        "straight": -0.00029917726252803867,
         "conventional": 0.0
       },
       "organic": {
         "thickness_mm": 4.0,
-        "area_mm2": 41681.25,
-        "mass_kg_per_plate": 1.30879125,
-        "yield_factor_away_from_loads": 3.2020764887153477,
+        "area_mm2": 41781.25,
+        "mass_kg_per_plate": 1.31193125,
+        "yield_factor_away_from_loads": 3.2020764885757687,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 304.04144883599406,
-            "max_displacement_mm": 1.8782508157884146,
-            "mean_loaded_displacement_mm": 0.699511921580178,
-            "max_von_mises_mpa": 119.29538038080314,
-            "p99_von_mises_mpa": 52.34217422127588,
-            "max_von_mises_away_from_loads_mpa": 73.38987710886335
+            "compliance_n_mm": 304.0121042508444,
+            "max_displacement_mm": 1.8781638238179759,
+            "mean_loaded_displacement_mm": 0.699422278848888,
+            "max_von_mises_mpa": 119.29539781265242,
+            "p99_von_mises_mpa": 52.34073389834319,
+            "max_von_mises_away_from_loads_mpa": 73.38987711206242
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 13.964723533567643,
-            "max_displacement_mm": 0.05501764914143187,
-            "mean_loaded_displacement_mm": 0.04719678313192804,
-            "max_von_mises_mpa": 17.21524665339438,
-            "p99_von_mises_mpa": 12.868096419921269,
-            "max_von_mises_away_from_loads_mpa": 17.21524665339438
+            "compliance_n_mm": 13.964647004335504,
+            "max_displacement_mm": 0.05501317490375452,
+            "mean_loaded_displacement_mm": 0.047192419991289335,
+            "max_von_mises_mpa": 17.215420929959652,
+            "p99_von_mises_mpa": 12.867379875798296,
+            "max_von_mises_away_from_loads_mpa": 17.215420929959652
           }
         ],
-        "total_compliance_n_mm": 318.0061723695617
+        "total_compliance_n_mm": 317.9767512551799
       },
       "straight": {
         "thickness_mm": 4.0,
-        "area_mm2": 41675.0,
-        "mass_kg_per_plate": 1.3085950000000002,
-        "yield_factor_away_from_loads": 2.380357194235708,
+        "area_mm2": 41768.75,
+        "mass_kg_per_plate": 1.31153875,
+        "yield_factor_away_from_loads": 2.3804385663303966,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 395.4639758513875,
-            "max_displacement_mm": 2.351789440935484,
-            "mean_loaded_displacement_mm": 1.0044921474599322,
-            "max_von_mises_mpa": 139.21685696131559,
-            "p99_von_mises_mpa": 70.00157165582044,
-            "max_von_mises_away_from_loads_mpa": 98.72467903938026
+            "compliance_n_mm": 395.3533462705906,
+            "max_displacement_mm": 2.3515576159380727,
+            "mean_loaded_displacement_mm": 1.0039935801505844,
+            "max_von_mises_mpa": 139.2163387838299,
+            "p99_von_mises_mpa": 69.9956680113076,
+            "max_von_mises_away_from_loads_mpa": 98.72130426884657
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 14.472918268897239,
-            "max_displacement_mm": 0.05275554914633207,
-            "mean_loaded_displacement_mm": 0.03420561384598056,
-            "max_von_mises_mpa": 15.220487685028408,
-            "p99_von_mises_mpa": 11.595961127851352,
-            "max_von_mises_away_from_loads_mpa": 15.220487685028408
+            "compliance_n_mm": 14.470056038582145,
+            "max_displacement_mm": 0.05275795973360312,
+            "mean_loaded_displacement_mm": 0.03398152190033921,
+            "max_von_mises_mpa": 15.224763098027346,
+            "p99_von_mises_mpa": 11.595924179017867,
+            "max_von_mises_away_from_loads_mpa": 15.224763098027346
           }
         ],
-        "min_bar_buckling_factor": 1.5860075053509546,
-        "min_bar_buckling_factor_per_segment": 1.5860075053509546,
+        "min_bar_buckling_factor": 1.5860256553755674,
+        "min_bar_buckling_factor_per_segment": 1.5860256553755674,
         "bars_in_compression": 9,
         "sway_buckling": {
-          "factor": 0.7197207512993947,
+          "factor": 0.7229749346429944,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -1006,9 +1007,9 @@
               ],
               "shaft": 12,
               "length_mm": 429.6995560535398,
-              "width_mm": 16.05060594555583,
-              "p_cr_k2_n": 240.2256622809274,
-              "compression_n": 605.2413573599075
+              "width_mm": 16.063232421874996,
+              "p_cr_k2_n": 240.4146397965636,
+              "compression_n": 602.6671907587552
             },
             "front": {
               "members": [
@@ -1019,44 +1020,44 @@
               ],
               "shaft": 8,
               "length_mm": 420.0297608503474,
-              "width_mm": 16.05060594555583,
-              "p_cr_k2_n": 251.41378320824413,
-              "compression_n": 77.85614205435587
+              "width_mm": 16.063232421874996,
+              "p_cr_k2_n": 251.61156204542692,
+              "compression_n": 77.89056894414989
             }
           }
         },
-        "total_compliance_n_mm": 409.9368941202847
+        "total_compliance_n_mm": 409.8234023091727
       },
       "conventional": {
         "thickness_mm": 4.0,
-        "area_mm2": 41681.25,
-        "mass_kg_per_plate": 1.30879125,
-        "yield_factor_away_from_loads": 1.9358564575383568,
+        "area_mm2": 41781.25,
+        "mass_kg_per_plate": 1.31193125,
+        "yield_factor_away_from_loads": 1.9006282382326543,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 900.7161534139279,
-            "max_displacement_mm": 4.3066752402588655,
-            "mean_loaded_displacement_mm": 2.618501680361917,
-            "max_von_mises_mpa": 163.8067490809761,
-            "p99_von_mises_mpa": 91.23939537649473,
-            "max_von_mises_away_from_loads_mpa": 121.3932980851416
+            "compliance_n_mm": 928.3669686325966,
+            "max_displacement_mm": 4.483985392718916,
+            "mean_loaded_displacement_mm": 2.6409901277729255,
+            "max_von_mises_mpa": 163.70933491720209,
+            "p99_von_mises_mpa": 92.12465862668583,
+            "max_von_mises_away_from_loads_mpa": 123.64332764966204
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 15.191301926292898,
-            "max_displacement_mm": 0.044219529072462606,
-            "mean_loaded_displacement_mm": 0.03648215124046908,
-            "max_von_mises_mpa": 15.51091226182171,
-            "p99_von_mises_mpa": 11.997832007218417,
-            "max_von_mises_away_from_loads_mpa": 15.51091226182171
+            "compliance_n_mm": 15.191357102303563,
+            "max_displacement_mm": 0.044310179965921126,
+            "mean_loaded_displacement_mm": 0.03658778267224407,
+            "max_von_mises_mpa": 15.509016398385576,
+            "p99_von_mises_mpa": 11.99624982504825,
+            "max_von_mises_away_from_loads_mpa": 15.509016398385576
           }
         ],
-        "min_bar_buckling_factor": 1.3540562130078508,
-        "min_bar_buckling_factor_per_segment": 1.3540562130078508,
+        "min_bar_buckling_factor": 1.3540635432698824,
+        "min_bar_buckling_factor_per_segment": 1.3540635432698824,
         "bars_in_compression": 4,
         "sway_buckling": {
-          "factor": 0.6667064574457029,
+          "factor": 0.6684448368435815,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -1070,7 +1071,7 @@
               "length_mm": 437.5,
               "width_mm": 17.49999999999998,
               "p_cr_k2_n": 252.66187266788725,
-              "compression_n": 704.3999302564655
+              "compression_n": 703.6615057514119
             },
             "front": {
               "members": [
@@ -1083,77 +1084,77 @@
               "length_mm": 437.5,
               "width_mm": 17.49999999999998,
               "p_cr_k2_n": 252.66187266788725,
-              "compression_n": 53.540449189954565
+              "compression_n": 52.30774927631768
             }
           }
         },
-        "total_compliance_n_mm": 915.9074553402208
+        "total_compliance_n_mm": 943.5583257349001
       }
     },
     {
       "volfrac": 0.12,
       "thickness_mm": 5.0,
       "area_residual_vs_organic": {
-        "straight": -0.00014994751836860942,
+        "straight": -0.00029917726252803867,
         "conventional": 0.0
       },
       "organic": {
         "thickness_mm": 5.0,
-        "area_mm2": 41681.25,
-        "mass_kg_per_plate": 1.6359890625000002,
-        "yield_factor_away_from_loads": 4.0025956108941845,
+        "area_mm2": 41781.25,
+        "mass_kg_per_plate": 1.6399140625000002,
+        "yield_factor_away_from_loads": 4.002595610719711,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 243.2331590687953,
-            "max_displacement_mm": 1.5026006526307316,
-            "mean_loaded_displacement_mm": 0.5596095372641424,
-            "max_von_mises_mpa": 95.4363043046425,
-            "p99_von_mises_mpa": 41.873739377020705,
-            "max_von_mises_away_from_loads_mpa": 58.71190168709068
+            "compliance_n_mm": 243.20968340067552,
+            "max_displacement_mm": 1.5025310590543806,
+            "mean_loaded_displacement_mm": 0.5595378230791104,
+            "max_von_mises_mpa": 95.43631825012194,
+            "p99_von_mises_mpa": 41.87258711867455,
+            "max_von_mises_away_from_loads_mpa": 58.71190168964994
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 11.171778826854114,
-            "max_displacement_mm": 0.04401411931314549,
-            "mean_loaded_displacement_mm": 0.037757426505542424,
-            "max_von_mises_mpa": 13.772197322715506,
-            "p99_von_mises_mpa": 10.294477135937015,
-            "max_von_mises_away_from_loads_mpa": 13.772197322715506
+            "compliance_n_mm": 11.171717603468402,
+            "max_displacement_mm": 0.04401053992300361,
+            "mean_loaded_displacement_mm": 0.03775393599303148,
+            "max_von_mises_mpa": 13.772336743967722,
+            "p99_von_mises_mpa": 10.293903900638638,
+            "max_von_mises_away_from_loads_mpa": 13.772336743967722
           }
         ],
-        "total_compliance_n_mm": 254.4049378956494
+        "total_compliance_n_mm": 254.38140100414392
       },
       "straight": {
         "thickness_mm": 5.0,
-        "area_mm2": 41675.0,
-        "mass_kg_per_plate": 1.63574375,
-        "yield_factor_away_from_loads": 2.975446492794635,
+        "area_mm2": 41768.75,
+        "mass_kg_per_plate": 1.6394234375,
+        "yield_factor_away_from_loads": 2.9755482079129956,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 316.37118068111,
-            "max_displacement_mm": 1.8814315527483871,
-            "mean_loaded_displacement_mm": 0.8035937179679457,
-            "max_von_mises_mpa": 111.37348556905248,
-            "p99_von_mises_mpa": 56.00125732465635,
-            "max_von_mises_away_from_loads_mpa": 78.9797432315042
+            "compliance_n_mm": 316.2826770164724,
+            "max_displacement_mm": 1.8812460927504577,
+            "mean_loaded_displacement_mm": 0.8031948641204676,
+            "max_von_mises_mpa": 111.37307102706394,
+            "p99_von_mises_mpa": 55.99653440904607,
+            "max_von_mises_away_from_loads_mpa": 78.97704341507726
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 11.578334615117791,
-            "max_displacement_mm": 0.042204439317065655,
-            "mean_loaded_displacement_mm": 0.02736449107678445,
-            "max_von_mises_mpa": 12.176390148022728,
-            "p99_von_mises_mpa": 9.27676890228108,
-            "max_von_mises_away_from_loads_mpa": 12.176390148022728
+            "compliance_n_mm": 11.576044830865715,
+            "max_displacement_mm": 0.042206367786882505,
+            "mean_loaded_displacement_mm": 0.027185217520271362,
+            "max_von_mises_mpa": 12.17981047842188,
+            "p99_von_mises_mpa": 9.276739343214293,
+            "max_von_mises_away_from_loads_mpa": 12.17981047842188
           }
         ],
-        "min_bar_buckling_factor": 3.097670908888583,
-        "min_bar_buckling_factor_per_segment": 3.097670908888583,
+        "min_bar_buckling_factor": 3.097706358155404,
+        "min_bar_buckling_factor_per_segment": 3.097706358155404,
         "bars_in_compression": 9,
         "sway_buckling": {
-          "factor": 1.4057045923816303,
+          "factor": 1.4120604192245987,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -1170,9 +1171,9 @@
               ],
               "shaft": 12,
               "length_mm": 429.6995560535398,
-              "width_mm": 16.05060594555583,
-              "p_cr_k2_n": 469.1907466424363,
-              "compression_n": 605.2413573599075
+              "width_mm": 16.063232421874996,
+              "p_cr_k2_n": 469.5598433526632,
+              "compression_n": 602.667190758755
             },
             "front": {
               "members": [
@@ -1183,44 +1184,44 @@
               ],
               "shaft": 8,
               "length_mm": 420.0297608503474,
-              "width_mm": 16.05060594555583,
-              "p_cr_k2_n": 491.04254532860176,
-              "compression_n": 77.85614205435587
+              "width_mm": 16.063232421874996,
+              "p_cr_k2_n": 491.4288321199744,
+              "compression_n": 77.89056894414992
             }
           }
         },
-        "total_compliance_n_mm": 327.9495152962278
+        "total_compliance_n_mm": 327.85872184733813
       },
       "conventional": {
         "thickness_mm": 5.0,
-        "area_mm2": 41681.25,
-        "mass_kg_per_plate": 1.6359890625000002,
-        "yield_factor_away_from_loads": 2.419820571922946,
+        "area_mm2": 41781.25,
+        "mass_kg_per_plate": 1.6399140625000002,
+        "yield_factor_away_from_loads": 2.375785297790818,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 720.5729227311422,
-            "max_displacement_mm": 3.445340192207092,
-            "mean_loaded_displacement_mm": 2.0948013442895337,
-            "max_von_mises_mpa": 131.04539926478085,
-            "p99_von_mises_mpa": 72.99151630119577,
-            "max_von_mises_away_from_loads_mpa": 97.11463846811327
+            "compliance_n_mm": 742.6935749060773,
+            "max_displacement_mm": 3.587188314175132,
+            "mean_loaded_displacement_mm": 2.11279210221834,
+            "max_von_mises_mpa": 130.96746793376164,
+            "p99_von_mises_mpa": 73.69972690134867,
+            "max_von_mises_away_from_loads_mpa": 98.91466211972963
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 12.15304154103432,
-            "max_displacement_mm": 0.035375623257970085,
-            "mean_loaded_displacement_mm": 0.02918572099237527,
-            "max_von_mises_mpa": 12.40872980945737,
-            "p99_von_mises_mpa": 9.598265605774735,
-            "max_von_mises_away_from_loads_mpa": 12.40872980945737
+            "compliance_n_mm": 12.15308568184285,
+            "max_displacement_mm": 0.0354481439727369,
+            "mean_loaded_displacement_mm": 0.029270226137795258,
+            "max_von_mises_mpa": 12.40721311870846,
+            "p99_von_mises_mpa": 9.596999860038599,
+            "max_von_mises_away_from_loads_mpa": 12.40721311870846
           }
         ],
-        "min_bar_buckling_factor": 2.644641041030958,
-        "min_bar_buckling_factor_per_segment": 2.644641041030958,
+        "min_bar_buckling_factor": 2.644655357948989,
+        "min_bar_buckling_factor_per_segment": 2.644655357948989,
         "bars_in_compression": 4,
         "sway_buckling": {
-          "factor": 1.3021610496986382,
+          "factor": 1.3055563219601198,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -1234,7 +1235,7 @@
               "length_mm": 437.5,
               "width_mm": 17.49999999999998,
               "p_cr_k2_n": 493.4802200544673,
-              "compression_n": 704.3999302564656
+              "compression_n": 703.661505751412
             },
             "front": {
               "members": [
@@ -1247,77 +1248,77 @@
               "length_mm": 437.5,
               "width_mm": 17.49999999999998,
               "p_cr_k2_n": 493.4802200544673,
-              "compression_n": 53.54044918995455
+              "compression_n": 52.30774927631767
             }
           }
         },
-        "total_compliance_n_mm": 732.7259642721765
+        "total_compliance_n_mm": 754.8466605879202
       }
     },
     {
       "volfrac": 0.12,
       "thickness_mm": 6.0,
       "area_residual_vs_organic": {
-        "straight": -0.00014994751836860942,
+        "straight": -0.00029917726252803867,
         "conventional": 0.0
       },
       "organic": {
         "thickness_mm": 6.0,
-        "area_mm2": 41681.25,
-        "mass_kg_per_plate": 1.963186875,
-        "yield_factor_away_from_loads": 4.803114733073021,
+        "area_mm2": 41781.25,
+        "mass_kg_per_plate": 1.9678968750000003,
+        "yield_factor_away_from_loads": 4.803114732863652,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 202.69429922399607,
-            "max_displacement_mm": 1.2521672105256096,
-            "mean_loaded_displacement_mm": 0.466341281053452,
-            "max_von_mises_mpa": 79.5302535872021,
-            "p99_von_mises_mpa": 34.89478281418392,
-            "max_von_mises_away_from_loads_mpa": 48.92658473924223
+            "compliance_n_mm": 202.67473616722955,
+            "max_displacement_mm": 1.2521092158786506,
+            "mean_loaded_displacement_mm": 0.46628151923259203,
+            "max_von_mises_mpa": 79.53026520843495,
+            "p99_von_mises_mpa": 34.89382259889546,
+            "max_von_mises_away_from_loads_mpa": 48.92658474137495
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 9.309815689045095,
-            "max_displacement_mm": 0.03667843276095458,
-            "mean_loaded_displacement_mm": 0.03146452208795203,
-            "max_von_mises_mpa": 11.47683110226292,
-            "p99_von_mises_mpa": 8.578730946614181,
-            "max_von_mises_away_from_loads_mpa": 11.47683110226292
+            "compliance_n_mm": 9.309764669557001,
+            "max_displacement_mm": 0.036675449935836345,
+            "mean_loaded_displacement_mm": 0.03146161332752622,
+            "max_von_mises_mpa": 11.47694728663977,
+            "p99_von_mises_mpa": 8.578253250532196,
+            "max_von_mises_away_from_loads_mpa": 11.47694728663977
           }
         ],
-        "total_compliance_n_mm": 212.00411491304118
+        "total_compliance_n_mm": 211.98450083678657
       },
       "straight": {
         "thickness_mm": 6.0,
-        "area_mm2": 41675.0,
-        "mass_kg_per_plate": 1.9628925000000004,
-        "yield_factor_away_from_loads": 3.5705357913535622,
+        "area_mm2": 41768.75,
+        "mass_kg_per_plate": 1.967308125,
+        "yield_factor_away_from_loads": 3.5706578494955954,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 263.64265056759166,
-            "max_displacement_mm": 1.567859627290323,
-            "mean_loaded_displacement_mm": 0.6696614316399547,
-            "max_von_mises_mpa": 92.8112379742104,
-            "p99_von_mises_mpa": 46.667714437213625,
-            "max_von_mises_away_from_loads_mpa": 65.81645269292017
+            "compliance_n_mm": 263.56889751372705,
+            "max_displacement_mm": 1.5677050772920484,
+            "mean_loaded_displacement_mm": 0.669329053433723,
+            "max_von_mises_mpa": 92.81089252255327,
+            "p99_von_mises_mpa": 46.663778674205055,
+            "max_von_mises_away_from_loads_mpa": 65.81420284589771
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 9.648612179264827,
-            "max_displacement_mm": 0.035170366097554716,
-            "mean_loaded_displacement_mm": 0.022803742563987043,
-            "max_von_mises_mpa": 10.146991790018939,
-            "p99_von_mises_mpa": 7.730640751900901,
-            "max_von_mises_away_from_loads_mpa": 10.146991790018939
+            "compliance_n_mm": 9.646704025721428,
+            "max_displacement_mm": 0.03517197315573541,
+            "mean_loaded_displacement_mm": 0.022654347933559468,
+            "max_von_mises_mpa": 10.149842065351564,
+            "p99_von_mises_mpa": 7.730616119345244,
+            "max_von_mises_away_from_loads_mpa": 10.149842065351564
           }
         ],
-        "min_bar_buckling_factor": 5.352775330559471,
-        "min_bar_buckling_factor_per_segment": 5.352775330559471,
+        "min_bar_buckling_factor": 5.352836586892539,
+        "min_bar_buckling_factor_per_segment": 5.352836586892539,
         "bars_in_compression": 9,
         "sway_buckling": {
-          "factor": 2.429057535635457,
+          "factor": 2.440040404420106,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -1334,9 +1335,9 @@
               ],
               "shaft": 12,
               "length_mm": 429.6995560535398,
-              "width_mm": 16.05060594555583,
-              "p_cr_k2_n": 810.76161019813,
-              "compression_n": 605.2413573599075
+              "width_mm": 16.063232421874996,
+              "p_cr_k2_n": 811.3994093134021,
+              "compression_n": 602.6671907587552
             },
             "front": {
               "members": [
@@ -1347,44 +1348,44 @@
               ],
               "shaft": 8,
               "length_mm": 420.0297608503474,
-              "width_mm": 16.05060594555583,
-              "p_cr_k2_n": 848.521518327824,
-              "compression_n": 77.85614205435587
+              "width_mm": 16.063232421874996,
+              "p_cr_k2_n": 849.1890219033158,
+              "compression_n": 77.89056894414989
             }
           }
         },
-        "total_compliance_n_mm": 273.2912627468565
+        "total_compliance_n_mm": 273.21560153944847
       },
       "conventional": {
         "thickness_mm": 6.0,
-        "area_mm2": 41681.25,
-        "mass_kg_per_plate": 1.963186875,
-        "yield_factor_away_from_loads": 2.903784686307535,
+        "area_mm2": 41781.25,
+        "mass_kg_per_plate": 1.9678968750000003,
+        "yield_factor_away_from_loads": 2.850942357348982,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 600.4774356092852,
-            "max_displacement_mm": 2.8711168268392435,
-            "mean_loaded_displacement_mm": 1.7456677869079449,
-            "max_von_mises_mpa": 109.2044993873174,
-            "p99_von_mises_mpa": 60.82626358432981,
-            "max_von_mises_away_from_loads_mpa": 80.9288653900944
+            "compliance_n_mm": 618.9113124217309,
+            "max_displacement_mm": 2.9893235951459434,
+            "mean_loaded_displacement_mm": 1.7606600851819496,
+            "max_von_mises_mpa": 109.13955661146804,
+            "p99_von_mises_mpa": 61.41643908445722,
+            "max_von_mises_away_from_loads_mpa": 82.42888509977469
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 10.1275346175286,
-            "max_displacement_mm": 0.029479686048308407,
-            "mean_loaded_displacement_mm": 0.024321434160312724,
-            "max_von_mises_mpa": 10.340608174547807,
-            "p99_von_mises_mpa": 7.998554671478945,
-            "max_von_mises_away_from_loads_mpa": 10.340608174547807
+            "compliance_n_mm": 10.127571401535707,
+            "max_displacement_mm": 0.02954011997728075,
+            "mean_loaded_displacement_mm": 0.02439185511482938,
+            "max_von_mises_mpa": 10.339344265590382,
+            "p99_von_mises_mpa": 7.9974998833655,
+            "max_von_mises_away_from_loads_mpa": 10.339344265590382
           }
         ],
-        "min_bar_buckling_factor": 4.569939718901496,
-        "min_bar_buckling_factor_per_segment": 4.569939718901496,
+        "min_bar_buckling_factor": 4.569964458535853,
+        "min_bar_buckling_factor_per_segment": 4.569964458535853,
         "bars_in_compression": 4,
         "sway_buckling": {
-          "factor": 2.2501342938792472,
+          "factor": 2.2560013243470864,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -1398,7 +1399,7 @@
               "length_mm": 437.5,
               "width_mm": 17.49999999999998,
               "p_cr_k2_n": 852.7338202541195,
-              "compression_n": 704.3999302564655
+              "compression_n": 703.661505751412
             },
             "front": {
               "members": [
@@ -1411,77 +1412,77 @@
               "length_mm": 437.5,
               "width_mm": 17.49999999999998,
               "p_cr_k2_n": 852.7338202541195,
-              "compression_n": 53.54044918995456
+              "compression_n": 52.30774927631769
             }
           }
         },
-        "total_compliance_n_mm": 610.6049702268137
+        "total_compliance_n_mm": 629.0388838232667
       }
     },
     {
       "volfrac": 0.18,
       "thickness_mm": 3.0,
       "area_residual_vs_organic": {
-        "straight": 0.0,
+        "straight": -0.002183155233827394,
         "conventional": 0.0
       },
       "organic": {
         "thickness_mm": 3.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 1.2774403125,
-        "yield_factor_away_from_loads": 4.930830074282587,
+        "area_mm2": 54393.75,
+        "mass_kg_per_plate": 1.2809728125000002,
+        "yield_factor_away_from_loads": 4.930873917810475,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 108.42707265797027,
-            "max_displacement_mm": 0.684958129359363,
-            "mean_loaded_displacement_mm": 0.23284246598018832,
-            "max_von_mises_mpa": 79.81348823123757,
-            "p99_von_mises_mpa": 30.716450005447843,
-            "max_von_mises_away_from_loads_mpa": 47.6593183013291
+            "compliance_n_mm": 108.35043931752486,
+            "max_displacement_mm": 0.6847212602555438,
+            "mean_loaded_displacement_mm": 0.2325722742337392,
+            "max_von_mises_mpa": 79.57814415983849,
+            "p99_von_mises_mpa": 30.703559689398116,
+            "max_von_mises_away_from_loads_mpa": 47.658894532097534
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 14.708472288358019,
-            "max_displacement_mm": 0.04671384977665193,
-            "mean_loaded_displacement_mm": 0.024387333271273296,
-            "max_von_mises_mpa": 18.820805157108197,
-            "p99_von_mises_mpa": 13.695643156793446,
-            "max_von_mises_away_from_loads_mpa": 18.820805157108197
+            "compliance_n_mm": 14.708181259353157,
+            "max_displacement_mm": 0.04672532215416416,
+            "mean_loaded_displacement_mm": 0.024393774274087718,
+            "max_von_mises_mpa": 18.821529883861032,
+            "p99_von_mises_mpa": 13.695056181991376,
+            "max_von_mises_away_from_loads_mpa": 18.821529883861032
           }
         ],
-        "total_compliance_n_mm": 123.1355449463283
+        "total_compliance_n_mm": 123.05862057687801
       },
       "straight": {
         "thickness_mm": 3.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 1.2774403125,
-        "yield_factor_away_from_loads": 3.378102853351469,
+        "area_mm2": 54275.0,
+        "mass_kg_per_plate": 1.27817625,
+        "yield_factor_away_from_loads": 3.378101508626335,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 145.7865638265201,
-            "max_displacement_mm": 0.9716370535457385,
-            "mean_loaded_displacement_mm": 0.3513578422402572,
-            "max_von_mises_mpa": 95.34966277354529,
-            "p99_von_mises_mpa": 44.83293031055633,
-            "max_von_mises_away_from_loads_mpa": 69.56567345687914
+            "compliance_n_mm": 145.7859364556714,
+            "max_displacement_mm": 0.9716343310444866,
+            "mean_loaded_displacement_mm": 0.3513544272200242,
+            "max_von_mises_mpa": 95.34968888776389,
+            "p99_von_mises_mpa": 44.823262726873736,
+            "max_von_mises_away_from_loads_mpa": 69.56570114897464
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 15.718613454224611,
-            "max_displacement_mm": 0.03998665880919949,
-            "mean_loaded_displacement_mm": 0.02484561097955628,
-            "max_von_mises_mpa": 17.647865851025703,
-            "p99_von_mises_mpa": 13.416498562947115,
-            "max_von_mises_away_from_loads_mpa": 17.647865851025703
+            "compliance_n_mm": 15.718604418742869,
+            "max_displacement_mm": 0.03998685196958026,
+            "mean_loaded_displacement_mm": 0.024845679030867044,
+            "max_von_mises_mpa": 17.647856205738005,
+            "p99_von_mises_mpa": 13.416425051024985,
+            "max_von_mises_away_from_loads_mpa": 17.647856205738005
           }
         ],
-        "min_bar_buckling_factor": 0.7626777309990341,
-        "min_bar_buckling_factor_per_segment": 0.7626777309990341,
+        "min_bar_buckling_factor": 0.7626777115571419,
+        "min_bar_buckling_factor_per_segment": 0.7626777115571419,
         "bars_in_compression": 16,
         "sway_buckling": {
-          "factor": 0.45770498030248524,
+          "factor": 0.457704968634843,
           "load_case": 1,
           "legs": {
             "rear": {
@@ -1496,8 +1497,8 @@
               ],
               "shaft": 9,
               "length_mm": 355.0,
-              "width_mm": 18.300537109375,
-              "p_cr_k2_n": 169.2967796162987,
+              "width_mm": 18.31982421875,
+              "p_cr_k2_n": 169.47520309566326,
               "compression_n": 0.0
             },
             "front": {
@@ -1510,44 +1511,44 @@
               ],
               "shaft": 5,
               "length_mm": 420.11903075200007,
-              "width_mm": 18.300537109375,
-              "p_cr_k2_n": 120.88173740024955,
-              "compression_n": 633.9859287193617
+              "width_mm": 18.31982421875,
+              "p_cr_k2_n": 121.00913580810744,
+              "compression_n": 634.654108672172
             }
           }
         },
-        "total_compliance_n_mm": 161.50517728074473
+        "total_compliance_n_mm": 161.50454087441426
       },
       "conventional": {
         "thickness_mm": 3.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 1.2774403125,
-        "yield_factor_away_from_loads": 1.3904250172291035,
+        "area_mm2": 54393.75,
+        "mass_kg_per_plate": 1.2809728125000002,
+        "yield_factor_away_from_loads": 1.4345880372973288,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 748.9747134740924,
-            "max_displacement_mm": 3.732345118138449,
-            "mean_loaded_displacement_mm": 1.6432801777330714,
-            "max_von_mises_mpa": 204.85676281136588,
-            "p99_von_mises_mpa": 105.64923070479576,
-            "max_von_mises_away_from_loads_mpa": 169.01306944859041
+            "compliance_n_mm": 774.0944653147228,
+            "max_displacement_mm": 3.8902443712531896,
+            "mean_loaded_displacement_mm": 1.6758332593805658,
+            "max_von_mises_mpa": 204.5720206523661,
+            "p99_von_mises_mpa": 108.71821701658445,
+            "max_von_mises_away_from_loads_mpa": 163.8100931349775
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 12.246176478298532,
-            "max_displacement_mm": 0.043523805238466544,
-            "mean_loaded_displacement_mm": 0.02993880814868942,
-            "max_von_mises_mpa": 15.94976340636266,
-            "p99_von_mises_mpa": 10.029965671223785,
-            "max_von_mises_away_from_loads_mpa": 15.94976340636266
+            "compliance_n_mm": 12.246158680980995,
+            "max_displacement_mm": 0.04354919772115747,
+            "mean_loaded_displacement_mm": 0.02995282483548306,
+            "max_von_mises_mpa": 15.949699318468218,
+            "p99_von_mises_mpa": 10.027806587318375,
+            "max_von_mises_away_from_loads_mpa": 15.949699318468218
           }
         ],
-        "min_bar_buckling_factor": 0.9564289291883494,
-        "min_bar_buckling_factor_per_segment": 0.9564289291883494,
+        "min_bar_buckling_factor": 0.9564308708710573,
+        "min_bar_buckling_factor_per_segment": 0.9564308708710573,
         "bars_in_compression": 3,
         "sway_buckling": {
-          "factor": 0.467365062216384,
+          "factor": 0.46802880000165137,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -1561,7 +1562,7 @@
               "length_mm": 437.5,
               "width_mm": 27.499999999999957,
               "p_cr_k2_n": 167.50128612134483,
-              "compression_n": 640.2800433063654
+              "compression_n": 639.7592312544352
             },
             "front": {
               "members": [
@@ -1574,77 +1575,77 @@
               "length_mm": 437.5,
               "width_mm": 27.499999999999957,
               "p_cr_k2_n": 167.50128612134483,
-              "compression_n": 76.50989099896725
+              "compression_n": 76.01418320533224
             }
           }
         },
-        "total_compliance_n_mm": 761.2208899523908
+        "total_compliance_n_mm": 786.3406239957038
       }
     },
     {
       "volfrac": 0.18,
       "thickness_mm": 4.0,
       "area_residual_vs_organic": {
-        "straight": 0.0,
+        "straight": -0.002183155233827394,
         "conventional": 0.0
       },
       "organic": {
         "thickness_mm": 4.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 1.70325375,
-        "yield_factor_away_from_loads": 6.574440099043449,
+        "area_mm2": 54393.75,
+        "mass_kg_per_plate": 1.7079637500000002,
+        "yield_factor_away_from_loads": 6.574498557080634,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 81.32030449347769,
-            "max_displacement_mm": 0.5137185970195222,
-            "mean_loaded_displacement_mm": 0.17463184948514127,
-            "max_von_mises_mpa": 59.86011617342818,
-            "p99_von_mises_mpa": 23.037337504085887,
-            "max_von_mises_away_from_loads_mpa": 35.744488725996824
+            "compliance_n_mm": 81.26282948814365,
+            "max_displacement_mm": 0.5135409451916579,
+            "mean_loaded_displacement_mm": 0.17442920567530437,
+            "max_von_mises_mpa": 59.68360811987886,
+            "p99_von_mises_mpa": 23.027669767048586,
+            "max_von_mises_away_from_loads_mpa": 35.74417089907315
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 11.031354216268515,
-            "max_displacement_mm": 0.035035387332488954,
-            "mean_loaded_displacement_mm": 0.018290499953454973,
-            "max_von_mises_mpa": 14.115603867831148,
-            "p99_von_mises_mpa": 10.271732367595085,
-            "max_von_mises_away_from_loads_mpa": 14.115603867831148
+            "compliance_n_mm": 11.031135944514869,
+            "max_displacement_mm": 0.035043991615623125,
+            "mean_loaded_displacement_mm": 0.01829533070556579,
+            "max_von_mises_mpa": 14.116147412895772,
+            "p99_von_mises_mpa": 10.27129213649353,
+            "max_von_mises_away_from_loads_mpa": 14.116147412895772
           }
         ],
-        "total_compliance_n_mm": 92.3516587097462
+        "total_compliance_n_mm": 92.29396543265852
       },
       "straight": {
         "thickness_mm": 4.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 1.70325375,
-        "yield_factor_away_from_loads": 4.504137137801959,
+        "area_mm2": 54275.0,
+        "mass_kg_per_plate": 1.7042350000000002,
+        "yield_factor_away_from_loads": 4.504135344835113,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 109.33992286989007,
-            "max_displacement_mm": 0.7287277901593039,
-            "mean_loaded_displacement_mm": 0.2635183816801928,
-            "max_von_mises_mpa": 71.51224708015897,
-            "p99_von_mises_mpa": 33.624697732917255,
-            "max_von_mises_away_from_loads_mpa": 52.17425509265935
+            "compliance_n_mm": 109.33945234175356,
+            "max_displacement_mm": 0.728725748283365,
+            "mean_loaded_displacement_mm": 0.2635158204150181,
+            "max_von_mises_mpa": 71.5122666658229,
+            "p99_von_mises_mpa": 33.6174470451553,
+            "max_von_mises_away_from_loads_mpa": 52.17427586173098
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 11.788960090668457,
-            "max_displacement_mm": 0.029989994106899624,
-            "mean_loaded_displacement_mm": 0.01863420823466721,
-            "max_von_mises_mpa": 13.235899388269276,
-            "p99_von_mises_mpa": 10.062373922210336,
-            "max_von_mises_away_from_loads_mpa": 13.235899388269276
+            "compliance_n_mm": 11.788953314057153,
+            "max_displacement_mm": 0.029990138977185197,
+            "mean_loaded_displacement_mm": 0.018634259273150284,
+            "max_von_mises_mpa": 13.235892154303507,
+            "p99_von_mises_mpa": 10.06231878826874,
+            "max_von_mises_away_from_loads_mpa": 13.235892154303507
           }
         ],
-        "min_bar_buckling_factor": 1.8078286957014142,
-        "min_bar_buckling_factor_per_segment": 1.8078286957014142,
+        "min_bar_buckling_factor": 1.8078286496169285,
+        "min_bar_buckling_factor_per_segment": 1.8078286496169285,
         "bars_in_compression": 16,
         "sway_buckling": {
-          "factor": 1.0849303236799648,
+          "factor": 1.0849302960233311,
           "load_case": 1,
           "legs": {
             "rear": {
@@ -1659,8 +1660,8 @@
               ],
               "shaft": 9,
               "length_mm": 355.0,
-              "width_mm": 18.300537109375,
-              "p_cr_k2_n": 401.2960702015969,
+              "width_mm": 18.31982421875,
+              "p_cr_k2_n": 401.71899993046105,
               "compression_n": 0.0
             },
             "front": {
@@ -1673,44 +1674,44 @@
               ],
               "shaft": 5,
               "length_mm": 420.11903075200007,
-              "width_mm": 18.300537109375,
-              "p_cr_k2_n": 286.5344886524434,
-              "compression_n": 633.9859287193617
+              "width_mm": 18.31982421875,
+              "p_cr_k2_n": 286.8364700636621,
+              "compression_n": 634.6541086721721
             }
           }
         },
-        "total_compliance_n_mm": 121.12888296055853
+        "total_compliance_n_mm": 121.12840565581071
       },
       "conventional": {
         "thickness_mm": 4.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 1.70325375,
-        "yield_factor_away_from_loads": 1.853900022972138,
+        "area_mm2": 54393.75,
+        "mass_kg_per_plate": 1.7079637500000002,
+        "yield_factor_away_from_loads": 1.9127840497297717,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 561.7310351055692,
-            "max_displacement_mm": 2.799258838603837,
-            "mean_loaded_displacement_mm": 1.232460133299804,
-            "max_von_mises_mpa": 153.6425721085244,
-            "p99_von_mises_mpa": 79.23692302859682,
-            "max_von_mises_away_from_loads_mpa": 126.7598020864428
+            "compliance_n_mm": 580.570848986042,
+            "max_displacement_mm": 2.917683278439892,
+            "mean_loaded_displacement_mm": 1.2568749445354246,
+            "max_von_mises_mpa": 153.42901548927455,
+            "p99_von_mises_mpa": 81.53866276243834,
+            "max_von_mises_away_from_loads_mpa": 122.85756985123312
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 9.184632358723896,
-            "max_displacement_mm": 0.032642853928849906,
-            "mean_loaded_displacement_mm": 0.022454106111517068,
-            "max_von_mises_mpa": 11.962322554771994,
-            "p99_von_mises_mpa": 7.522474253417839,
-            "max_von_mises_away_from_loads_mpa": 11.962322554771994
+            "compliance_n_mm": 9.184619010735746,
+            "max_displacement_mm": 0.0326618982908681,
+            "mean_loaded_displacement_mm": 0.02246461862661229,
+            "max_von_mises_mpa": 11.962274488851163,
+            "p99_von_mises_mpa": 7.520854940488782,
+            "max_von_mises_away_from_loads_mpa": 11.962274488851163
           }
         ],
-        "min_bar_buckling_factor": 2.2670907951131243,
-        "min_bar_buckling_factor_per_segment": 2.2670907951131243,
+        "min_bar_buckling_factor": 2.2670953976202837,
+        "min_bar_buckling_factor_per_segment": 2.2670953976202837,
         "bars_in_compression": 3,
         "sway_buckling": {
-          "factor": 1.1078282956240215,
+          "factor": 1.1094016000039146,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -1724,7 +1725,7 @@
               "length_mm": 437.5,
               "width_mm": 27.499999999999957,
               "p_cr_k2_n": 397.04008562096556,
-              "compression_n": 640.2800433063655
+              "compression_n": 639.7592312544352
             },
             "front": {
               "members": [
@@ -1737,77 +1738,77 @@
               "length_mm": 437.5,
               "width_mm": 27.499999999999957,
               "p_cr_k2_n": 397.04008562096556,
-              "compression_n": 76.50989099896725
+              "compression_n": 76.01418320533223
             }
           }
         },
-        "total_compliance_n_mm": 570.915667464293
+        "total_compliance_n_mm": 589.7554679967778
       }
     },
     {
       "volfrac": 0.18,
       "thickness_mm": 5.0,
       "area_residual_vs_organic": {
-        "straight": 0.0,
+        "straight": -0.002183155233827394,
         "conventional": 0.0
       },
       "organic": {
         "thickness_mm": 5.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 2.1290671875,
-        "yield_factor_away_from_loads": 8.218050123804309,
+        "area_mm2": 54393.75,
+        "mass_kg_per_plate": 2.1349546875,
+        "yield_factor_away_from_loads": 8.218123196350792,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 65.05624359478216,
-            "max_displacement_mm": 0.4109748776156178,
-            "mean_loaded_displacement_mm": 0.13970547958811302,
-            "max_von_mises_mpa": 47.888092938742545,
-            "p99_von_mises_mpa": 18.429870003268707,
-            "max_von_mises_away_from_loads_mpa": 28.595590980797464
+            "compliance_n_mm": 65.01026359051491,
+            "max_displacement_mm": 0.41083275615332626,
+            "mean_loaded_displacement_mm": 0.13954336454024355,
+            "max_von_mises_mpa": 47.74688649590309,
+            "p99_von_mises_mpa": 18.422135813638867,
+            "max_von_mises_away_from_loads_mpa": 28.59533671925852
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 8.825083373014813,
-            "max_displacement_mm": 0.02802830986599116,
-            "mean_loaded_displacement_mm": 0.014632399962763979,
-            "max_von_mises_mpa": 11.292483094264918,
-            "p99_von_mises_mpa": 8.217385894076067,
-            "max_von_mises_away_from_loads_mpa": 11.292483094264918
+            "compliance_n_mm": 8.824908755611894,
+            "max_displacement_mm": 0.028035193292498498,
+            "mean_loaded_displacement_mm": 0.014636264564452632,
+            "max_von_mises_mpa": 11.29291793031662,
+            "p99_von_mises_mpa": 8.217033709194824,
+            "max_von_mises_away_from_loads_mpa": 11.29291793031662
           }
         ],
-        "total_compliance_n_mm": 73.88132696779698
+        "total_compliance_n_mm": 73.8351723461268
       },
       "straight": {
         "thickness_mm": 5.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 2.1290671875,
-        "yield_factor_away_from_loads": 5.630171422252449,
+        "area_mm2": 54275.0,
+        "mass_kg_per_plate": 2.1302937500000003,
+        "yield_factor_away_from_loads": 5.6301691810438905,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 87.47193829591207,
-            "max_displacement_mm": 0.582982232127443,
-            "mean_loaded_displacement_mm": 0.21081470534415428,
-            "max_von_mises_mpa": 57.20979766412717,
-            "p99_von_mises_mpa": 26.8997581863338,
-            "max_von_mises_away_from_loads_mpa": 41.739404074127485
+            "compliance_n_mm": 87.47156187340283,
+            "max_displacement_mm": 0.5829805986266919,
+            "mean_loaded_displacement_mm": 0.2108126563320145,
+            "max_von_mises_mpa": 57.20981333265834,
+            "p99_von_mises_mpa": 26.89395763612424,
+            "max_von_mises_away_from_loads_mpa": 41.739420689384794
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 9.431168072534767,
-            "max_displacement_mm": 0.0239919952855197,
-            "mean_loaded_displacement_mm": 0.01490736658773377,
-            "max_von_mises_mpa": 10.588719510615421,
-            "p99_von_mises_mpa": 8.04989913776827,
-            "max_von_mises_away_from_loads_mpa": 10.588719510615421
+            "compliance_n_mm": 9.431162651245721,
+            "max_displacement_mm": 0.023992111181748155,
+            "mean_loaded_displacement_mm": 0.014907407418520228,
+            "max_von_mises_mpa": 10.588713723442806,
+            "p99_von_mises_mpa": 8.049855030614992,
+            "max_von_mises_away_from_loads_mpa": 10.588713723442806
           }
         ],
-        "min_bar_buckling_factor": 3.5309154212918252,
-        "min_bar_buckling_factor_per_segment": 3.5309154212918252,
+        "min_bar_buckling_factor": 3.5309153312830643,
+        "min_bar_buckling_factor_per_segment": 3.5309153312830643,
         "bars_in_compression": 16,
         "sway_buckling": {
-          "factor": 2.1190045384374314,
+          "factor": 2.119004484420569,
           "load_case": 1,
           "legs": {
             "rear": {
@@ -1822,8 +1823,8 @@
               ],
               "shaft": 9,
               "length_mm": 355.0,
-              "width_mm": 18.300537109375,
-              "p_cr_k2_n": 783.7813871124939,
+              "width_mm": 18.31982421875,
+              "p_cr_k2_n": 784.6074217391817,
               "compression_n": 0.0
             },
             "front": {
@@ -1836,44 +1837,44 @@
               ],
               "shaft": 5,
               "length_mm": 420.11903075200007,
-              "width_mm": 18.300537109375,
-              "p_cr_k2_n": 559.6376731493035,
-              "compression_n": 633.9859287193617
+              "width_mm": 18.31982421875,
+              "p_cr_k2_n": 560.22748059309,
+              "compression_n": 634.654108672172
             }
           }
         },
-        "total_compliance_n_mm": 96.90310636844683
+        "total_compliance_n_mm": 96.90272452464856
       },
       "conventional": {
         "thickness_mm": 5.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 2.1290671875,
-        "yield_factor_away_from_loads": 2.3173750287151726,
+        "area_mm2": 54393.75,
+        "mass_kg_per_plate": 2.1349546875,
+        "yield_factor_away_from_loads": 2.3909800621622144,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 449.3848280844555,
-            "max_displacement_mm": 2.2394070708830696,
-            "mean_loaded_displacement_mm": 0.9859681066398431,
-            "max_von_mises_mpa": 122.91405768681953,
-            "p99_von_mises_mpa": 63.38953842287745,
-            "max_von_mises_away_from_loads_mpa": 101.40784166915425
+            "compliance_n_mm": 464.45667918883373,
+            "max_displacement_mm": 2.334146622751914,
+            "mean_loaded_displacement_mm": 1.0054999556283395,
+            "max_von_mises_mpa": 122.74321239141965,
+            "p99_von_mises_mpa": 65.23093020995069,
+            "max_von_mises_away_from_loads_mpa": 98.28605588098651
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 7.347705886979118,
-            "max_displacement_mm": 0.02611428314307993,
-            "mean_loaded_displacement_mm": 0.017963284889213654,
-            "max_von_mises_mpa": 9.569858043817595,
-            "p99_von_mises_mpa": 6.017979402734271,
-            "max_von_mises_away_from_loads_mpa": 9.569858043817595
+            "compliance_n_mm": 7.347695208588598,
+            "max_displacement_mm": 0.02612951863269448,
+            "mean_loaded_displacement_mm": 0.017971694901289834,
+            "max_von_mises_mpa": 9.56981959108093,
+            "p99_von_mises_mpa": 6.016683952391026,
+            "max_von_mises_away_from_loads_mpa": 9.56981959108093
           }
         ],
-        "min_bar_buckling_factor": 4.427911709205321,
-        "min_bar_buckling_factor_per_segment": 4.427911709205321,
+        "min_bar_buckling_factor": 4.4279206984771164,
+        "min_bar_buckling_factor_per_segment": 4.4279206984771164,
         "bars_in_compression": 3,
         "sway_buckling": {
-          "factor": 2.1637271398906663,
+          "factor": 2.1668000000076453,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -1887,7 +1888,7 @@
               "length_mm": 437.5,
               "width_mm": 27.499999999999957,
               "p_cr_k2_n": 775.4689172284482,
-              "compression_n": 640.2800433063655
+              "compression_n": 639.7592312544352
             },
             "front": {
               "members": [
@@ -1900,77 +1901,77 @@
               "length_mm": 437.5,
               "width_mm": 27.499999999999957,
               "p_cr_k2_n": 775.4689172284482,
-              "compression_n": 76.50989099896722
+              "compression_n": 76.01418320533222
             }
           }
         },
-        "total_compliance_n_mm": 456.7325339714346
+        "total_compliance_n_mm": 471.80437439742235
       }
     },
     {
       "volfrac": 0.18,
       "thickness_mm": 6.0,
       "area_residual_vs_organic": {
-        "straight": 0.0,
+        "straight": -0.002183155233827394,
         "conventional": 0.0
       },
       "organic": {
         "thickness_mm": 6.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 2.554880625,
-        "yield_factor_away_from_loads": 9.861660148565173,
+        "area_mm2": 54393.75,
+        "mass_kg_per_plate": 2.5619456250000003,
+        "yield_factor_away_from_loads": 9.86174783562095,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 54.213536328985136,
-            "max_displacement_mm": 0.3424790646796815,
-            "mean_loaded_displacement_mm": 0.11642123299009416,
-            "max_von_mises_mpa": 39.906744115618785,
-            "p99_von_mises_mpa": 15.358225002723922,
-            "max_von_mises_away_from_loads_mpa": 23.82965915066455
+            "compliance_n_mm": 54.17521965876243,
+            "max_displacement_mm": 0.3423606301277719,
+            "mean_loaded_displacement_mm": 0.1162861371168696,
+            "max_von_mises_mpa": 39.789072079919244,
+            "p99_von_mises_mpa": 15.351779844699058,
+            "max_von_mises_away_from_loads_mpa": 23.829447266048767
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 7.354236144179009,
-            "max_displacement_mm": 0.023356924888325966,
-            "mean_loaded_displacement_mm": 0.012193666635636648,
-            "max_von_mises_mpa": 9.410402578554098,
-            "p99_von_mises_mpa": 6.847821578396723,
-            "max_von_mises_away_from_loads_mpa": 9.410402578554098
+            "compliance_n_mm": 7.354090629676579,
+            "max_displacement_mm": 0.02336266107708208,
+            "mean_loaded_displacement_mm": 0.012196887137043859,
+            "max_von_mises_mpa": 9.410764941930516,
+            "p99_von_mises_mpa": 6.847528090995688,
+            "max_von_mises_away_from_loads_mpa": 9.410764941930516
           }
         ],
-        "total_compliance_n_mm": 61.56777247316415
+        "total_compliance_n_mm": 61.52931028843901
       },
       "straight": {
         "thickness_mm": 6.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 2.554880625,
-        "yield_factor_away_from_loads": 6.756205706702938,
+        "area_mm2": 54275.0,
+        "mass_kg_per_plate": 2.5563525,
+        "yield_factor_away_from_loads": 6.75620301725267,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 72.89328191326005,
-            "max_displacement_mm": 0.48581852677286924,
-            "mean_loaded_displacement_mm": 0.1756789211201286,
-            "max_von_mises_mpa": 47.674831386772645,
-            "p99_von_mises_mpa": 22.416465155278164,
-            "max_von_mises_away_from_loads_mpa": 34.78283672843957
+            "compliance_n_mm": 72.8929682278357,
+            "max_displacement_mm": 0.4858171655222433,
+            "mean_loaded_displacement_mm": 0.1756772136100121,
+            "max_von_mises_mpa": 47.674844443881945,
+            "p99_von_mises_mpa": 22.411631363436868,
+            "max_von_mises_away_from_loads_mpa": 34.78285057448732
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 7.859306727112306,
-            "max_displacement_mm": 0.019993329404599747,
-            "mean_loaded_displacement_mm": 0.01242280548977814,
-            "max_von_mises_mpa": 8.823932925512851,
-            "p99_von_mises_mpa": 6.708249281473558,
-            "max_von_mises_away_from_loads_mpa": 8.823932925512851
+            "compliance_n_mm": 7.859302209371434,
+            "max_displacement_mm": 0.01999342598479013,
+            "mean_loaded_displacement_mm": 0.012422839515433522,
+            "max_von_mises_mpa": 8.823928102869003,
+            "p99_von_mises_mpa": 6.708212525512493,
+            "max_von_mises_away_from_loads_mpa": 8.823928102869003
           }
         ],
-        "min_bar_buckling_factor": 6.101421847992273,
-        "min_bar_buckling_factor_per_segment": 6.101421847992273,
+        "min_bar_buckling_factor": 6.101421692457135,
+        "min_bar_buckling_factor_per_segment": 6.101421692457135,
         "bars_in_compression": 16,
         "sway_buckling": {
-          "factor": 3.661639842419882,
+          "factor": 3.661639749078744,
           "load_case": 1,
           "legs": {
             "rear": {
@@ -1985,8 +1986,8 @@
               ],
               "shaft": 9,
               "length_mm": 355.0,
-              "width_mm": 18.300537109375,
-              "p_cr_k2_n": 1354.3742369303895,
+              "width_mm": 18.31982421875,
+              "p_cr_k2_n": 1355.801624765306,
               "compression_n": 0.0
             },
             "front": {
@@ -1999,44 +2000,44 @@
               ],
               "shaft": 5,
               "length_mm": 420.11903075200007,
-              "width_mm": 18.300537109375,
-              "p_cr_k2_n": 967.0538992019964,
-              "compression_n": 633.9859287193617
+              "width_mm": 18.31982421875,
+              "p_cr_k2_n": 968.0730864648596,
+              "compression_n": 634.654108672172
             }
           }
         },
-        "total_compliance_n_mm": 80.75258864037237
+        "total_compliance_n_mm": 80.75227043720713
       },
       "conventional": {
         "thickness_mm": 6.0,
-        "area_mm2": 54243.75,
-        "mass_kg_per_plate": 2.554880625,
-        "yield_factor_away_from_loads": 2.780850034458207,
+        "area_mm2": 54393.75,
+        "mass_kg_per_plate": 2.5619456250000003,
+        "yield_factor_away_from_loads": 2.8691760745946575,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 374.4873567370462,
-            "max_displacement_mm": 1.8661725590692244,
-            "mean_loaded_displacement_mm": 0.8216400888665357,
-            "max_von_mises_mpa": 102.42838140568294,
-            "p99_von_mises_mpa": 52.82461535239788,
-            "max_von_mises_away_from_loads_mpa": 84.50653472429521
+            "compliance_n_mm": 387.0472326573614,
+            "max_displacement_mm": 1.9451221856265948,
+            "mean_loaded_displacement_mm": 0.8379166296902829,
+            "max_von_mises_mpa": 102.28601032618305,
+            "p99_von_mises_mpa": 54.35910850829222,
+            "max_von_mises_away_from_loads_mpa": 81.90504656748875
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 6.123088239149266,
-            "max_displacement_mm": 0.021761902619233272,
-            "mean_loaded_displacement_mm": 0.01496940407434471,
-            "max_von_mises_mpa": 7.97488170318133,
-            "p99_von_mises_mpa": 5.014982835611892,
-            "max_von_mises_away_from_loads_mpa": 7.97488170318133
+            "compliance_n_mm": 6.123079340490498,
+            "max_displacement_mm": 0.021774598860578736,
+            "mean_loaded_displacement_mm": 0.01497641241774153,
+            "max_von_mises_mpa": 7.974849659234109,
+            "p99_von_mises_mpa": 5.013903293659188,
+            "max_von_mises_away_from_loads_mpa": 7.974849659234109
           }
         ],
-        "min_bar_buckling_factor": 7.651431433506795,
-        "min_bar_buckling_factor_per_segment": 7.651431433506795,
+        "min_bar_buckling_factor": 7.651446966968458,
+        "min_bar_buckling_factor_per_segment": 7.651446966968458,
         "bars_in_compression": 3,
         "sway_buckling": {
-          "factor": 3.738920497731072,
+          "factor": 3.744230400013211,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -2050,7 +2051,7 @@
               "length_mm": 437.5,
               "width_mm": 27.499999999999957,
               "p_cr_k2_n": 1340.0102889707587,
-              "compression_n": 640.2800433063654
+              "compression_n": 639.7592312544352
             },
             "front": {
               "members": [
@@ -2063,11 +2064,11 @@
               "length_mm": 437.5,
               "width_mm": 27.499999999999957,
               "p_cr_k2_n": 1340.0102889707587,
-              "compression_n": 76.50989099896725
+              "compression_n": 76.01418320533224
             }
           }
         },
-        "total_compliance_n_mm": 380.6104449761954
+        "total_compliance_n_mm": 393.1703119978519
       }
     }
   ],
@@ -2077,61 +2078,61 @@
     "versions": {
       "organic": {
         "thickness_mm": 5.0,
-        "area_mm2": 41681.25,
-        "mass_kg_per_plate": 1.6359890625000002,
-        "yield_factor_away_from_loads": 4.0025956108941845,
+        "area_mm2": 41781.25,
+        "mass_kg_per_plate": 1.6399140625000002,
+        "yield_factor_away_from_loads": 4.002595610719711,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 243.2331590687953,
-            "max_displacement_mm": 1.5026006526307316,
-            "mean_loaded_displacement_mm": 0.5596095372641424,
-            "max_von_mises_mpa": 95.4363043046425,
-            "p99_von_mises_mpa": 41.873739377020705,
-            "max_von_mises_away_from_loads_mpa": 58.71190168709068
+            "compliance_n_mm": 243.20968340067552,
+            "max_displacement_mm": 1.5025310590543806,
+            "mean_loaded_displacement_mm": 0.5595378230791104,
+            "max_von_mises_mpa": 95.43631825012194,
+            "p99_von_mises_mpa": 41.87258711867455,
+            "max_von_mises_away_from_loads_mpa": 58.71190168964994
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 11.171778826854114,
-            "max_displacement_mm": 0.04401411931314549,
-            "mean_loaded_displacement_mm": 0.037757426505542424,
-            "max_von_mises_mpa": 13.772197322715506,
-            "p99_von_mises_mpa": 10.294477135937015,
-            "max_von_mises_away_from_loads_mpa": 13.772197322715506
+            "compliance_n_mm": 11.171717603468402,
+            "max_displacement_mm": 0.04401053992300361,
+            "mean_loaded_displacement_mm": 0.03775393599303148,
+            "max_von_mises_mpa": 13.772336743967722,
+            "p99_von_mises_mpa": 10.293903900638638,
+            "max_von_mises_away_from_loads_mpa": 13.772336743967722
           }
         ],
-        "total_compliance_n_mm": 254.4049378956494
+        "total_compliance_n_mm": 254.38140100414392
       },
       "straight": {
         "thickness_mm": 5.0,
-        "area_mm2": 41675.0,
-        "mass_kg_per_plate": 1.63574375,
-        "yield_factor_away_from_loads": 2.975446492794635,
+        "area_mm2": 41768.75,
+        "mass_kg_per_plate": 1.6394234375,
+        "yield_factor_away_from_loads": 2.9755482079129956,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 316.37118068111,
-            "max_displacement_mm": 1.8814315527483871,
-            "mean_loaded_displacement_mm": 0.8035937179679457,
-            "max_von_mises_mpa": 111.37348556905248,
-            "p99_von_mises_mpa": 56.00125732465635,
-            "max_von_mises_away_from_loads_mpa": 78.9797432315042
+            "compliance_n_mm": 316.2826770164724,
+            "max_displacement_mm": 1.8812460927504577,
+            "mean_loaded_displacement_mm": 0.8031948641204676,
+            "max_von_mises_mpa": 111.37307102706394,
+            "p99_von_mises_mpa": 55.99653440904607,
+            "max_von_mises_away_from_loads_mpa": 78.97704341507726
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 11.578334615117791,
-            "max_displacement_mm": 0.042204439317065655,
-            "mean_loaded_displacement_mm": 0.02736449107678445,
-            "max_von_mises_mpa": 12.176390148022728,
-            "p99_von_mises_mpa": 9.27676890228108,
-            "max_von_mises_away_from_loads_mpa": 12.176390148022728
+            "compliance_n_mm": 11.576044830865715,
+            "max_displacement_mm": 0.042206367786882505,
+            "mean_loaded_displacement_mm": 0.027185217520271362,
+            "max_von_mises_mpa": 12.17981047842188,
+            "p99_von_mises_mpa": 9.276739343214293,
+            "max_von_mises_away_from_loads_mpa": 12.17981047842188
           }
         ],
-        "min_bar_buckling_factor": 3.097670908888583,
-        "min_bar_buckling_factor_per_segment": 3.097670908888583,
+        "min_bar_buckling_factor": 3.097706358155404,
+        "min_bar_buckling_factor_per_segment": 3.097706358155404,
         "bars_in_compression": 9,
         "sway_buckling": {
-          "factor": 1.4057045923816303,
+          "factor": 1.4120604192245987,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -2148,9 +2149,9 @@
               ],
               "shaft": 12,
               "length_mm": 429.6995560535398,
-              "width_mm": 16.05060594555583,
-              "p_cr_k2_n": 469.1907466424363,
-              "compression_n": 605.2413573599075
+              "width_mm": 16.063232421874996,
+              "p_cr_k2_n": 469.5598433526632,
+              "compression_n": 602.667190758755
             },
             "front": {
               "members": [
@@ -2161,44 +2162,44 @@
               ],
               "shaft": 8,
               "length_mm": 420.0297608503474,
-              "width_mm": 16.05060594555583,
-              "p_cr_k2_n": 491.04254532860176,
-              "compression_n": 77.85614205435587
+              "width_mm": 16.063232421874996,
+              "p_cr_k2_n": 491.4288321199744,
+              "compression_n": 77.89056894414992
             }
           }
         },
-        "total_compliance_n_mm": 327.9495152962278
+        "total_compliance_n_mm": 327.85872184733813
       },
       "conventional": {
         "thickness_mm": 5.0,
-        "area_mm2": 41681.25,
-        "mass_kg_per_plate": 1.6359890625000002,
-        "yield_factor_away_from_loads": 2.419820571922946,
+        "area_mm2": 41781.25,
+        "mass_kg_per_plate": 1.6399140625000002,
+        "yield_factor_away_from_loads": 2.375785297790818,
         "cases": [
           {
             "load_case": "seat_and_back",
-            "compliance_n_mm": 720.5729227311422,
-            "max_displacement_mm": 3.445340192207092,
-            "mean_loaded_displacement_mm": 2.0948013442895337,
-            "max_von_mises_mpa": 131.04539926478085,
-            "p99_von_mises_mpa": 72.99151630119577,
-            "max_von_mises_away_from_loads_mpa": 97.11463846811327
+            "compliance_n_mm": 742.6935749060773,
+            "max_displacement_mm": 3.587188314175132,
+            "mean_loaded_displacement_mm": 2.11279210221834,
+            "max_von_mises_mpa": 130.96746793376164,
+            "p99_von_mises_mpa": 73.69972690134867,
+            "max_von_mises_away_from_loads_mpa": 98.91466211972963
           },
           {
             "load_case": "front_edge",
-            "compliance_n_mm": 12.15304154103432,
-            "max_displacement_mm": 0.035375623257970085,
-            "mean_loaded_displacement_mm": 0.02918572099237527,
-            "max_von_mises_mpa": 12.40872980945737,
-            "p99_von_mises_mpa": 9.598265605774735,
-            "max_von_mises_away_from_loads_mpa": 12.40872980945737
+            "compliance_n_mm": 12.15308568184285,
+            "max_displacement_mm": 0.0354481439727369,
+            "mean_loaded_displacement_mm": 0.029270226137795258,
+            "max_von_mises_mpa": 12.40721311870846,
+            "p99_von_mises_mpa": 9.596999860038599,
+            "max_von_mises_away_from_loads_mpa": 12.40721311870846
           }
         ],
-        "min_bar_buckling_factor": 2.644641041030958,
-        "min_bar_buckling_factor_per_segment": 2.644641041030958,
+        "min_bar_buckling_factor": 2.644655357948989,
+        "min_bar_buckling_factor_per_segment": 2.644655357948989,
         "bars_in_compression": 4,
         "sway_buckling": {
-          "factor": 1.3021610496986382,
+          "factor": 1.3055563219601198,
           "load_case": 0,
           "legs": {
             "rear": {
@@ -2212,7 +2213,7 @@
               "length_mm": 437.5,
               "width_mm": 17.49999999999998,
               "p_cr_k2_n": 493.4802200544673,
-              "compression_n": 704.3999302564656
+              "compression_n": 703.661505751412
             },
             "front": {
               "members": [
@@ -2225,15 +2226,15 @@
               "length_mm": 437.5,
               "width_mm": 17.49999999999998,
               "p_cr_k2_n": 493.4802200544673,
-              "compression_n": 53.54044918995455
+              "compression_n": 52.30774927631767
             }
           }
         },
-        "total_compliance_n_mm": 732.7259642721765
+        "total_compliance_n_mm": 754.8466605879202
       }
     },
-    "straight_over_organic_compliance": 1.2890847088461175,
-    "conventional_over_straight_compliance": 2.234264513580163,
+    "straight_over_organic_compliance": 1.2888470641059062,
+    "conventional_over_straight_compliance": 2.302353453751954,
     "members": [
       {
         "a": [
@@ -2244,7 +2245,7 @@
           417.5,
           2.5
         ],
-        "width_mm": 8.025302972777915
+        "width_mm": 8.031616210937498
       },
       {
         "a": [
@@ -2255,7 +2256,7 @@
           482.5,
           432.5
         ],
-        "width_mm": 24.075908918333745
+        "width_mm": 24.094848632812493
       },
       {
         "a": [
@@ -2266,7 +2267,7 @@
           67.5,
           472.5
         ],
-        "width_mm": 24.075908918333745
+        "width_mm": 24.094848632812493
       },
       {
         "a": [
@@ -2277,7 +2278,7 @@
           102.5,
           427.5
         ],
-        "width_mm": 33.08917183434676
+        "width_mm": 33.1152019821184
       },
       {
         "a": [
@@ -2288,7 +2289,7 @@
           52.5,
           7.5
         ],
-        "width_mm": 8.025302972777915
+        "width_mm": 8.031616210937498
       },
       {
         "a": [
@@ -2299,7 +2300,7 @@
           7.5,
           12.5
         ],
-        "width_mm": 20.322053799836926
+        "width_mm": 20.338040481706187
       },
       {
         "a": [
@@ -2310,7 +2311,7 @@
           12.5,
           72.5
         ],
-        "width_mm": 17.945122987162563
+        "width_mm": 17.959239816845535
       },
       {
         "a": [
@@ -2321,7 +2322,7 @@
           467.5,
           7.5
         ],
-        "width_mm": 11.349492306255645
+        "width_mm": 11.35842057328342
       },
       {
         "a": [
@@ -2332,7 +2333,7 @@
           457.5,
           432.5
         ],
-        "width_mm": 16.05060594555583
+        "width_mm": 16.063232421874996
       },
       {
         "a": [
@@ -2343,7 +2344,7 @@
           37.5,
           57.5
         ],
-        "width_mm": 16.05060594555583
+        "width_mm": 16.063232421874996
       },
       {
         "a": [
@@ -2354,7 +2355,7 @@
           47.5,
           12.5
         ],
-        "width_mm": 16.05060594555583
+        "width_mm": 16.063232421874996
       },
       {
         "a": [
@@ -2365,7 +2366,7 @@
           2.5,
           137.5
         ],
-        "width_mm": 17.945122987162563
+        "width_mm": 17.959239816845535
       },
       {
         "a": [
@@ -2376,7 +2377,7 @@
           107.5,
           422.5
         ],
-        "width_mm": 16.05060594555583
+        "width_mm": 16.063232421874996
       },
       {
         "a": [
@@ -2387,7 +2388,7 @@
           112.5,
           427.5
         ],
-        "width_mm": 24.075908918333745
+        "width_mm": 24.094848632812493
       }
     ],
     "conventional_members": [
@@ -2433,50 +2434,50 @@
           32.608003680651045,
           805.0
         ],
-        "width_mm": 36.674804687499964
+        "width_mm": 34.17968749999996
       }
     ],
     "bars": [
       {
         "member": 0,
         "length_mm": 45.27692569068709,
-        "width_mm": 8.025302972777915,
+        "width_mm": 8.031616210937498,
         "path": 0,
         "axial_n_by_case": [
-          -24.22990912689482,
-          -16.21118954490558
+          -24.226547167599893,
+          -16.211683656141076
         ],
         "compression": {
-          "factor": 3488.217829919126,
-          "axial_n": -24.22990912689482,
-          "p_cr_n": 84519.20103375468,
+          "factor": 3491.4463412738937,
+          "axial_n": -24.226547167599893,
+          "p_cr_n": 84585.68947001606,
           "load_case": 0,
           "slenderness": 31.36877428271624,
-          "ec3_curve_c_factor": 362.60289472494907
+          "ec3_curve_c_factor": 362.93850093418587
         },
         "chain": {
           "members": [
             0
           ],
           "length_mm": 45.27692569068709,
-          "width_mm": 8.025302972777915,
+          "width_mm": 8.031616210937498,
           "compression": {
-            "factor": 3488.217829919126,
-            "axial_n": -24.22990912689482,
-            "p_cr_n": 84519.20103375468,
+            "factor": 3491.4463412738937,
+            "axial_n": -24.226547167599893,
+            "p_cr_n": 84585.68947001606,
             "load_case": 0
           }
         },
-        "governing_factor": 3488.217829919126
+        "governing_factor": 3491.4463412738937
       },
       {
         "member": 1,
         "length_mm": 20.615528128088304,
-        "width_mm": 24.075908918333745,
+        "width_mm": 24.094848632812493,
         "path": 5,
         "axial_n_by_case": [
-          12.676172378399816,
-          37.57650232978567
+          12.675299207539208,
+          37.59904196119443
         ],
         "compression": null,
         "chain": {
@@ -2484,7 +2485,7 @@
             1
           ],
           "length_mm": 20.615528128088304,
-          "width_mm": 24.075908918333745,
+          "width_mm": 24.094848632812493,
           "compression": null
         },
         "governing_factor": null
@@ -2492,19 +2493,19 @@
       {
         "member": 2,
         "length_mm": 342.3448553724738,
-        "width_mm": 24.075908918333745,
+        "width_mm": 24.094848632812493,
         "path": 14,
         "axial_n_by_case": [
-          -848.3614044796427,
-          -2.2078282798409925e-05
+          -849.0287819568142,
+          -2.2005758209738514e-05
         ],
         "compression": {
-          "factor": 5.227836356151953,
-          "axial_n": -848.3614044796427,
-          "p_cr_n": 4435.094593494809,
+          "factor": 5.227836357026902,
+          "axial_n": -849.0287819568142,
+          "p_cr_n": 4438.5835344761,
           "load_case": 0,
           "slenderness": 237.18347328597747,
-          "ec3_curve_c_factor": 4.337148856876567
+          "ec3_curve_c_factor": 4.337148857602448
         },
         "chain": {
           "members": [
@@ -2512,24 +2513,24 @@
             3
           ],
           "length_mm": 399.3536266274307,
-          "width_mm": 24.075908918333745,
+          "width_mm": 24.094848632812493,
           "compression": {
-            "factor": 3.8417962730947433,
-            "axial_n": -848.3614044796427,
-            "p_cr_n": 3259.2316819673133,
+            "factor": 3.84179627373772,
+            "axial_n": -849.0287819568142,
+            "p_cr_n": 3261.795610817764,
             "load_case": 0
           }
         },
-        "governing_factor": 3.8417962730947433
+        "governing_factor": 3.84179627373772
       },
       {
         "member": 3,
         "length_mm": 57.0087712549569,
-        "width_mm": 33.08917183434676,
+        "width_mm": 33.1152019821184,
         "path": 14,
         "axial_n_by_case": [
-          601.6532890442849,
-          0.1646434238231621
+          602.1306452755614,
+          0.1663230143046607
         ],
         "compression": null,
         "chain": {
@@ -2538,24 +2539,24 @@
             3
           ],
           "length_mm": 399.3536266274307,
-          "width_mm": 24.075908918333745,
+          "width_mm": 24.094848632812493,
           "compression": {
-            "factor": 3.8417962730947433,
-            "axial_n": -848.3614044796427,
-            "p_cr_n": 3259.2316819673133,
+            "factor": 3.84179627373772,
+            "axial_n": -849.0287819568142,
+            "p_cr_n": 3261.795610817764,
             "load_case": 0
           }
         },
-        "governing_factor": 3.8417962730947433
+        "governing_factor": 3.84179627373772
       },
       {
         "member": 4,
         "length_mm": 30.4138126514911,
-        "width_mm": 8.025302972777915,
+        "width_mm": 8.031616210937498,
         "path": 16,
         "axial_n_by_case": [
-          163.7209164916875,
-          6.901880248406828
+          162.31659409392097,
+          6.84309104784393
         ],
         "compression": null,
         "chain": {
@@ -2563,7 +2564,7 @@
             4
           ],
           "length_mm": 30.4138126514911,
-          "width_mm": 8.025302972777915,
+          "width_mm": 8.031616210937498,
           "compression": null
         },
         "governing_factor": null
@@ -2571,19 +2572,19 @@
       {
         "member": 5,
         "length_mm": 35.35533905932738,
-        "width_mm": 20.322053799836926,
+        "width_mm": 20.338040481706187,
         "path": 17,
         "axial_n_by_case": [
-          -128.53661720403082,
-          -5.235189067965962
+          -111.98001480456733,
+          -4.528132559479193
         ],
         "compression": {
-          "factor": 2730.72851124926,
-          "axial_n": -128.53661720403082,
-          "p_cr_n": 350998.6053385791,
+          "factor": 3136.941219794241,
+          "axial_n": -111.98001480456733,
+          "p_cr_n": 351274.7242336166,
           "load_case": 0,
           "slenderness": 24.49489742783178,
-          "ec3_curve_c_factor": 180.02697604578339
+          "ec3_curve_c_factor": 206.8070990969997
         },
         "chain": {
           "members": [
@@ -2591,32 +2592,32 @@
             6
           ],
           "length_mm": 95.56331195328886,
-          "width_mm": 17.945122987162563,
+          "width_mm": 17.959239816845535,
           "compression": {
-            "factor": 39.25934343090081,
-            "axial_n": -1080.6096174948689,
-            "p_cr_n": 42424.02408796542,
+            "factor": 39.20686083112047,
+            "axial_n": -1082.9073471481413,
+            "p_cr_n": 42457.39765263504,
             "load_case": 0
           }
         },
-        "governing_factor": 39.25934343090081
+        "governing_factor": 39.20686083112047
       },
       {
         "member": 6,
         "length_mm": 60.207972893961475,
-        "width_mm": 17.945122987162563,
+        "width_mm": 17.959239816845535,
         "path": 17,
         "axial_n_by_case": [
-          -1080.6096174948689,
-          -43.98276414262413
+          -1082.9073471481413,
+          -44.058052087719226
         ],
         "compression": {
-          "factor": 98.90480859723937,
-          "axial_n": -1080.6096174948689,
-          "p_cr_n": 106877.48738666605,
+          "factor": 98.77259086173146,
+          "axial_n": -1082.9073471481413,
+          "p_cr_n": 106961.56434102636,
           "load_case": 0,
           "slenderness": 41.71330722922841,
-          "ec3_curve_c_factor": 17.04812088153367
+          "ec3_curve_c_factor": 17.02533064545121
         },
         "chain": {
           "members": [
@@ -2624,88 +2625,88 @@
             6
           ],
           "length_mm": 95.56331195328886,
-          "width_mm": 17.945122987162563,
+          "width_mm": 17.959239816845535,
           "compression": {
-            "factor": 39.25934343090081,
-            "axial_n": -1080.6096174948689,
-            "p_cr_n": 42424.02408796542,
+            "factor": 39.20686083112047,
+            "axial_n": -1082.9073471481413,
+            "p_cr_n": 42457.39765263504,
             "load_case": 0
           }
         },
-        "governing_factor": 39.25934343090081
+        "governing_factor": 39.20686083112047
       },
       {
         "member": 7,
         "length_mm": 11.180339887498949,
-        "width_mm": 11.349492306255645,
+        "width_mm": 11.35842057328342,
         "path": 19,
         "axial_n_by_case": [
-          72.53899171196133,
-          -132.1408923035328
+          72.51465185791766,
+          -132.29150038872928
         ],
         "compression": {
-          "factor": 14834.639392144665,
-          "axial_n": -132.1408923035328,
-          "p_cr_n": 1960262.4862791337,
+          "factor": 14829.40743454159,
+          "axial_n": -132.29150038872928,
+          "p_cr_n": 1961804.5593912837,
           "load_case": 1,
           "slenderness": 7.745966692414833,
-          "ec3_curve_c_factor": 100.91995919944193
+          "ec3_curve_c_factor": 100.88436622452168
         },
         "chain": {
           "members": [
             7
           ],
           "length_mm": 11.180339887498949,
-          "width_mm": 11.349492306255645,
+          "width_mm": 11.35842057328342,
           "compression": {
-            "factor": 14834.639392144665,
-            "axial_n": -132.1408923035328,
-            "p_cr_n": 1960262.4862791337,
+            "factor": 14829.40743454159,
+            "axial_n": -132.29150038872928,
+            "p_cr_n": 1961804.5593912837,
             "load_case": 1
           }
         },
-        "governing_factor": 14834.639392144665
+        "governing_factor": 14829.40743454159
       },
       {
         "member": 8,
         "length_mm": 420.0297608503474,
-        "width_mm": 16.05060594555583,
+        "width_mm": 16.063232421874996,
         "path": 21,
         "axial_n_by_case": [
-          -77.85614205435587,
-          -634.0796808590406
+          -77.89056894414992,
+          -634.5712282588415
         ],
         "compression": {
-          "factor": 3.097670908888583,
-          "axial_n": -634.0796808590406,
-          "p_cr_n": 1964.170181314407,
+          "factor": 3.097706358155404,
+          "axial_n": -634.5712282588415,
+          "p_cr_n": 1965.7153284798976,
           "load_case": 1,
           "slenderness": 291.0051545935226,
-          "ec3_curve_c_factor": 2.6647022574789703
+          "ec3_curve_c_factor": 2.664732751919506
         },
         "chain": {
           "members": [
             8
           ],
           "length_mm": 420.0297608503474,
-          "width_mm": 16.05060594555583,
+          "width_mm": 16.063232421874996,
           "compression": {
-            "factor": 3.097670908888583,
-            "axial_n": -634.0796808590406,
-            "p_cr_n": 1964.170181314407,
+            "factor": 3.097706358155404,
+            "axial_n": -634.5712282588415,
+            "p_cr_n": 1965.7153284798976,
             "load_case": 1
           }
         },
-        "governing_factor": 3.097670908888583
+        "governing_factor": 3.097706358155404
       },
       {
         "member": 9,
         "length_mm": 29.154759474226502,
-        "width_mm": 16.05060594555583,
+        "width_mm": 16.063232421874996,
         "path": 22,
         "axial_n_by_case": [
-          701.3220459700607,
-          35.79778300238636
+          701.207434070613,
+          35.766611119193826
         ],
         "compression": null,
         "chain": {
@@ -2714,7 +2715,7 @@
             10
           ],
           "length_mm": 75.25248176069094,
-          "width_mm": 16.05060594555583,
+          "width_mm": 16.063232421874996,
           "compression": null
         },
         "governing_factor": null
@@ -2722,11 +2723,11 @@
       {
         "member": 10,
         "length_mm": 46.09772228646444,
-        "width_mm": 16.05060594555583,
+        "width_mm": 16.063232421874996,
         "path": 22,
         "axial_n_by_case": [
-          768.6049972545128,
-          36.07097413872998
+          765.6121726723451,
+          35.929091492599824
         ],
         "compression": null,
         "chain": {
@@ -2735,7 +2736,7 @@
             10
           ],
           "length_mm": 75.25248176069094,
-          "width_mm": 16.05060594555583,
+          "width_mm": 16.063232421874996,
           "compression": null
         },
         "governing_factor": null
@@ -2743,19 +2744,19 @@
       {
         "member": 11,
         "length_mm": 65.76473218982953,
-        "width_mm": 17.945122987162563,
+        "width_mm": 17.959239816845535,
         "path": 23,
         "axial_n_by_case": [
-          -596.1438103771609,
-          -15.283814598036612
+          -596.6517069901859,
+          -15.305371511119947
         ],
         "compression": {
-          "factor": 150.26474381392532,
-          "axial_n": -596.1438103771609,
-          "p_cr_n": 89579.39694258136,
+          "factor": 150.2549393823368,
+          "axial_n": -596.6517069901859,
+          "p_cr_n": 89649.86606617815,
           "load_case": 0,
           "slenderness": 45.56314299957807,
-          "ec3_curve_c_factor": 30.108576464615865
+          "ec3_curve_c_factor": 30.106611948717575
         },
         "chain": {
           "members": [
@@ -2763,32 +2764,32 @@
             12
           ],
           "length_mm": 369.49158315957834,
-          "width_mm": 16.05060594555583,
+          "width_mm": 16.063232421874996,
           "compression": {
-            "factor": 4.193740401087897,
-            "axial_n": -605.2413573599075,
-            "p_cr_n": 2538.2251327695217,
+            "factor": 4.214966251305676,
+            "axial_n": -602.667190758755,
+            "p_cr_n": 2540.221869817353,
             "load_case": 0
           }
         },
-        "governing_factor": 4.193740401087897
+        "governing_factor": 4.214966251305676
       },
       {
         "member": 12,
         "length_mm": 303.7268509697488,
-        "width_mm": 16.05060594555583,
+        "width_mm": 16.063232421874996,
         "path": 23,
         "axial_n_by_case": [
-          -605.2413573599075,
-          -17.17524299142642
+          -602.667190758755,
+          -17.11229205149506
         ],
         "compression": {
-          "factor": 6.206464394996373,
-          "axial_n": -605.2413573599075,
-          "p_cr_n": 3756.408934833542,
+          "factor": 6.237877279684229,
+          "axial_n": -602.667190758755,
+          "p_cr_n": 3759.363976445159,
           "load_case": 0,
           "slenderness": 210.42813500100215,
-          "ec3_curve_c_factor": 5.015831870307107
+          "ec3_curve_c_factor": 5.041218586177524
         },
         "chain": {
           "members": [
@@ -2796,24 +2797,24 @@
             12
           ],
           "length_mm": 369.49158315957834,
-          "width_mm": 16.05060594555583,
+          "width_mm": 16.063232421874996,
           "compression": {
-            "factor": 4.193740401087897,
-            "axial_n": -605.2413573599075,
-            "p_cr_n": 2538.2251327695217,
+            "factor": 4.214966251305676,
+            "axial_n": -602.667190758755,
+            "p_cr_n": 2540.221869817353,
             "load_case": 0
           }
         },
-        "governing_factor": 4.193740401087897
+        "governing_factor": 4.214966251305676
       },
       {
         "member": 13,
         "length_mm": 340.14702703389895,
-        "width_mm": 24.075908918333745,
+        "width_mm": 24.094848632812493,
         "path": 26,
         "axial_n_by_case": [
-          27.86431351316711,
-          42.49200295289679
+          27.601202612899645,
+          42.396667511889774
         ],
         "compression": null,
         "chain": {
@@ -2821,7 +2822,7 @@
             13
           ],
           "length_mm": 340.14702703389895,
-          "width_mm": 24.075908918333745,
+          "width_mm": 24.094848632812493,
           "compression": null
         },
         "governing_factor": null
@@ -2839,31 +2840,31 @@
         "same bars at 1 mm (the DXF is traced from the same bars at 0.5 mm)"
       ],
       "area_mm2": [
-        41675.0,
-        41579.6875,
-        41577.0
+        41768.75,
+        41698.4375,
+        41666.0
       ],
       "total_compliance_n_mm": [
-        327.9495152962278,
-        330.41286119281307,
-        326.7165418906196
+        327.85872184733813,
+        328.3762613242815,
+        326.086804476815
       ],
       "max_displacement_mm": [
-        1.8814315527483871,
-        1.8890274197292023,
-        1.866762881638949
+        1.8812460927504577,
+        1.878090990962246,
+        1.8647004495655644
       ],
       "max_von_mises_away_from_loads_mpa": [
-        78.9797432315042,
-        99.9990992012404,
-        101.9246674449181
+        78.97704341507726,
+        99.19614608329464,
+        101.93858227033117
       ],
       "yield_factor_away_from_loads": [
-        2.975446492794635,
-        2.3500211689615402,
-        2.3056243978132005
+        2.9755482079129956,
+        2.369043650170354,
+        2.3053096753572944
       ],
-      "governing_yield_factor": 2.3056243978132005
+      "governing_yield_factor": 2.3053096753572944
     },
     "test_predictions": {
       "note": "simulated, per plate, feet fixed; mm for the full EN 12520 magnitude of each load alone",
@@ -2875,33 +2876,33 @@
       "seat_front_top_vertical": {
         "x_mm": 480.0,
         "y_mm": 450.0,
-        "seat": 0.04123322505667449,
-        "back": -0.043011735242845094,
-        "front_edge": -0.013524573409942056
+        "seat": 0.04121865214286117,
+        "back": -0.0430038642487524,
+        "front_edge": -0.013523823058695178
       },
       "seat_middle_top_vertical": {
         "x_mm": 270.0,
         "y_mm": 450.0,
-        "seat": -0.2992136214503954,
-        "back": 0.34085318947855037,
-        "front_edge": -0.018772384170819466
+        "seat": -0.29905682411637274,
+        "back": 0.3407521196819654,
+        "front_edge": -0.018783678672557678
       },
       "back_post_top_horizontal": {
         "x_mm": 32.5,
         "y_mm": 800.0,
-        "seat": 0.9712789658160315,
-        "back": -2.7393649005237126,
-        "front_edge": 0.03285058239162571
+        "seat": 0.9710715678375857,
+        "back": -2.73894250623728,
+        "front_edge": 0.032896638787991116
       }
     },
     "rearward_tipping": {
-      "method": "statics about the rear edge of the rear feet; chair weight from the cut raster, panel blanks and brace",
-      "chair_mass_kg": 15.741879729880377,
-      "cog_x_mm": 185.4695935574797,
-      "tipping_edge_x_mm": 20.0,
+      "method": "statics about the rearmost point of the side plate's cut outline on the floor; chair weight from the cut raster, panel blanks and brace",
+      "chair_mass_kg": 15.749925979880377,
+      "cog_x_mm": 185.42292380054872,
+      "tipping_edge_x_mm": 1.75,
       "back_load_height_mm": 750.0,
-      "tipping_back_force_n_back_alone": 34.07081592480117,
-      "tipping_back_force_n_with_seat_1300n": 467.4041492581345
+      "tipping_back_force_n_back_alone": 37.83828120311841,
+      "tipping_back_force_n_with_seat_1300n": 502.80494786978505
     },
     "rejected_after_refinement": [],
     "parts": [
@@ -2910,10 +2911,10 @@
         "qty": 2,
         "material": "S235 sheet 5 mm",
         "process": "laser cut",
-        "cut_length_mm": 3707.911266626064,
+        "cut_length_mm": 3712.465123277761,
         "pierces": 9,
         "bends": 0,
-        "mass_kg": 1.6282112285781805
+        "mass_kg": 1.6322936684987834
       },
       {
         "part": "seat panel",
@@ -3030,20 +3031,20 @@
     "totals": {
       "parts": 5,
       "distinct_parts": 4,
-      "cut_length_m": 14.684257243364067,
+      "cut_length_m": 14.69336495666746,
       "pierces": 43,
       "bends": 11,
       "welds": 0,
       "bolts_m6": 18,
-      "steel_mass_kg": 15.736607562036738
+      "steel_mass_kg": 15.744772441877943
     },
     "side_plate_cut": {
-      "cut_length_mm": 3707.911266626064,
+      "cut_length_mm": 3712.465123277761,
       "pierces": 9,
       "vertices": 335
     },
     "side_plate_cut_without_brace_holes": {
-      "cut_length_mm": 3666.5605689307517,
+      "cut_length_mm": 3671.114425582449,
       "pierces": 7,
       "vertices": 287
     },
@@ -3126,13 +3127,13 @@
             "tension_factor": 77.18400000000001,
             "bearing_factors": {
               "brace_tab_4mm": 52.842601034346366,
-              "side_plate_5mm": 127.57001757368465
+              "side_plate_5mm": 122.19851489192594
             }
           },
           "method": "EN 1993-1-8 Table 3.4, M6 8.8, fu 360 MPa for S235, gamma_M2 1.25"
         },
         "plate_hole_edge_distance_mm": [
-          19.313207915827967,
+          18.5,
           20.303940504246953
         ],
         "edge_distance_min_mm": 7.919999999999999,
@@ -3149,12 +3150,12 @@
         },
         "stability_bracing": {
           "method": "AISC 360-16 Appendix 6.2.1 panel bracing, phi = 0.75; sum of leg compressions of both plates in the governing case of sway_check",
-          "sum_leg_compression_n": 1366.1949988285269,
+          "sum_leg_compression_n": 1361.11551940581,
           "storey_height_mm": 425.0,
-          "required_stiffness_n_per_mm": 8.572203914218209,
+          "required_stiffness_n_per_mm": 8.540332670781552,
           "brace_stiffness_n_per_mm": 29520.799495408908,
-          "stiffness_ratio": 3443.7817614726246,
-          "required_strength_n": 5.464779995314108,
+          "stiffness_ratio": 3456.6334396324364,
+          "required_strength_n": 5.44446207762324,
           "note": "brace stiffness from the steel alone; slip in the 0.6 mm hole clearance is not included"
         },
         "seat_tray_shear_mpa": 0.19230769230769232,
@@ -3433,19 +3434,19 @@
         }
       ]
     },
-    "side_plate_cut_raster_area_mm2": 41550.25,
+    "side_plate_cut_raster_area_mm2": 41652.75,
     "conventional_side_plate_cut": {
-      "cut_length_mm": 4213.8551045617505,
+      "cut_length_mm": 4331.987402884135,
       "pierces": 8,
-      "vertices": 237,
-      "raster_area_mm2": 41550.25,
+      "vertices": 254,
+      "raster_area_mm2": 41652.75,
       "widths_mm": [
         15.499999999999982,
         15.499999999999982,
         15.499999999999982,
-        38.232217961922245
+        35.202525556087444
       ]
     }
   },
-  "seconds": 535.0
+  "seconds": 346.3
 }
