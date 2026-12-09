@@ -212,9 +212,11 @@ def main() -> None:
                             fillet_mm=FILLET_MM, keep=ppc.problem.passive_solid, forbid=ppc.problem.passive_void)
     side_polys = outline_polygons(cut, CUT_MM, tol_mm=CUT_TOL_MM, smooth_mm=CUT_SMOOTH_MM)
     bolt_holes = _bolt_holes(g)
-    side_all = side_polys + bolt_holes
+    brace_holes = _plate_brace_holes(g)
+    side_all = side_polys + bolt_holes + brace_holes
     write_dxf(MODELS / "side_plate.dxf", side_all)
     side_cut = cut_metrics(side_all)
+    side_cut_compare = cut_metrics(side_polys + bolt_holes)  # same holes as the conventional comparison file
     side_area = sum(polygon_area(q) for q in side_polys)
     panels = _panels(g)
     for name, info in panels.items():
@@ -230,7 +232,12 @@ def main() -> None:
         parts.append({"part": name.replace("_", " "), "qty": 1, "material": "S235 sheet 2 mm", "process": "laser cut + press brake",
                       "cut_length_mm": info["cut_length_mm"], "pierces": info["pierces"], "bends": info["bends"],
                       "mass_kg": info["mass_kg"]})
-    bolts = 2 * (len(bolt_holes))
+    brace = _brace_part(g)
+    write_dxf(MODELS / "cross_brace.dxf", brace["polygons"], lines_open=brace["bend_lines"])
+    parts.append({"part": "cross-brace", "qty": 1, "material": f"S235 sheet {BRACE_T:g} mm",
+                  "process": "laser cut + press brake", "cut_length_mm": brace["cut_length_mm"],
+                  "pierces": brace["pierces"], "bends": 3, "mass_kg": brace["mass_kg"]})
+    bolts = 2 * (len(bolt_holes) + len(brace_holes)) + 2  # + 2 brace-to-seat-tray
     totals = {
         "parts": sum(q["qty"] for q in parts),
         "distinct_parts": len(parts),
@@ -265,6 +272,10 @@ def main() -> None:
     final = {name: analyze_plate(d[name], pp, t) for name in ("organic", "straight", "conventional")}
     probes = _probes(d["straight"], pp, t)
     tipping = _tipping(cut, g, t, parts)
+    brace_checks = _brace_checks(g, cut, t, sway_check(d["members"], member_buckling(
+        d["members"], final["straight"]["stress"], d["straight"], h, t, d["scale"]), d["scale"], t), brace)
+    print("brace", json.dumps(brace_checks["governing"]), flush=True)
+    _brace_figure(brace)
     print("tipping", json.dumps(tipping), flush=True)
     print("probes", json.dumps(probes), flush=True)
     buck = {name: member_buckling(ms, final[name]["stress"], d[name], h, t, sc)
@@ -312,6 +323,25 @@ def main() -> None:
             "panels_status": "first layout with a beam hand check only; not released for cutting (see docs/FABRICATION.md)",
             "totals": totals,
             "side_plate_cut": side_cut,
+            "side_plate_cut_without_brace_holes": side_cut_compare,
+            "cross_brace": {
+                "status": "designed and hand-checked; not FE; not cut",
+                "flat_mm": [2 * brace["flat"]["half"], brace["flat"]["s_bend"] + BRACE_LIP - brace["flat"]["bd_top"]
+                            - brace["flat"]["s_bar"][0]],
+                "thickness_mm": BRACE_T, "bar_width_mm": BRACE_BAR,
+                "bends": {"tabs_deg": 90.0, "top_lip_deg": brace["flat"]["top_bend_deg"],
+                          "inside_radius_mm": BRACE_R, "k_factor": BEND_K,
+                          "deduction_90_mm": brace["flat"]["bd90"], "deduction_top_mm": brace["flat"]["bd_top"],
+                          "note": "assumed air-bend values; re-flatten with the shop's own bend table"},
+                "plate_holes_xy_mm": [list(map(float, q)) for q in brace["flat"]["geometry"]["plate_holes"]],
+                "tray_holes": {"flange": "seat tray rear return flange", "z_mm": [-BRACE_TOP_HOLES, BRACE_TOP_HOLES],
+                               "below_seat_surface_mm": g.seat_height - BRACE_TOP_HOLE_Y},
+                "mass_kg": brace["mass_kg"],
+                "checks": brace_checks,
+                "effect_on_sway": "with the brace and the seat tray as a diaphragm, the leg tops cannot sway, so the "
+                                  "legs are braced columns (K = 1) and the braced bar check governs "
+                                  "(versions.straight.min_bar_buckling_factor); sway_buckling is the unbraced chair",
+            },
             "side_plate_cut_raster_area_mm2": float(cut.sum() * CUT_MM * CUT_MM),
             "conventional_side_plate_cut": conv_cut,
         },
@@ -375,13 +405,15 @@ def _tipping(cut, g, t, parts):
     x0, seat_depth = _seat_span(g)
     by = {q["part"]: q for q in parts}
     m_seat, m_back = by["seat panel"]["mass_kg"], by["back panel"]["mass_kg"]
+    m_brace = by["cross-brace"]["mass_kg"] if "cross-brace" in by else 0.0
+    x_brace = _brace_geometry(g)["web_x"](BRACE_BEND_Y / 2)
     yb = g.seat_height + BACK_PANEL_BOTTOM + BACK_PANEL_LEN / 2 * np.cos(np.radians(g.back_recline_deg))
-    m = m_plate + m_seat + m_back
-    x_cog = (m_plate * x_plate + m_seat * (x0 + seat_depth / 2) + m_back * g.post_front_x(yb)) / m
+    m = m_plate + m_seat + m_back + m_brace
+    x_cog = (m_plate * x_plate + m_seat * (x0 + seat_depth / 2) + m_back * g.post_front_x(yb) + m_brace * x_brace) / m
     edge = g.foot_back[0]
     arm = g.seat_height + g.back_load_height
     weight = m * 9.81
-    out = {"method": "statics about the rear edge of the rear feet; chair weight from the cut raster and panel blanks",
+    out = {"method": "statics about the rear edge of the rear feet; chair weight from the cut raster, panel blanks and brace",
            "chair_mass_kg": m, "cog_x_mm": x_cog, "tipping_edge_x_mm": edge, "back_load_height_mm": arm}
     for name, seat in (("back_alone", 0.0), ("with_seat_1300n", EN12520_SEAT_N)):
         out[f"tipping_back_force_n_{name}"] = (seat * (g.seat_pad_center - edge) + weight * (x_cog - edge)) / arm
@@ -484,13 +516,17 @@ def _panels(g):
             [notch, 0], [fw - notch, 0], [fw - notch, notch], [fw, notch], [fw, fl - notch], [fw - notch, fl - notch],
             [fw - notch, fl], [notch, fl], [notch, fl - notch], [0, fl - notch], [0, notch], [notch, notch]], dtype=float)
         holes = []
+        if name == "seat_panel":  # cross-brace lip, on the rear return flange (flat y = 0 is the rear edge)
+            for z in (-BRACE_TOP_HOLES, BRACE_TOP_HOLES):
+                holes.append(np.column_stack([fw / 2 + z + 3.3 * np.cos(ang), F - (g.seat_height - BRACE_TOP_HOLE_Y)
+                                              + 3.3 * np.sin(ang)]))
         for x in (F - HOLE_BELOW_SURFACE, fw - (F - HOLE_BELOW_SURFACE)):  # measured from each side flange's free edge
             for frac in HOLE_FRACTIONS:
                 y = frac * length + (F - bd)  # formed position along the panel -> flat
                 holes.append(np.column_stack([x + 3.3 * np.cos(ang), y + 3.3 * np.sin(ang)]))
         bends = [np.array([[bend, notch], [bend, fl - notch]]), np.array([[fw - bend, notch], [fw - bend, fl - notch]]),
                  np.array([[notch, bend], [fw - notch, bend]]), np.array([[notch, fl - bend], [fw - notch, fl - bend]])]
-        mass = (abs(polygon_area(outline)) - 6 * np.pi * 3.3**2) * t * 1e-9 * STEEL_DENSITY_KG_M3
+        mass = (abs(polygon_area(outline)) - len(holes) * np.pi * 3.3**2) * t * 1e-9 * STEEL_DENSITY_KG_M3
         out[name] = {"polygons": [outline] + holes, "bend_lines": bends, "bends": 4, "mass_kg": mass,
                      "blank_mm": [fw, fl], "formed_mm": [w_out, length, F], "thickness_mm": t,
                      "bend": {"inside_radius_mm": BEND_RADIUS, "k_factor": BEND_K, "deduction_mm": bd,
@@ -498,6 +534,308 @@ def _panels(g):
                               "note": "assumed air-bend values; re-flatten with the shop's own bend table"},
                      "beam_check": _panel_beam_check(force, pad, w_out, length)}
     return out
+
+
+# --------------------------------------------------------------------------- cross-brace (round 5b)
+# The side plates were optimized in 2-D, and nothing joined them below the seat, so the
+# chair could sway sideways (sway_check). The brace is one laser-cut 4 mm sheet in the
+# frontal plane under the back of the seat: an X between a top bar and a bottom bar. The
+# bottom bar's ends fold 90 deg into tabs, each bolted (2 x M6) to the solid rear-foot pad of
+# a side plate; the top bar's lip bends a few degrees to lie flat on the seat tray's rear
+# return flange and bolts to it (2 x M6). The side-plate outline does not change.
+
+BRACE_T = 4.0  # sheet, mm
+BRACE_BAR = 40.0  # width of every bar of the brace
+BRACE_TAB = 40.0  # outside length of each bottom tab
+BRACE_EDGE = 15.0  # bolt centre from the tab's free edge
+BRACE_R = 4.0  # inside bend radius, assumed = t
+BRACE_TOP_HALF = 170.0  # half-length of the top bar (inside the tray's corner notches)
+BRACE_TOP_HOLES = 150.0  # top bolts at z = +-150 mm from the centre
+BRACE_WEB_LOW = (50.0, 20.0)  # (x, y) of the web mid-plane low on the rear foot
+BRACE_BEND_Y = 418.0  # top bend line, just below the tray's rear flange (y 420-450)
+BRACE_TOP_HOLE_Y = 435.0  # mid-height of the tray's rear flange
+BRACE_BOTTOM_BAR_Y = (5.0, 45.0)  # bottom bar, y range along the web, clear of the floor
+BRACE_LIP = 28.0  # lip above the top bend
+LEG_SIDEWAYS_N = 300.0  # EN 1728 leg sideways static load (with 1000 N on the seat), as quoted in the SGS report
+BOLT_D0, BOLT_D, BOLT_AS, BOLT_FUB = 6.6, 6.0, 20.1, 800.0  # M6 8.8 in a 6.6 mm clearance hole
+S235_FU = 360.0
+GAMMA_M2 = 1.25
+
+
+def _bend_deduction_angle(angle_deg, t, r=None, k=BEND_K):
+    """Bend deduction for a bend of ``angle_deg`` (outside setback x2 minus bend allowance)."""
+    r = t if r is None else r
+    a = np.radians(angle_deg)
+    return 2 * np.tan(a / 2) * (r + t) - a * (r + k * t)
+
+
+def _brace_geometry(g):
+    """Formed geometry of the brace, side-elevation (x, y) and across the chair (u = z, 0 at the centre)."""
+    x_top = _seat_span(g)[0] - BRACE_T / 2  # lip mid-plane on the rear face of the tray's rear flange
+    (xl, yl) = BRACE_WEB_LOW
+    k = (x_top - xl) / (BRACE_BEND_Y - yl)  # dx/dy of the web
+    theta = np.arctan(k)
+    xw0 = xl - k * yl
+    web_x = lambda y: xw0 + k * y  # noqa: E731
+    normal = np.array([np.cos(theta), -np.sin(theta)])  # web normal in side view, pointing forward
+    w_out = PANEL_GAP - PANEL_CLEARANCE  # outside width over the tabs
+    offset = BRACE_T / 2 - BRACE_TAB + BRACE_EDGE  # bolt centre from the web mid-plane, along the normal
+    y_c = 0.5 * sum(BRACE_BOTTOM_BAR_Y)
+    plate_holes = []
+    for y in (y_c - 10.0, y_c + 10.0):
+        p = np.array([web_x(y), y]) + offset * normal
+        plate_holes.append(p)
+    return {"theta_deg": float(np.degrees(theta)), "web_x": web_x, "xw0": xw0, "k": k, "normal": normal,
+            "x_top": x_top, "w_out": w_out, "y_bar": y_c, "plate_holes": plate_holes}
+
+
+def _brace_flat(g, h=0.5):
+    """Flat pattern of the brace on a raster (u across, s along the web), with bend lines and holes.
+
+    Returns the raster, its origin, and the polygons in flat millimetres."""
+    from scipy import ndimage
+    from skimage.draw import polygon as fill_polygon
+
+    geo = _brace_geometry(g)
+    ct = np.cos(np.radians(geo["theta_deg"]))
+    bd90 = _bend_deduction_angle(90.0, BRACE_T, BRACE_R)
+    top_angle = geo["theta_deg"]  # the lip bends back to vertical
+    bd_top = _bend_deduction_angle(top_angle, BRACE_T, BRACE_R)
+    half = geo["w_out"] / 2 + BRACE_TAB - bd90  # centre to tab free edge, flat
+    u_bend = half - (BRACE_TAB - bd90 / 2)  # bend line of each tab, flat
+    s0, s1 = BRACE_BOTTOM_BAR_Y[0] / ct, BRACE_BOTTOM_BAR_Y[1] / ct
+    s_bend = BRACE_BEND_Y / ct
+    s_lip = s_bend + BRACE_LIP - bd_top
+    sc = 0.5 * (s0 + s1)
+    W = BRACE_BAR
+    pieces = [
+        [(-half, s0), (half, s0), (half, s1), (-half, s1)],  # bottom bar with both tabs
+        [(-BRACE_TOP_HALF, s_bend - 30.0), (BRACE_TOP_HALF, s_bend - 30.0), (BRACE_TOP_HALF, s_lip),
+         (-BRACE_TOP_HALF, s_lip)],  # top bar and lip
+    ]
+    st = s_bend - 15.0
+    for sgn in (-1, 1):  # the two diagonals of the X, bottom corner to the opposite top corner
+        a = np.array([sgn * (u_bend - W / 2), sc])
+        b = np.array([-sgn * (BRACE_TOP_HALF - W / 2), st])
+        d = (b - a) / np.linalg.norm(b - a)
+        n = np.array([-d[1], d[0]]) * W / 2
+        pieces.append([tuple(a - n), tuple(b - n), tuple(b + n), tuple(a + n)])  # ends lie inside the bars
+    u_min, s_min = -half - 5, s0 - 5
+    nu, ns = int(np.ceil((2 * half + 10) / h)), int(np.ceil((s_lip - s0 + 10) / h))
+    field = np.zeros((ns, nu), dtype=bool)
+    for q in pieces:
+        q = np.asarray(q)
+        rr, cc = fill_polygon((q[:, 1] - s_min) / h, (q[:, 0] - u_min) / h, field.shape)
+        field[rr, cc] = True
+    r = int(round(FILLET_MM / h))
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    disk = xx * xx + yy * yy <= r * r
+    closed = ndimage.binary_closing(np.pad(field, r + 1), structure=disk)[r + 1:-r - 1, r + 1:-r - 1]
+    field = closed | field
+    rows_s = s_min + (np.arange(ns) + 0.5) * h
+    field[rows_s < s0] = False  # nothing below the bottom bar (floor clearance)
+    holes_flat = [(sgn * (half - BRACE_EDGE), sc + dv) for sgn in (-1, 1) for dv in (-10.0, 10.0)]
+    holes_flat += [(sgn * BRACE_TOP_HOLES, s_bend + (BRACE_TOP_HOLE_Y - BRACE_BEND_Y)) for sgn in (-1, 1)]
+    bends = [np.array([[sgn * u_bend, s0], [sgn * u_bend, s1]]) for sgn in (-1, 1)]
+    bends.append(np.array([[-BRACE_TOP_HALF, s_bend], [BRACE_TOP_HALF, s_bend]]))
+    return {"field": field, "h": h, "origin": (u_min, s_min), "half": half, "u_bend": u_bend, "s_bend": s_bend,
+            "s_bar": (s0, s1), "s_top_diag": st, "holes_flat": holes_flat, "bend_lines": bends,
+            "bd90": bd90, "bd_top": bd_top, "top_bend_deg": top_angle, "geometry": geo}
+
+
+def _brace_part(g):
+    """Brace flat pattern as DXF polygons (flat mm), plus cut metrics and mass."""
+    fl = _brace_flat(g)
+    u0, s0 = fl["origin"]
+    polys = [q + np.array([u0, s0]) for q in outline_polygons(fl["field"].astype(float), fl["h"], tol_mm=CUT_TOL_MM,
+                                                              smooth_mm=CUT_SMOOTH_MM)]
+    ang = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    holes = [np.column_stack([u + BOLT_D0 / 2 * np.cos(ang), s + BOLT_D0 / 2 * np.sin(ang)]) for u, s in fl["holes_flat"]]
+    area = float(fl["field"].sum()) * fl["h"] ** 2 - len(holes) * np.pi * (BOLT_D0 / 2) ** 2
+    shift = np.array([fl["half"] + 5.0, -fl["s_bar"][0] + 5.0])  # DXF origin at the lower-left corner
+    polys = [q + shift for q in polys + holes]
+    bends = [b + shift for b in fl["bend_lines"]]
+    return {"polygons": polys, "bend_lines": bends, "flat": fl, "area_mm2": area,
+            "mass_kg": area * BRACE_T * 1e-9 * STEEL_DENSITY_KG_M3, **cut_metrics(polys)}
+
+
+def _plate_brace_holes(g, n=24):
+    ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    return [np.column_stack([x + BOLT_D0 / 2 * np.cos(ang), y + BOLT_D0 / 2 * np.sin(ang)])
+            for x, y in _brace_geometry(g)["plate_holes"]]
+
+
+def _bearing(e1, e2, t, d0=BOLT_D0, d=BOLT_D, fu=S235_FU):
+    """EN 1993-1-8 Table 3.4 bearing resistance of one bolt in one ply, no partial factor
+    beyond gamma_M2 (newtons)."""
+    k1 = min(2.8 * e2 / d0 - 1.7, 2.5)
+    ab = min(e1 / (3 * d0), BOLT_FUB / fu, 1.0)
+    return k1 * ab * fu * d * t / GAMMA_M2
+
+
+def _brace_checks(g, cut, t_plate, sway, part):
+    """Hand checks of the brace under the EN 1728 leg sideways static load and as a
+    stability brace. Not FE. Forces per chair. See docs/FABRICATION.md."""
+    from scipy import ndimage
+
+    from formfollowsforce.fabrication import ec3_buckling_resistance
+
+    fl, geo = part["flat"], part["flat"]["geometry"]
+    H = LEG_SIDEWAYS_N
+    A, I = BRACE_BAR * BRACE_T, BRACE_BAR * BRACE_T**3 / 12
+    # Diagonal, between the centres of its end joints, in the plane of the brace.
+    du = (fl["u_bend"] - BRACE_BAR / 2) + (BRACE_TOP_HALF - BRACE_BAR / 2)
+    ds = fl["s_top_diag"] - 0.5 * sum(fl["s_bar"])
+    L_d = float(np.hypot(du, ds))
+    c = du / L_d  # horizontal (across-chair) share of the diagonal's axial force
+    n_both = H / 2 / c  # both diagonals act, one in tension and one in compression
+    n_tension_only = H / c  # the compression diagonal ignored
+    pcr_d = np.pi**2 * STEEL_E_MPA * I / L_d**2  # pinned at both ends, about the weak axis, full length
+    L_bot = 2 * fl["u_bend"]
+    pcr_bot = np.pi**2 * STEEL_E_MPA * I / L_bot**2
+    # Side plate around its brace holes: edge distance from the cut raster.
+    edt = ndimage.distance_transform_edt(cut > 0.5) * CUT_MM
+    hole_edge = [float(edt[int(round(y / CUT_MM)), int(round(x / CUT_MM))]) for x, y in geo["plate_holes"]]
+    # Bolts, two per joint, each taking half (tension-only diagonal force, the larger case).
+    # Top joint: the lip lies on the tray's rear flange, so the across-chair force is shear and
+    # bearing in that plane. Bottom joint: the tab lies on the plate, so the across-chair force
+    # pulls the bolts in tension; the diagonal's in-plane (vertical) part is shear and bearing.
+    n_vert = n_tension_only * ds / L_d
+    shear = 0.6 * BOLT_FUB * BOLT_AS / GAMMA_M2
+    tension = 0.9 * BOLT_FUB * BOLT_AS / GAMMA_M2
+    notch = PANEL_FLANGE - _bend_deduction() / 2 + PANEL_T
+    top_bolt = np.hypot(H, n_vert) / 2
+    bottom_shear, bottom_pull = n_vert / 2, H / 2
+    bear_top = {
+        "tray_rear_flange_2mm": _bearing(e1=(PANEL_GAP - PANEL_CLEARANCE) / 2 - notch - BRACE_TOP_HOLES,
+                                         e2=PANEL_FLANGE - 15.0, t=PANEL_T),
+        "brace_lip_4mm": _bearing(e1=BRACE_TOP_HALF - BRACE_TOP_HOLES,
+                                  e2=min(BRACE_LIP - (BRACE_TOP_HOLE_Y - BRACE_BEND_Y), BRACE_TOP_HOLE_Y - BRACE_BEND_Y),
+                                  t=BRACE_T),
+    }
+    bear_bottom = {"brace_tab_4mm": _bearing(e1=10.0, e2=BRACE_EDGE, t=BRACE_T),
+                   "side_plate_5mm": _bearing(e1=min(hole_edge), e2=min(hole_edge), t=t_plate)}
+    bolts = {
+        "top": {"per_bolt_n": top_bolt, "shear_factor": shear / top_bolt,
+                "bearing_factors": {k: v / top_bolt for k, v in bear_top.items()}},
+        "bottom": {"per_bolt_shear_n": bottom_shear, "per_bolt_tension_n": bottom_pull,
+                   "shear_factor": shear / bottom_shear, "tension_factor": tension / bottom_pull,
+                   "bearing_factors": {k: v / bottom_shear for k, v in bear_bottom.items()}},
+        "method": "EN 1993-1-8 Table 3.4, M6 8.8, fu 360 MPa for S235, gamma_M2 1.25",
+    }
+    # The foot below the bolts bends out of its plane, carrying H down to the floor.
+    y_low = min(y for _, y in geo["plate_holes"])
+    y_mid = float(np.mean([y for _, y in geo["plate_holes"]]))
+    rows = range(int(round(1.0 / CUT_MM)), int(round(y_low / CUT_MM)))
+    w_foot = min(float(cut[r, : int(round(g.depth / 2 / CUT_MM))].sum()) * CUT_MM for r in rows)
+    m_foot = H * y_mid
+    s_foot = 6 * m_foot / (w_foot * t_plate**2)
+    # The tab carries the across-chair force from the web to its bolts (lever from the web face).
+    lever = BRACE_TAB - BRACE_EDGE
+    s_tab = 6 * H * lever / ((fl["s_bar"][1] - fl["s_bar"][0]) * BRACE_T**2)
+    # Stability bracing (AISC 360-16 Appendix 6.2.1, panel bracing): required stiffness and strength.
+    sum_p = 2 * sum(leg["compression_n"] for leg in sway["legs"].values()) if sway else 0.0
+    L_b = g.seat_height - g.seat_rail
+    beta_req = 2 * sum_p / (0.75 * L_b)
+    k_brace = STEEL_E_MPA * A / L_d * c**2  # one diagonal, tension only; bolt slip not included
+    p_req = 0.004 * sum_p
+    checks = {
+        "method": "hand calculation, not FE: the brace as a pin-jointed X between a top and a bottom bar",
+        "load": {"leg_sideways_n": H, "source": "EN 1728 leg sideways static load test as quoted in SGS report "
+                 "SDHL1603002667FT (seat 1000 N plus up to 300 N horizontally at seat level, towards the "
+                 "restrained feet, 10 cycles)"},
+        "brace_plane_tilt_deg": geo["theta_deg"],
+        "diagonal": {"length_mm": L_d, "across_chair_share": c, "section_mm": [BRACE_BAR, BRACE_T],
+                     "force_both_diagonals_n": n_both, "force_tension_only_n": n_tension_only,
+                     "tension_yield_factor": S235_YIELD_MPA * A / n_tension_only,
+                     "compression_euler_factor": pcr_d / n_both,
+                     "compression_ec3_curve_c_factor": ec3_buckling_resistance(A, pcr_d) / n_both,
+                     "slenderness": L_d / (BRACE_T / np.sqrt(12))},
+        "bottom_bar": {"length_mm": L_bot, "force_n": H, "euler_factor": pcr_bot / H,
+                       "ec3_curve_c_factor": ec3_buckling_resistance(A, pcr_bot) / H},
+        "bolts": bolts,
+        "plate_hole_edge_distance_mm": hole_edge, "edge_distance_min_mm": 1.2 * BOLT_D0,
+        "foot_out_of_plane": {"moment_n_mm": m_foot, "min_width_mm": w_foot, "stress_mpa": s_foot,
+                              "yield_factor": S235_YIELD_MPA / s_foot},
+        "tab_bending": {"lever_mm": lever, "stress_mpa": s_tab, "yield_factor": S235_YIELD_MPA / s_tab},
+        "stability_bracing": {"method": "AISC 360-16 Appendix 6.2.1 panel bracing, phi = 0.75; sum of leg "
+                              "compressions of both plates in the governing case of sway_check",
+                              "sum_leg_compression_n": sum_p, "storey_height_mm": L_b,
+                              "required_stiffness_n_per_mm": beta_req, "brace_stiffness_n_per_mm": k_brace,
+                              "stiffness_ratio": k_brace / beta_req if beta_req else None,
+                              "required_strength_n": p_req,
+                              "note": "brace stiffness from the steel alone; slip in the 0.6 mm hole clearance "
+                                      "is not included"},
+        "seat_tray_shear_mpa": H / (_seat_span(g)[1] * PANEL_T),
+        "not_checked": "bolt slip and preload; the seat tray as a diaphragm beyond its average shear stress; "
+                       "the plates' in-plane response to the leg sideways and leg forward tests; fatigue",
+    }
+    yield_type = {
+        "diagonal_tension": checks["diagonal"]["tension_yield_factor"],
+        "foot_out_of_plane": checks["foot_out_of_plane"]["yield_factor"],
+        "tab_bending": checks["tab_bending"]["yield_factor"],
+        "bolts": min([bolts["top"]["shear_factor"], *bolts["top"]["bearing_factors"].values(),
+                      bolts["bottom"]["shear_factor"], bolts["bottom"]["tension_factor"],
+                      *bolts["bottom"]["bearing_factors"].values()]),
+    }
+    buckling = {"diagonal_both_acting": checks["diagonal"]["compression_euler_factor"],
+                "bottom_bar_tension_only": checks["bottom_bar"]["euler_factor"]}
+    checks["governing"] = {
+        "yield_type_factor": min(yield_type.values()), "yield_type_by_check": yield_type,
+        "buckling_factor": min(buckling.values()), "buckling_by_check": buckling,
+        "margins": {"yield": YIELD_MARGIN, "buckling": BUCKLING_MARGIN},
+        "passes": bool(min(yield_type.values()) >= YIELD_MARGIN and min(buckling.values()) >= BUCKLING_MARGIN
+                       and min(hole_edge) >= 1.2 * BOLT_D0),
+    }
+    return checks
+
+
+def _brace_mesh(g, t):
+    """3-D mesh of the formed brace for rendering: web, tabs and lip from the flat raster at 1 mm, bends sharp."""
+    import trimesh
+    from skimage import measure
+
+    fl = _brace_flat(g, h=1.0)
+    geo = fl["geometry"]
+    th = np.radians(geo["theta_deg"])
+    u0, s0 = fl["origin"]
+    field = fl["field"]
+    ns, nu = field.shape
+    s_grid = s0 + (np.arange(ns) + 0.5) * fl["h"]
+    u_grid = u0 + (np.arange(nu) + 0.5) * fl["h"]
+    meshes = []
+    regions = {
+        "web": (np.abs(u_grid)[None, :] <= fl["u_bend"]) & (s_grid[:, None] <= fl["s_bend"]),
+        "lip": (s_grid[:, None] > fl["s_bend"]) & np.ones((1, nu), bool),
+        "tabs": (np.abs(u_grid)[None, :] > fl["u_bend"]) & np.ones((ns, 1), bool),
+    }
+    centre_y = t + PANEL_GAP / 2  # across-chair centre in assembly coordinates
+    for name, mask in regions.items():
+        f = (field & mask).astype(np.float32)
+        if f.sum() == 0:
+            continue
+        vol = np.pad(np.repeat(f[None], int(round(BRACE_T)), axis=0), 1)
+        verts, faces, _, _ = measure.marching_cubes(vol, 0.5)
+        w = verts[:, 0] - 1 + 0.5 - BRACE_T / 2  # through the thickness, about the mid-plane
+        s = s0 + (verts[:, 1] - 1 + 0.5) * fl["h"]
+        u = u0 + (verts[:, 2] - 1 + 0.5) * fl["h"]
+        if name == "web":
+            x = geo["xw0"] + s * np.sin(th) + w * np.cos(th)
+            y = s * np.cos(th) - w * np.sin(th)
+            zc = u
+        elif name == "lip":
+            x = geo["x_top"] + w
+            y = BRACE_BEND_Y + (s - fl["s_bend"])
+            zc = u
+        else:  # tabs: folded rearward against the plates' inner faces
+            sgn = np.sign(u)
+            d = np.abs(u) - fl["u_bend"]
+            x = geo["xw0"] + s * np.sin(th) - d * np.cos(th)
+            y = s * np.cos(th) + d * np.sin(th)
+            zc = sgn * (geo["w_out"] / 2 - BRACE_T / 2) + w * sgn
+        verts3 = np.column_stack([x, centre_y + zc, y])
+        meshes.append(trimesh.Trimesh(verts3, faces[:, ::-1], process=True))
+    return trimesh.util.concatenate(meshes)
 
 
 def _assembly_mesh(fine, g, t, panels):
@@ -532,8 +870,25 @@ def _assembly_mesh(fine, g, t, panels):
     back.apply_transform(trimesh.transformations.rotation_matrix(-ang, (0, 1, 0)))
     yc = g.seat_height + BACK_PANEL_BOTTOM + BACK_PANEL_LEN / 2 * np.cos(ang)
     back.apply_translation((g.post_front_x(yc) - 1.0, t + width / 2, yc))  # front surface on the post face
-    chair = trimesh.util.concatenate([left, right, seat, back])
+    chair = trimesh.util.concatenate([left, right, seat, back, _brace_mesh(g, t)])
     chair.export(MODELS / "assembly.stl")
+
+
+def _brace_figure(brace):
+    """Flat pattern of the cross-brace: cut path, bend lines, holes."""
+    fig, ax = plt.subplots(figsize=(8, 7))
+    for q in brace["polygons"]:
+        qq = np.vstack([q, q[:1]])
+        ax.plot(qq[:, 0], qq[:, 1], color="k", lw=1)
+    for b in brace["bend_lines"]:
+        ax.plot(b[:, 0], b[:, 1], color="tab:red", lw=1, ls="--")
+    ax.set_aspect("equal")
+    ax.set_xlabel("mm")
+    ax.set_title(f"cross_brace.dxf (S235, {BRACE_T:g} mm, flat pattern)\nblack: cut path   red dashed: bend lines "
+                 f"(tabs 90 deg, top lip {brace['flat']['top_bend_deg']:.1f} deg)", fontsize=10)
+    ax.grid(alpha=0.25)
+    fig.savefig(MEDIA / "cross_brace_drawing.png", dpi=130, bbox_inches="tight")
+    plt.close(fig)
 
 
 def _figures(pp, d, final, t, sweep, choice, refinement):
@@ -557,7 +912,8 @@ def _figures(pp, d, final, t, sweep, choice, refinement):
 
     # Drawing preview of the production side plate.
     cut = np.load(OUT / "production.npz")["cut"]
-    polys = outline_polygons(cut.astype(float), CUT_MM, tol_mm=CUT_TOL_MM, smooth_mm=CUT_SMOOTH_MM) + _bolt_holes(g)
+    polys = (outline_polygons(cut.astype(float), CUT_MM, tol_mm=CUT_TOL_MM, smooth_mm=CUT_SMOOTH_MM) + _bolt_holes(g)
+             + _plate_brace_holes(g))
     fig, ax = plt.subplots(figsize=(5.4, 8))
     for q in polys:
         qq = np.vstack([q, q[:1]])
