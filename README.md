@@ -80,7 +80,7 @@ The stand is topology-optimized for the shade's weight. The shade is a **gyroid*
 
 ## From printer to laser cutter: a full-size steel chair
 
-The objects above are shaped for a 3-D printer. Round 5 asks what survives when the chair's side frame must be **cut from 5 mm steel plate** by an ordinary laser cutter: straight bars, clean edges, 8 mm fillets, full size, under the EN 12520 seating-load magnitudes (1300 N seat with 450 N back; 1300 N front edge).
+The objects above are shaped for a 3-D printer. Round 5 asks what survives when the chair's side frame must be **cut from 5 mm steel plate** by an ordinary laser cutter: straight bars, clean edges, rounded inside corners, full size, under the EN 12520 seating-load magnitudes (1300 N seat with 450 N back; 1300 N front edge).
 
 <table>
 <tr>
@@ -97,13 +97,15 @@ The optimizer's plate is turned into straight members (skeleton → straight seg
 | **Straight, for laser cutting** | **1.29×** | **1.88 mm** | **2.98** (2.31 refined) | **3.10** | **1.41** |
 | Conventional frame | 2.97× | 3.59 mm | 2.38 (not refined) | 2.64 | 1.31 |
 
+This table is the comparison at equal steel, before round 5e. Loaded through its bolt holes (below, item 8), the straight plate needed reinforcing, and the production plate weighs 2.03 kg.
+
 Making it cuttable costs 29% in compliance (about 22% in stiffness). With the same steel, the conventional frame is still 2.30× as compliant as the straight plate.
 
 The last column was a failure. With nothing below the seat to brace the legs sideways, the chair can sway out of the plates' plane, and against that the legs have a factor of at most 1.41 (an upper bound). The conventional frame is no better (1.30). The 2-D optimizer could not see this problem at all: almost all of the load goes down one narrow rear leg, which is efficient in the plate's plane and slender out of it.
 
-The fix is one more laser-cut part: a **cross-brace**, a 4 mm steel X (2.4 kg) under the back of the seat, bolted to the solid rear feet and to the seat tray. The side plates keep their outline and gain two holes each. Under the EN 1728 leg sideways test load (300 N at seat level), its hand checks give a lowest yield-type factor of **3.37** and a lowest buckling factor of 7.5. It holds the leg tops, so the legs work as braced columns again (3.10). It is a hand check, not FE, and bolt slip is not in it.
+The fix is one more laser-cut part: a **cross-brace**, a 4 mm steel X (2.4 kg) under the back of the seat, bolted to the solid rear feet and to the seat tray. The side plates keep their outline and gain two holes each. Under the EN 1728 leg sideways test load (300 N at seat level), its hand checks give a lowest yield-type factor of **3.37** and a lowest buckling factor of 7.5. It holds the leg tops, so the legs work as braced columns again. It is a hand check, not FE. Its top bolts sit in vertical slots (round 5e), because bolted tight it would fight the seat tray's movement.
 
-As drawn, the chair is two identical side plates, two folded panels (4 mm seat, 2.5 mm back) and the brace: 5 parts, 14.7 m of cut, 0 welds, 18 M6 bolts, 15.7 kg of steel. The DXF files are in [`models/fab_chair/`](models/fab_chair/): cut files for the side plate and the brace, and flat patterns for the two panels, which are not released for cutting. The load sources, the margins (chosen here, not taken from the standard), the panel checks and everything that was *not* analyzed are in [`docs/FABRICATION.md`](docs/FABRICATION.md).
+As drawn, the chair is two identical side plates, two folded panels (4 mm seat, 2.5 mm back) and the brace: 5 parts, 14.6 m of cut, 0 welds, 18 M6 bolts, 16.5 kg of steel. The DXF files are in [`models/fab_chair/`](models/fab_chair/): cut files for the side plate and the brace, and flat patterns for the two panels, which are not released for cutting. The load sources, the margins (chosen here, not taken from the standard), the panel checks and everything that was *not* analyzed are in [`docs/FABRICATION.md`](docs/FABRICATION.md).
 
 ## Where it lost
 
@@ -130,6 +132,8 @@ Optimization projects are usually shown at their best angle. This one keeps a le
 **6. A chair that passed in 2-D and fails sideways.** The steel side plate met both of its margins. Then a review asked what holds the legs sideways. Nothing does. Treated as a swaying frame, the legs' buckling factor is at most 1.41, where the bar-by-bar check had said 3.10; the conventional frame is no better (1.30). A second review then found that the first sway check had counted both branches of the split rear foot as one long column (476 mm instead of 430 mm) and reported 1.28; that is fixed. The first review also found that the flat 2 mm seat panel would yield (424 MPa by a beam hand check), that the back-panel holes missed the plate holes by 2.3 mm because the recline was ignored, and that a free chair is on the verge of tipping at the full seat + back load (454 N against 450 N). The holes and the panel layout are fixed, a laser-cut cross-brace now holds the legs (hand-checked, lowest factor 3.37), and a 10 mm heel at the back of each rear foot moved the tipping edge 18 mm rearward (503 N against 450 N).
 
 **7. A rib that only worked while it was held still.** The beam check of the folded seat panel had passed on yield. A plate model of its 2 mm web then put the seat pad at 259 MPa, past yield. A laser-cut rib under the web fixed that, as long as the rib was assumed not to move: 96 MPa at worst. Held by one bolt at each end, it can roll, and with the pad off to one side the web then reached 181 MPa, worse than the 3 mm web with no rib. The rib was dropped and the seat panel is 4 mm (yield factor 2.78 at worst, with the edges simply supported or clamped, whichever is worse). The same check moved the back panel from 2 to 2.5 mm. [`docs/FABRICATION.md`](docs/FABRICATION.md)
+
+**8. A plate that passed on its top edge and failed through its bolts.** Every earlier check loaded the side plate on its top edge and excluded 10 mm bands next to the load lines. In the chair the panels hang between the plates, and each load enters a plate through three M6 bolts. Round 5e modeled that, with the holes cut out of a 0.25 mm plane-stress mesh, and added the EN 1728 leg forward load (1000 N on the seat, 400 N forward at seat level), which the optimizer had never seen. The plate as cut from the optimizer reached 196 MPa in the sharp corner where the back post meets the seat rail (hidden inside the old exclusion band) and 259 MPa in the 16 mm front leg under the leg forward load, past the 235 MPa yield (yield factor 0.91). The bolts and holes were fine. A 30 mm corner fillet, 28 mm legs and 20 mm inside fillets bring the lowest yield factor to 2.34 and the braced buckling factor to 3.50, at 2.03 kg per plate instead of 1.64. The same model showed that the cross-brace, bolted tight, would carry up to 12 kN trying to hold the seat tray to the feet, seven times its buckling load: its top holes are now slots. [`docs/FABRICATION.md`](docs/FABRICATION.md)
 
 ## Is the solver right?
 
@@ -168,7 +172,7 @@ All three stresses are far below the datasheet yield of 52.5 MPa. Buckling is ch
 ## What is missing
 
 - **Prints and load tests.** The protocol is written ([`docs/LOAD_TEST_PROTOCOL.md`](docs/LOAD_TEST_PROTOCOL.md)), and the data sheets in `testing/templates/` are empty on purpose. A measured load-deflection curve against the simulated slope is the next real result, including if it disagrees.
-- **The steel chair is not cut, and not finished.** Its DXF files exist. The cross-brace is a hand check, the panels a beam and plate check, none of it 3-D finite elements. Cutting one side plate and testing it in its own plane is the first physical step in the protocol. A free chair tips backwards at about 503 N of back load with the full seat load, 12% above the 450 N test load, by statics; nobody has measured it. Bolts, racking and fatigue were not analyzed.
+- **The steel chair is not cut, and not finished.** Its DXF files exist. The cross-brace is a hand check, the panels a beam and plate check, none of it 3-D finite elements. Cutting one side plate and testing it in its own plane is the first physical step in the protocol. A free chair tips backwards at about 506 N of back load with the full seat load, 12% above the 450 N test load, by statics; nobody has measured it. The bolts are checked by EN 1993-1-8 and the plate through its bolt holes in 2-D; racking in 3-D and fatigue were not analyzed.
 - **Which chair is the reported one.** The tables describe round 3, the stiffer chair at equal material. Round 4 is the lighter, more skeletal option. Choosing between them is the author's design decision (`TODO(Dresden)` in [`docs/ROADMAP.md`](docs/ROADMAP.md)).
 - **Buckling as a constraint**, an unperforated baseline, and an unstructured-mesh check of the voxel stair-step.
 

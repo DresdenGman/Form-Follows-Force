@@ -70,6 +70,10 @@ class ChairGeometry:
     # about x = 0 instead of x = 20, and it joins whatever leg stands on that pad. It is not a
     # support: the plate model still fixes only the foot pads. 0 = no heel.
     heel: float = 0.0
+    # Radius of a forced-solid fillet in the inside corner where the back post's front face meets
+    # the top of the seat rail (round 5e). The panels hang between the plates, so nothing sits in
+    # that corner of the plate itself. 0 = the sharp corner of rounds 5-5d.
+    post_fillet: float = 0.0
     sitter_clearance: float = 30.0  # kept empty in front of the back post, above the seat
     # Load placement: assumptions, not the EN 1728 loading templates.
     seat_pad_center: float = 270.0  # mm from the back
@@ -117,6 +121,11 @@ def side_plate_problem(h: float = 5.0, g: ChairGeometry | None = None) -> PlateP
     feet = (cy <= h) & (((cx >= g.foot_back[0]) & (cx <= g.foot_back[1])) | ((cx >= g.foot_front[0]) & (cx <= g.foot_front[1])))
     heel = (cy <= g.heel) & (cx <= g.foot_back[1])
     solid |= rail | post | feet | heel
+    if g.post_fillet > 0:
+        r, x0 = g.post_fillet, g.post_front_x(g.seat_height)
+        fil = ((cy > g.seat_height) & (cy <= g.seat_height + r) & (cx > post_front - 1e-9) & (cx <= x0 + r)
+               & ((cx - (x0 + r)) ** 2 + (cy - (g.seat_height + r)) ** 2 >= r * r))
+        solid |= fil
     sitter = (cy > g.seat_height) & (cx > post_front + g.sitter_clearance * 0.0)
     behind = (cy > g.seat_height) & (cx <= post_front - g.back_post_band)
     void |= (sitter | behind) & ~solid
