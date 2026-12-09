@@ -318,3 +318,45 @@ def test_heel_is_forced_solid_under_the_rear_foot_and_not_a_support():
     assert (heeled.problem.fixed == plain.problem.fixed).all()
     assert np.allclose(heeled.problem.forces, plain.problem.forces)
     assert not (heeled.problem.passive_solid & heeled.problem.passive_void).any()
+
+
+def test_reinforcement_widens_only_the_legs_and_the_post_fillet_fills_the_corner():
+    fc = _fab_chair_module()
+    from formfollowsforce.fabrication import Member
+
+    g = ChairGeometry()
+    ms = [Member((50.0, 0.0), (50.0, 430.0), 16.0), Member((450.0, 0.0), (440.0, 430.0), 30.0),
+          Member((60.0, 437.5), (460.0, 437.5), 16.0), Member((30.0, 800.0), (90.0, 450.0), 20.0)]
+    out, changed = fc._reinforce(ms, 1.0, g)
+    assert [c["member"] for c in changed] == [0]  # the thin leg; the wide leg, the rail and the post stay
+    assert out[0].width == fc.LEG_MIN_WIDTH_MM and out[1:] == ms[1:]
+    plain = side_plate_problem(h=1.0, g=ChairGeometry(heel=10.0))
+    filled = side_plate_problem(h=1.0, g=ChairGeometry(heel=10.0, post_fillet=30.0))
+    added = filled.problem.passive_solid & ~plain.problem.passive_solid
+    ys, xs = np.nonzero(added)
+    x0 = g.post_front_x(g.seat_height)
+    assert added.any() and (ys + 0.5).min() >= g.seat_height and (ys + 0.5).max() <= g.seat_height + 30.0
+    assert (xs + 0.5).max() <= x0 + 30.0
+    # A quarter-circle fillet, (1 - pi / 4) r^2, plus the sliver the 8 deg recline of the post face
+    # adds behind it, r^2 tan(8 deg) / 2.
+    expected = (1 - np.pi / 4) * 30.0**2 + 30.0**2 * np.tan(np.radians(g.back_recline_deg)) / 2
+    assert abs(added.sum() / expected - 1) < 0.05
+    assert not (filled.problem.passive_solid & filled.problem.passive_void).any()
+
+
+def test_tray_deflection_matches_the_point_load_formula_for_a_small_pad():
+    fc = _fab_chair_module()
+    P, L, I, z = 1300.0, 439.0, 55000.0, 150.0
+    x = L / 2 - z
+    exact = P * x * (3 * L**2 - 4 * x**2) / (48 * fc.STEEL_E_MPA * I)
+    assert abs(fc._tray_deflection(P, 1.0, L, I, z) / exact - 1) < 1e-2
+    assert fc._tray_deflection(P, 200.0, L, I, z) < exact  # a spread pad sags less than a point load
+
+
+def test_cross_brace_top_holes_are_vertical_slots():
+    fc = _fab_chair_module()
+    part = fc._brace_part(ChairGeometry())
+    holes = [q for q in part["polygons"][1:] if np.ptp(q[:, 0]) < 10]  # the holes, not the outline
+    spans = sorted(round(float(np.ptp(q[:, 1])), 3) for q in holes)
+    assert spans[:4] == [round(fc.BOLT_D0, 3)] * 4 or all(abs(s - fc.BOLT_D0) < 0.05 for s in spans[:4])
+    assert all(abs(s - (fc.BOLT_D0 + 2 * fc.SLOT_TRAVEL_MM)) < 1e-6 for s in spans[4:]) and len(spans) == 6

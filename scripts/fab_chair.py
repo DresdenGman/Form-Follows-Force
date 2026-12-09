@@ -70,6 +70,15 @@ YIELD_MARGIN = 2.0
 BUCKLING_MARGIN = 3.0
 FILLET_MM = 8.0
 HEEL_MM = 10.0  # forced-solid heel behind the rear foot pad (round 5d): the chair tips about x = 0, not x = 20
+# Round 5e production reinforcement. Loaded through its bolts (_joint_checks), the plate chosen in
+# round 5 failed in three places the top-edge model had hidden or never loaded: the sharp corner
+# where the back post meets the seat rail, the thin legs under the EN 1728 leg forward load, and
+# the 8 mm inside fillets. The production plate (cut file, mass, test predictions, joints) is the
+# chosen straight plate with these changes; the comparisons at equal area keep the plate as cut
+# from the optimizer.
+POST_FILLET_MM = 30.0  # forced-solid fillet, back post front face to seat rail top
+LEG_MIN_WIDTH_MM = 28.0  # every leg bar (near-vertical, below the seat rail) at least this wide
+PROD_FILLET_MM = 20.0  # inside-corner fillet radius of the production plate (8 mm in the comparisons)
 CUT_MM, CUT_TOL_MM, CUT_SMOOTH_MM = 0.5, 0.3, 1.5  # raster, Douglas-Peucker tolerance, smoothing for the DXF
 OPT = dict(penal=3.0, rmin=4.0, filter_mode="robust", beta0=1.0, beta_max=16.0, beta_every=20,
            maxiter=160, move=0.1, eta_delta=0.12)
@@ -208,20 +217,56 @@ def main() -> None:
         raise SystemExit("no straight plate met the margins after refinement")
     print(f"production: volfrac {vf}, t = {t} mm, {choice['straight']['mass_kg_per_plate']:.2f} kg/plate", flush=True)
 
+    # Round 5e: the production plate is the chosen straight plate, reinforced (see POST_FILLET_MM).
+    g_prod = ChairGeometry(heel=HEEL_MM, post_fillet=POST_FILLET_MM)
+    prod_members, widened_legs = _reinforce(d["members"], d["scale"], g)
+    prod_pp = {hh: side_plate_problem(h=hh, g=g_prod) for hh in (h, h / 2, 1.0, CUT_MM)}
+    prod_field = {hh: rasterize_members(prod_members, (q.problem.nely, q.problem.nelx), hh, d["scale"],
+                                        fillet_mm=PROD_FILLET_MM, keep=q.problem.passive_solid,
+                                        forbid=q.problem.passive_void) for hh, q in prod_pp.items()}
+    rs_prod = [analyze_plate(prod_field[hh], prod_pp[hh], t) for hh in (h, h / 2, 1.0)]
+    prod_refinement = {
+        "h_mm": [h, h / 2, 1.0],
+        "model": "the round 5 top-edge load model (loads on the seat line and post face, 10 mm bands excluded)",
+        "area_mm2": [r["area_mm2"] for r in rs_prod],
+        "total_compliance_n_mm": [_total_compliance(r) for r in rs_prod],
+        "max_displacement_mm": [max(c["max_displacement_mm"] for c in r["cases"]) for r in rs_prod],
+        "max_von_mises_away_from_loads_mpa": [S235_YIELD_MPA / r["yield_factor_away_from_loads"] for r in rs_prod],
+        "yield_factor_away_from_loads": [r["yield_factor_away_from_loads"] for r in rs_prod],
+    }
+    prod_refinement["governing_yield_factor"] = min(prod_refinement["yield_factor_away_from_loads"])
+    prod_bars = member_buckling(prod_members, rs_prod[0]["stress"], prod_field[h], h, t, d["scale"])
+    prod_sway = sway_check(prod_members, prod_bars, d["scale"], t)
+    reinforced = {
+        "changes": {"post_fillet_mm": POST_FILLET_MM, "leg_min_width_mm": LEG_MIN_WIDTH_MM,
+                    "inside_fillet_mm": PROD_FILLET_MM, "comparison_fillet_mm": FILLET_MM,
+                    "widened_legs": widened_legs},
+        "members": [{"a": m.a, "b": m.b, "width_mm": m.width * d["scale"]} for m in prod_members],
+        "refinement": prod_refinement,
+        "summary": _summary(rs_prod[0], prod_bars, prod_members, d["scale"]) | {"total_compliance_n_mm": _total_compliance(rs_prod[0])},
+        "bars": prod_bars,
+        "mass_kg_per_plate_2p5mm_grid": rs_prod[0]["mass_kg_per_plate"],
+    }
+    print("reinforced", json.dumps({k: reinforced["summary"].get(k) for k in ("yield_factor_away_from_loads", "min_bar_buckling_factor", "mass_kg_per_plate")}),
+          json.dumps(prod_refinement["yield_factor_away_from_loads"]), flush=True)
+
     # Cut geometry at 1 mm from the same bars, then DXF.
     # Cut geometry: the same bars on a 0.5 mm raster, Gaussian-smoothed and simplified. On a
     # 1 mm raster a bar a few degrees off the axis keeps visible pixel steps; at 0.5 mm the
     # smoothing removes them and each bar edge becomes one straight segment.
-    ppc = side_plate_problem(h=CUT_MM, g=g_cut)
-    cut = rasterize_members(d["members"], (ppc.problem.nely, ppc.problem.nelx), CUT_MM, d["scale"],
-                            fillet_mm=FILLET_MM, keep=ppc.problem.passive_solid, forbid=ppc.problem.passive_void)
+    ppc = side_plate_problem(h=CUT_MM, g=g_cut)  # the comparisons' cut raster (conventional match below)
+    cut = prod_field[CUT_MM]  # the production plate, reinforced
+    # The unreinforced straight plate on the same raster, for the cut-cost comparison at equal steel.
+    cut_cmp = rasterize_members(d["members"], (ppc.problem.nely, ppc.problem.nelx), CUT_MM, d["scale"],
+                                fillet_mm=FILLET_MM, keep=ppc.problem.passive_solid, forbid=ppc.problem.passive_void)
+    cmp_polys = outline_polygons(cut_cmp, CUT_MM, tol_mm=CUT_TOL_MM, smooth_mm=CUT_SMOOTH_MM)
     side_polys = outline_polygons(cut, CUT_MM, tol_mm=CUT_TOL_MM, smooth_mm=CUT_SMOOTH_MM)
     bolt_holes = _bolt_holes(g)
     brace_holes = _plate_brace_holes(g)
     side_all = side_polys + bolt_holes + brace_holes
     write_dxf(MODELS / "side_plate.dxf", side_all)
     side_cut = cut_metrics(side_all)
-    side_cut_compare = cut_metrics(side_polys + bolt_holes)  # same holes as the conventional comparison file
+    side_cut_compare = cut_metrics(cmp_polys + bolt_holes)  # unreinforced, same holes as the conventional file
     side_area = sum(polygon_area(q) for q in side_polys)
     panels = _panels(g)
     for name, info in panels.items():
@@ -263,7 +308,7 @@ def main() -> None:
     ckw = dict(fillet_mm=FILLET_MM, keep=ppc.problem.passive_solid, forbid=ppc.problem.passive_void)
     cshape = (ppc.problem.nely, ppc.problem.nelx)
     order = [3, 2, 0, 1]
-    conv_raster, widened = match_area_per_member([d["conv_members"][i] for i in order], int(cut.sum()), cshape,
+    conv_raster, widened = match_area_per_member([d["conv_members"][i] for i in order], int(cut_cmp.sum()), cshape,
                                                  CUT_MM, d["cscale"], tol=0.005, **ckw)
     conv_cut_members = [widened[order.index(i)] for i in range(len(widened))]
     conv_polys = outline_polygons(conv_raster, CUT_MM, tol_mm=CUT_TOL_MM, smooth_mm=CUT_SMOOTH_MM) + bolt_holes
@@ -273,19 +318,23 @@ def main() -> None:
     write_dxf(MODELS / "side_plate_conventional.dxf", conv_polys)
 
     np.savez_compressed(OUT / "production.npz", organic=d["organic"], straight=d["straight"],
-                        conventional=d["conventional"], fine=fine.astype(np.uint8),
+                        conventional=d["conventional"], fine=prod_field[1.0].astype(np.uint8),
                         cut=cut.astype(np.uint8))
     final = {name: analyze_plate(d[name], pp, t) for name in ("organic", "straight", "conventional")}
-    probes = _probes(d["straight"], pp, t)
+    probes = _probes(prod_field[h], prod_pp[h], t)
     floor_y = min(float(q[:, 1].min()) for q in side_polys)
     rear_contact = min(float(q[q[:, 1] <= floor_y + 0.5, 0].min()) for q in side_polys if (q[:, 1] <= floor_y + 0.5).any())
     tipping = _tipping(cut, g, t, parts, rear_contact)
-    brace_checks = _brace_checks(g, cut, t, sway_check(d["members"], member_buckling(
-        d["members"], final["straight"]["stress"], d["straight"], h, t, d["scale"]), d["scale"], t), brace)
+    brace_checks = _brace_checks(g, cut, t, prod_sway, brace)
     print("brace", json.dumps(brace_checks["governing"]), flush=True)
     _brace_figure(brace)
     web_checks = _seat_web_checks(g, panels)
     print("panel webs", json.dumps(web_checks["governing"]), flush=True)
+    joints = _joint_checks(g, {"members": prod_members, "scale": d["scale"]}, t, panels, brace)
+    print("joints", json.dumps(joints["governing"]), flush=True)
+    joints["before_and_after_0p5mm"] = _joint_figure(g, d, t, panels, brace, prod_members)
+    # The unreinforced plate at the finer mesh too, for the record.
+    joints["before_reinforcement_0p25mm"] = _joint_checks_at(g, d, t, panels, brace, min(JOINT_MESHES), FILLET_MM, 0.0)["plate"]
     web_study = _seat_web_study(g)
     print("web study", json.dumps(web_study["options"]), flush=True)
     _web_figure(g, panels, web_study)
@@ -327,6 +376,7 @@ def main() -> None:
             "conventional_members": [{"a": m.a, "b": m.b, "width_mm": m.width * d["cscale"]} for m in d["conv_members"]],
             "bars": buck["straight"],
             "refinement": refinement,
+            "reinforced": reinforced,
             "test_predictions": probes,
             "rearward_tipping": tipping,
             "rejected_after_refinement": rejected,
@@ -355,15 +405,17 @@ def main() -> None:
                                   "legs are braced columns (K = 1) and the braced bar check governs "
                                   "(versions.straight.min_bar_buckling_factor); sway_buckling is the unbraced chair",
             },
+            "joints": joints,
             "panel_webs": web_checks,
             "seat_web_study": web_study,
             "side_plate_cut_raster_area_mm2": float(cut.sum() * CUT_MM * CUT_MM),
+            "unreinforced_cut_raster_area_mm2": float(cut_cmp.sum() * CUT_MM * CUT_MM),
             "conventional_side_plate_cut": conv_cut,
         },
         "seconds": round(time.time() - t_start, 1),
     }
     (ROOT / "results" / "fab_chair.json").write_text(json.dumps(out, indent=2, default=float))
-    _assembly_mesh(fine, g, t, panels)
+    _assembly_mesh(prod_field[1.0], g, t, panels)
     print("written", flush=True)
 
 
@@ -711,6 +763,12 @@ BRACE_BOTTOM_BAR_Y = (5.0, 45.0)  # bottom bar, y range along the web, clear of 
 BRACE_LIP = 28.0  # lip above the top bend
 LEG_SIDEWAYS_N = 300.0  # EN 1728 leg sideways static load (with 1000 N on the seat), as quoted in the SGS report
 BOLT_D0, BOLT_D, BOLT_AS, BOLT_FUB = 6.6, 6.0, 20.1, 800.0  # M6 8.8 in a 6.6 mm clearance hole
+# Round 5e: the brace's two top-lip holes are vertical slots. The brace is stiff vertically in its
+# own plane; bolted tight at both ends it would be forced to follow the seat tray down under the
+# seat load and its diagonals would buckle (see _joint_checks). The slots let the lip slide
+# vertically while it still holds the tray across the chair.
+SLOT_TRAVEL_MM = 1.5  # each way from the nominal position
+SLOT_BEARING = 0.6  # EN 1993-1-8 Table 3.4: slotted hole, long axis perpendicular to the force
 S235_FU = 360.0
 GAMMA_M2 = 1.25
 
@@ -796,6 +854,15 @@ def _brace_flat(g, h=0.5):
             "bd90": bd90, "bd_top": bd_top, "top_bend_deg": top_angle, "geometry": geo}
 
 
+def _slot(u, s, r, travel, n=13):
+    """Stadium-shaped slot, long axis along s, centre (u, s), half-straight ``travel``."""
+    a1 = np.linspace(0, np.pi, n)
+    a2 = np.linspace(np.pi, 2 * np.pi, n)
+    top = np.column_stack([u + r * np.cos(a1), s + travel + r * np.sin(a1)])
+    bot = np.column_stack([u + r * np.cos(a2), s - travel + r * np.sin(a2)])
+    return np.vstack([top, bot])
+
+
 def _brace_part(g):
     """Brace flat pattern as DXF polygons (flat mm), plus cut metrics and mass."""
     fl = _brace_flat(g)
@@ -803,8 +870,10 @@ def _brace_part(g):
     polys = [q + np.array([u0, s0]) for q in outline_polygons(fl["field"].astype(float), fl["h"], tol_mm=CUT_TOL_MM,
                                                               smooth_mm=CUT_SMOOTH_MM)]
     ang = np.linspace(0, 2 * np.pi, 24, endpoint=False)
-    holes = [np.column_stack([u + BOLT_D0 / 2 * np.cos(ang), s + BOLT_D0 / 2 * np.sin(ang)]) for u, s in fl["holes_flat"]]
-    area = float(fl["field"].sum()) * fl["h"] ** 2 - len(holes) * np.pi * (BOLT_D0 / 2) ** 2
+    holes = [np.column_stack([u + BOLT_D0 / 2 * np.cos(ang), s + BOLT_D0 / 2 * np.sin(ang)]) for u, s in fl["holes_flat"][:4]]
+    holes += [_slot(u, s, BOLT_D0 / 2, SLOT_TRAVEL_MM) for u, s in fl["holes_flat"][4:]]  # top lip: vertical slots
+    area = (float(fl["field"].sum()) * fl["h"] ** 2 - 6 * np.pi * (BOLT_D0 / 2) ** 2
+            - 2 * 2 * SLOT_TRAVEL_MM * BOLT_D0)
     shift = np.array([fl["half"] + 5.0, -fl["s_bar"][0] + 5.0])  # DXF origin at the lower-left corner
     polys = [q + shift for q in polys + holes]
     bends = [b + shift for b in fl["bend_lines"]]
@@ -863,9 +932,10 @@ def _brace_checks(g, cut, t_plate, sway, part):
     bear_top = {
         "tray_rear_flange": _bearing(e1=(PANEL_GAP - PANEL_CLEARANCE) / 2 - notch - BRACE_TOP_HOLES,
                                          e2=PANEL_FLANGE - 15.0, t=SEAT_T),
-        "brace_lip_4mm": _bearing(e1=BRACE_TOP_HALF - BRACE_TOP_HOLES,
-                                  e2=min(BRACE_LIP - (BRACE_TOP_HOLE_Y - BRACE_BEND_Y), BRACE_TOP_HOLE_Y - BRACE_BEND_Y),
-                                  t=BRACE_T),
+        "brace_lip_4mm_slotted": SLOT_BEARING * _bearing(
+            e1=BRACE_TOP_HALF - BRACE_TOP_HOLES,
+            e2=min(BRACE_LIP - (BRACE_TOP_HOLE_Y - BRACE_BEND_Y) - SLOT_TRAVEL_MM,
+                   BRACE_TOP_HOLE_Y - BRACE_BEND_Y - SLOT_TRAVEL_MM), t=BRACE_T),
     }
     bear_bottom = {"brace_tab_4mm": _bearing(e1=10.0, e2=BRACE_EDGE, t=BRACE_T),
                    "side_plate_5mm": _bearing(e1=min(hole_edge), e2=min(hole_edge), t=t_plate)}
@@ -921,8 +991,13 @@ def _brace_checks(g, cut, t_plate, sway, part):
                               "note": "brace stiffness from the steel alone; slip in the 0.6 mm hole clearance "
                                       "is not included"},
         "seat_tray_shear_mpa": H / (_seat_span(g)[1] * SEAT_T),
-        "not_checked": "bolt slip and preload; the seat tray as a diaphragm beyond its average shear stress; "
-                       "the plates' in-plane response to the leg sideways and leg forward tests; fatigue",
+        "top_lip_slots": {"travel_each_way_mm": SLOT_TRAVEL_MM, "bearing_reduction": SLOT_BEARING,
+                          "edge_distance_slot_end_to_lip_edge_mm":
+                              BRACE_LIP - (BRACE_TOP_HOLE_Y - BRACE_BEND_Y) - SLOT_TRAVEL_MM,
+                          "note": "vertical slots, bolts snug-tight with locking nuts, so the lip slides "
+                                  "vertically; see production.joints.brace_compatibility"},
+        "not_checked": "the seat tray as a diaphragm beyond its average shear stress; fatigue; the slack of "
+                       "the top slots across the chair (0.6 mm, taken as an initial out-of-plumbness)",
     }
     yield_type = {
         "diagonal_tension": checks["diagonal"]["tension_yield_factor"],
@@ -942,6 +1017,350 @@ def _brace_checks(g, cut, t_plate, sway, part):
                        and min(hole_edge) >= 1.2 * BOLT_D0),
     }
     return checks
+
+
+# --------------------------------------------------------------------------- joints (round 5e)
+# The side-plate model puts the panel loads on the plate's top edge and post face. The panels
+# really hang between the plates on bolts, so every panel force enters a plate at three 6.6 mm
+# holes. _joint_checks loads the cut plate (holes included, 0.25 mm pixels) through its bolts,
+# under the three EN load cases and two ways of standing on the floor, and checks the bolts
+# (EN 1993-1-8), the fit of the folded parts, and the brace's vertical compatibility.
+JOINT_MESHES = (0.25, 0.5)  # 0.25 mm is calibrated against the open-hole concentration in tests/test_joints.py
+LEG_FORWARD_SEAT_N = 1000.0  # EN 1728 leg forward static load, as recorded in round 5b from the SGS report
+LEG_FORWARD_N = 400.0  # horizontal, forward, at seat level
+FOOT_BAND_MM = 10.0  # stress next to the supported floor nodes is a support artifact, as in analyze_plate
+HOLE_RING_MM = 2.0  # "at a hole": within this distance of the hole's edge
+
+
+def _plate_hole_sites(g):
+    seat_back = [tuple(np.mean(q, axis=0)) for q in _bolt_holes(g)]
+    return {"seat": seat_back[:3], "back": seat_back[3:],
+            "brace": [tuple(map(float, q)) for q in _brace_geometry(g)["plate_holes"]]}
+
+
+def _tray_deflection(force_n, pad_mm, span_mm, inertia, z_from_centre):
+    """Deflection (mm) of a simply supported beam (span, E I) under a central pad load, at a
+    distance z from midspan, by integrating the bending moment twice (no shear deformation)."""
+    xs = np.linspace(0.0, span_mm, 4001)
+    q = np.where(np.abs(xs - span_mm / 2) <= pad_mm / 2, force_n / pad_mm, 0.0)
+    shear = force_n / 2 - np.concatenate([[0.0], np.cumsum(0.5 * (q[1:] + q[:-1]) * np.diff(xs))])
+    moment = np.concatenate([[0.0], np.cumsum(0.5 * (shear[1:] + shear[:-1]) * np.diff(xs))])
+    kappa = moment / (STEEL_E_MPA * inertia)
+    slope = np.concatenate([[0.0], np.cumsum(0.5 * (kappa[1:] + kappa[:-1]) * np.diff(xs))])
+    w = np.concatenate([[0.0], np.cumsum(0.5 * (slope[1:] + slope[:-1]) * np.diff(xs))])
+    w -= xs / span_mm * w[-1]  # w(0) = w(L) = 0
+    return float(-np.interp(span_mm / 2 - z_from_centre, xs, w))  # downward positive
+
+
+def _reinforce(members, scale, g):
+    """Leg bars (near-vertical, wholly below the seat rail, as in sway_check) widened to
+    LEG_MIN_WIDTH_MM. Returns the new members and the list of changes."""
+    from formfollowsforce.fabrication import Member
+
+    y_top = g.seat_height - g.seat_rail / 2 + 2.5
+    out, changed = [], []
+    for i, m in enumerate(members):
+        dx, dy = abs(m.b[0] - m.a[0]), abs(m.b[1] - m.a[1])
+        if max(m.a[1], m.b[1]) <= y_top and dy >= dx and m.width * scale < LEG_MIN_WIDTH_MM:
+            out.append(Member(m.a, m.b, LEG_MIN_WIDTH_MM / scale, m.path, m.path_length))
+            changed.append({"member": i, "from_mm": m.width * scale, "to_mm": LEG_MIN_WIDTH_MM})
+        else:
+            out.append(m)
+    return out, changed
+
+
+def _joint_checks(g, d, t, panels, brace_part, meshes=JOINT_MESHES):
+    """Run _joint_checks_at on each mesh; plate factors govern as the lowest over the meshes, the
+    rest (bolts, compatibility, fit) is taken from the finest."""
+    runs = {hh: _joint_checks_at(g, d, t, panels, brace_part, hh) for hh in meshes}
+    fine = runs[min(meshes)]
+    out = dict(fine)
+    out["element_mm"] = list(meshes)
+    out["plate"] = {f"{hh:g}mm": r["plate"] for hh, r in runs.items()}
+    gov = dict(fine["governing"])
+    gov["plate_yield_factor"] = min(r["governing"]["plate_yield_factor"] for r in runs.values())
+    gov["plate_yield_factor_by_mesh"] = {f"{hh:g}mm": r["governing"]["plate_yield_factor"] for hh, r in runs.items()}
+    gov["bar_buckling_factor_braced"] = min(r["governing"]["bar_buckling_factor_braced"] for r in runs.values())
+    gov["passes"] = bool(gov["plate_yield_factor"] >= YIELD_MARGIN and gov["bar_buckling_factor_braced"] >= BUCKLING_MARGIN
+                         and gov["bolt_factor"] >= YIELD_MARGIN)
+    out["governing"] = gov
+    return out
+
+
+def _joint_checks_at(g, d, t, panels, brace_part, h, fillet=None, post_fillet=None, fields=None):
+    from formfollowsforce.fabrication import ChairGeometry, member_buckling
+    from formfollowsforce.joints import (
+        GAMMA_M3_ULS,
+        bearing_resistance,
+        bolt_group_forces,
+        cut_holes,
+        edge_distance,
+        formed_growth,
+        hole_bearing_loads,
+        node_xy,
+        preload,
+        shear_resistance,
+        slip_resistance,
+        solid_nodes,
+        solid_plate_fe,
+        tightening_torque,
+    )
+
+    fillet = PROD_FILLET_MM if fillet is None else fillet
+    post_fillet = POST_FILLET_MM if post_fillet is None else post_fillet
+    pj = side_plate_problem(h=h, g=ChairGeometry(heel=HEEL_MM, post_fillet=post_fillet))
+    p = pj.problem
+    solid0 = rasterize_members(d["members"], (p.nely, p.nelx), h, d["scale"], fillet_mm=fillet,
+                               keep=p.passive_solid, forbid=p.passive_void) > 0.5
+    sites = _plate_hole_sites(g)
+    all_holes = sites["seat"] + sites["back"] + sites["brace"]
+    solid = cut_holes(solid0, h, all_holes)
+    ny = solid.shape[0]
+    nodes = np.flatnonzero(solid_nodes(solid))
+    nxy = node_xy(nodes, ny, h)
+    floor = nodes[nxy[:, 1] == 0.0]
+    floor_x = node_xy(floor, ny, h)[:, 0]
+    feet = {"rear": floor[floor_x < g.depth / 2], "front": floor[floor_x >= g.depth / 2]}
+
+    # Per plate: half of each force, on the panel that carries it, at its pad centre.
+    half = 1.0 / g.plates
+    y_seat = g.seat_height
+    yb = g.seat_height + g.back_load_height
+    cases = {
+        "seat_and_back": {"groups": {"seat": ((0.0, -EN12520_SEAT_N * half), (g.seat_pad_center, y_seat)),
+                                     "back": ((-EN12520_BACK_N * half, 0.0), (g.post_front_x(yb), yb))},
+                          "stopped": "rear", "seat_force_n": EN12520_SEAT_N},
+        "front_edge": {"groups": {"seat": ((0.0, -EN12520_FRONT_EDGE_N * half),
+                                           (g.seat_front - g.front_edge_strip / 2, y_seat))},
+                       "stopped": "rear", "seat_force_n": EN12520_FRONT_EDGE_N},
+        "leg_forward": {"groups": {"seat": ((LEG_FORWARD_N * half, -LEG_FORWARD_SEAT_N * half),
+                                            (g.seat_pad_center, y_seat))},
+                        "stopped": "front", "seat_force_n": LEG_FORWARD_SEAT_N},
+    }
+    names = list(cases)
+    bolt_forces, loads = {}, []
+    for name, c in cases.items():
+        ids, fs = [], []
+        bolt_forces[name] = {}
+        for grp, (force, point) in c["groups"].items():
+            bf = bolt_group_forces(np.array(sites[grp]), np.array(force), np.array(point))
+            bolt_forces[name][grp] = bf
+            for centre, f in zip(sites[grp], bf):
+                n_, f_ = hole_bearing_loads(solid, h, centre, f)
+                ids.append(n_)
+                fs.append(f_)
+        loads.append((np.concatenate(ids), np.vstack(fs)))
+
+    # Supports. "clamped": every floor node held both ways (the model of rounds 5-5d and the clamped
+    # test set-up). "floor": the foot against the test stops held both ways, the other foot only
+    # vertically, free to slide (no friction counted): the frame can splay.
+    variants = {"clamped": ({int(n): (True, True) for n in floor}, names)}
+    for stopped in ("rear", "front"):
+        cs = [n for n in names if cases[n]["stopped"] == stopped]
+        other = "front" if stopped == "rear" else "rear"
+        fixed = {int(n): (True, True) for n in feet[stopped]}
+        fixed.update({int(n): (False, True) for n in feet[other]})
+        variants[f"floor_{stopped}_stopped"] = (fixed, cs)
+
+    ys, xs = np.nonzero(solid)
+    cx, cy = (xs + 0.5) * h, (ys + 0.5) * h
+    hole_d = np.min([np.hypot(cx - x, cy - y) for x, y in all_holes], axis=0) - BOLT_D0 / 2
+    away = cy >= FOOT_BAND_MM
+    at_hole = away & (hole_d <= HOLE_RING_MM)
+    rest = away & ~at_hole
+
+    def hole_disp(U, k, centre):
+        ring = np.hypot(nxy[:, 0] - centre[0], nxy[:, 1] - centre[1]) <= BOLT_D0 / 2 + 0.75 * h
+        return np.array([U[2 * nodes[ring], k].mean(), U[2 * nodes[ring] + 1, k].mean()])
+
+    geo = brace_part["flat"]["geometry"]
+    lip = np.array([geo["x_top"], BRACE_TOP_HOLE_Y])
+    I_tray = panels["seat_panel"]["beam_check"]["second_moment_mm4"]
+    span = PANEL_GAP - PANEL_CLEARANCE
+    fl = brace_part["flat"]
+    du = (fl["u_bend"] - BRACE_BAR / 2) + (BRACE_TOP_HALF - BRACE_BAR / 2)
+    ds = fl["s_top_diag"] - 0.5 * sum(fl["s_bar"])
+    L_d = float(np.hypot(du, ds))
+    s_vert = ds / L_d
+    A_d, I_d = BRACE_BAR * BRACE_T, BRACE_BAR * BRACE_T**3 / 12
+    pcr_d = np.pi**2 * STEEL_E_MPA * I_d / L_d**2
+
+    plate, compat = {}, {}
+    for vname, (fixed, cs) in variants.items():
+        idx = [names.index(n) for n in cs]
+        t0 = time.time()
+        res = solid_plate_fe(solid, h, t, [loads[i] for i in idx], fixed)
+        print(f"joints {h:g} mm: {vname}: {res['dofs']} dofs, {time.time() - t0:.0f} s", flush=True)
+        vm = res["von_mises"][:, ys, xs]
+        if fields is not None:
+            for j, name in enumerate(cs):
+                fields[(vname, name)] = np.where(solid, res["von_mises"][j], np.nan)
+        rows = member_buckling(d["members"], res["stress"], solid.astype(float), h, t, d["scale"])
+        out = {}
+        for j, name in enumerate(cs):
+            k_all = int(np.argmax(np.where(away, vm[j], -1)))
+            k_hole = int(np.argmax(np.where(at_hole, vm[j], -1)))
+            k_rest = int(np.argmax(np.where(rest, vm[j], -1)))
+            comp = [(r["member"], r["axial_n_by_case"][j]) for r in rows
+                    if r["axial_n_by_case"][j] is not None and r["axial_n_by_case"][j] < 0]
+            bars = []
+            for r in rows:
+                N = r["axial_n_by_case"][j]
+                if N is None or N >= 0:
+                    continue
+                w = r["width_mm"]
+                pcr = np.pi**2 * STEEL_E_MPA * (w * t**3 / 12) / r["length_mm"] ** 2
+                bars.append(pcr / -N)
+                ch = r["chain"]
+                Ns = [rows[i]["axial_n_by_case"][j] for i in ch["members"] if rows[i]["axial_n_by_case"][j] is not None]
+                if Ns and min(Ns) < 0:
+                    pc = np.pi**2 * STEEL_E_MPA * (ch["width_mm"] * t**3 / 12) / ch["length_mm"] ** 2
+                    bars.append(pc / -min(Ns))
+            R = res["reactions"][:, j]
+            reac = {foot: {"x_n": float(R[2 * fn].sum()), "y_n": float(R[2 * fn + 1].sum())} for foot, fn in feet.items()}
+            out[name] = {
+                "max_von_mises_mpa": float(vm[j][k_all]), "at_xy_mm": [float(cx[k_all]), float(cy[k_all])],
+                "max_at_holes_mpa": float(vm[j][k_hole]), "at_holes_xy_mm": [float(cx[k_hole]), float(cy[k_hole])],
+                "max_elsewhere_mpa": float(vm[j][k_rest]), "elsewhere_xy_mm": [float(cx[k_rest]), float(cy[k_rest])],
+                "yield_factor": S235_YIELD_MPA / float(vm[j][k_all]),
+                "min_bar_buckling_factor_braced": float(min(bars)) if bars else None,
+                "compressed_bars": len(comp),
+                "floor_reactions_n": reac,
+                "max_displacement_mm": float(np.sqrt(res["U_mm"][0::2, j] ** 2 + res["U_mm"][1::2, j] ** 2).max()),
+            }
+            # Brace compatibility: the seat tray, bolted tight to the plate, moves with its three
+            # seat bolts as a rigid body; the brace's top lip sits on its rear flange, 150 mm either
+            # side of the centre, where the tray also sags as a beam. The bottom tabs move with the
+            # rear foot. A tight brace would be squeezed by the difference.
+            hs = np.array([hole_disp(res["U_mm"], j, c) for c in sites["seat"]])
+            rs = np.array(sites["seat"]) - np.mean(sites["seat"], axis=0)
+            a = hs.mean(axis=0)
+            theta = float(np.sum(rs[:, 0] * hs[:, 1] - rs[:, 1] * hs[:, 0]) / np.sum(rs**2))
+            rl = lip - np.mean(sites["seat"], axis=0)
+            u_lip = a + theta * np.array([-rl[1], rl[0]])
+            u_bot = np.mean([hole_disp(res["U_mm"], j, c) for c in sites["brace"]], axis=0)
+            sag = _tray_deflection(cases[name]["seat_force_n"], g.seat_pad_width, span, I_tray, BRACE_TOP_HOLES)
+            shorten = float(-(u_lip[1] - u_bot[1]) + sag)
+            n_diag = STEEL_E_MPA * A_d / L_d * shorten * s_vert
+            compat.setdefault(name, {})[vname] = {
+                "plate_lip_minus_foot_vertical_mm": float(u_lip[1] - u_bot[1]),
+                "tray_sag_at_lip_bolts_mm": sag, "brace_shortening_if_tight_mm": shorten,
+                "diagonal_force_if_tight_n": float(n_diag),
+                "diagonal_euler_factor_if_tight": float(pcr_d / n_diag) if n_diag > 0 else None,
+            }
+        plate[vname] = out
+
+    # Bolts: the largest force on each bolt of a group over the three cases (per plate).
+    worst = {}
+    for grp in ("seat", "back"):
+        fmax = max(float(np.hypot(*bf.T).max()) for c in bolt_forces.values() for gname, bf in c.items() if gname == grp)
+        e_plate = min(edge_distance(solid0, h, c) for c in sites[grp])
+        t_panel = SEAT_T if grp == "seat" else BACK_T
+        e_panel = PANEL_FLANGE - HOLE_BELOW_SURFACE  # hole to the flange's free edge
+        worst[grp] = {
+            "max_bolt_force_n": fmax,
+            "shear_factor": shear_resistance() / fmax,
+            "bearing_factors": {f"side_plate_{t:g}mm": bearing_resistance(e_plate, t) / fmax,
+                                f"{grp}_panel_flange_{t_panel:g}mm": bearing_resistance(e_panel, t_panel) / fmax},
+            "edge_distance_plate_mm": e_plate, "edge_distance_panel_mm": e_panel,
+            "slip_factor_preloaded": slip_resistance(gamma=GAMMA_M3_ULS) / fmax,
+        }
+    torque = tightening_torque()
+    bd_seat, bd_back = _bend_deduction(SEAT_T), _bend_deduction(BACK_T)
+    fit = {
+        "rule": "with a real deduction of (assumed + delta) per 90 deg bend, the formed width over a tray's side "
+                "flanges, or over the brace's tabs, grows by delta (two bends); a tab hole moves delta / 2 from "
+                "the brace web",
+        "clear_gap_mm": PANEL_CLEARANCE,
+        "max_extra_deduction_mm": PANEL_CLEARANCE / formed_growth(1.0, 2),
+        "brace_tab_hole_shift_limit_mm": (BOLT_D0 - BOLT_D) / formed_growth(1.0, 1),
+        "assumed_deductions_mm": {"seat_4mm": bd_seat, "back_2.5mm": bd_back, "brace_4mm_90deg": fl["bd90"]},
+        "note": "a part narrower than the gap (delta < 0) leaves a gap at the flanges; shim it with washers "
+                "rather than pull the flanges in with the bolts",
+    }
+    # Forward tipping in the leg forward test: about the front edge of the front feet.
+    x_front = float(node_xy(feet["front"], ny, h)[:, 0].max())
+    gov_plate = min(r["yield_factor"] for v in plate.values() for r in v.values())
+    gov_bars = min(r["min_bar_buckling_factor_braced"] for v in plate.values() for r in v.values()
+                   if r["min_bar_buckling_factor_braced"])
+    bolt_min = min([w["shear_factor"] for w in worst.values()]
+                   + [f for w in worst.values() for f in w["bearing_factors"].values()])
+    compat_tight = min(c["diagonal_euler_factor_if_tight"] for cc in compat.values() for c in cc.values()
+                       if c["diagonal_euler_factor_if_tight"])
+    return {
+        "method": ("2-D plane-stress FE of the cut side plate on 0.25 mm pixels with its eight bolt holes cut out "
+                   "(solid pixels only, direct solve), each panel force put on its bolts by the elastic bolt-group "
+                   "method and on each hole as a cosine-weighted bearing load; EN 1993-1-8 for the bolts. Linear, "
+                   "nominal S235; not 3-D, not a test"),
+        "element_mm": h,
+        "loads": {"seat_and_back": "seat 1300 N on the seat pad + back 450 N rearward at the back pad (EN 12520)",
+                  "front_edge": "1300 N at the centre of the front 80 mm strip (EN 12520)",
+                  "leg_forward": (f"seat {LEG_FORWARD_SEAT_N:.0f} N on the seat pad + {LEG_FORWARD_N:.0f} N forward at "
+                                  "seat level (EN 1728 leg forward static load, as recorded from the SGS report in "
+                                  "round 5b; the stops are taken at the front feet, an assumption)"),
+                  "per_plate": "half of each"},
+        "supports": {"clamped": "every floor node of both feet held both ways (rounds 5-5d, and the clamped test)",
+                     "floor_rear_stopped": "rear foot held both ways (test stops), front foot vertical only",
+                     "floor_front_stopped": "front foot held both ways (test stops), rear foot vertical only"},
+        "stress_note": (f"von Mises at element centres, excluding the {FOOT_BAND_MM:g} mm band at the floor; 'at holes' "
+                        f"is within {HOLE_RING_MM:g} mm of a hole edge. A 0.25 mm pixel hole lands within 10% of the "
+                        "finite-width open-hole concentration (tests/test_joints.py); a finer pixel overshoots"),
+        "plate": plate,
+        "bolts": {"per_plate_groups": worst, "bolt": "M6 8.8 in 6.6 mm holes",
+                  "preload_n": preload(), "tightening_torque_nm_k02": torque,
+                  "note": ("bearing with e1 = e2 = the smallest edge distance; slip with the full EN 1993-1-8 preload "
+                           "0.7 fub As, mu 0.2 (untreated surfaces), gamma_M3 1.25; the torque uses a nominal k = 0.2 "
+                           "and the bolt supplier's value governs")},
+        "brace_compatibility": {"diagonal_euler_n": pcr_d, "diagonal_length_mm": L_d, "vertical_share": s_vert,
+                                "by_case": compat,
+                                "note": ("if the brace were bolted tight at both ends, its diagonals would have to "
+                                         "shorten with the tray; the top lip is therefore slotted vertically "
+                                         f"(+-{SLOT_TRAVEL_MM:g} mm) and its bolts are snug-tight only")},
+        "bend_fit": fit,
+        "forward_tipping": {"edge_x_mm": x_front,
+                            "overturning_n_mm": LEG_FORWARD_N * g.seat_height,
+                            "restoring_seat_n_mm": LEG_FORWARD_SEAT_N * (x_front - g.seat_pad_center),
+                            "factor_without_chair_weight": LEG_FORWARD_SEAT_N * (x_front - g.seat_pad_center)
+                            / (LEG_FORWARD_N * g.seat_height)},
+        "governing": {"plate_yield_factor": gov_plate, "bar_buckling_factor_braced": gov_bars,
+                      "bolt_factor": bolt_min, "brace_diagonal_factor_if_tight": compat_tight,
+                      "margins": {"yield": YIELD_MARGIN, "buckling": BUCKLING_MARGIN},
+                      "passes": bool(gov_plate >= YIELD_MARGIN and gov_bars >= BUCKLING_MARGIN
+                                     and bolt_min >= YIELD_MARGIN)},
+    }
+
+
+def _joint_figure(g, d, t, panels, brace_part, prod_members):
+    """Von Mises maps, plate loaded through its bolts, before and after the round 5e reinforcement."""
+    h = 0.5
+    runs = {}
+    for label, members, fil, post in (("as cut from the optimizer (round 5d)", d["members"], FILLET_MM, 0.0),
+                                       ("reinforced (round 5e)", prod_members, PROD_FILLET_MM, POST_FILLET_MM)):
+        f = {}
+        j = _joint_checks_at(g, {"members": members, "scale": d["scale"]}, t, panels, brace_part, h, fil, post, f)
+        runs[label] = (f, j["plate"])
+    show = [("floor_rear_stopped", "seat_and_back", "seat 1300 N + back 450 N, rear feet stopped"),
+            ("floor_front_stopped", "leg_forward", "leg forward: seat 1000 N + 400 N forward, front feet stopped")]
+    fig, axes = plt.subplots(2, 2, figsize=(10, 11.5))
+    vmax = 235.0
+    for i, (label, (f, plate)) in enumerate(runs.items()):
+        for k, (v, c, title) in enumerate(show):
+            ax = axes[k, i]
+            im = ax.imshow(f[(v, c)], origin="lower", extent=(0, f[(v, c)].shape[1] * h, 0, f[(v, c)].shape[0] * h),
+                           cmap="magma_r", vmin=0, vmax=vmax)
+            r = plate[v][c]
+            ax.plot(*r["at_xy_mm"], marker="o", mfc="none", mec="tab:cyan", ms=14, mew=2)
+            ax.set_title(f"{label}\n{title}\nmax {r['max_von_mises_mpa']:.0f} MPa (circle), yield factor "
+                         f"{r['yield_factor']:.2f}", fontsize=8.5)
+            ax.set_xlim(-5, g.depth + 5)
+            ax.set_ylim(-5, g.height + 5)
+            ax.set_aspect("equal")
+    fig.colorbar(im, ax=axes, shrink=0.6, label="von Mises (MPa), 5 mm S235; colour scale ends at the 235 MPa yield")
+    fig.suptitle("Side plate loaded through its bolt holes (0.25 mm checks in results; this figure 0.5 mm pixels). "
+                 "Simulation, not a test.", fontsize=9)
+    fig.savefig(MEDIA / "joint_check.png", dpi=110, bbox_inches="tight")
+    plt.close(fig)
+    return {"element_mm": h, "runs": {label: plate for label, (_, plate) in runs.items()}}
 
 
 def _brace_mesh(g, t):

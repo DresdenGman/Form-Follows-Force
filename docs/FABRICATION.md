@@ -6,7 +6,7 @@ Rounds 1–4 optimized shapes for a 3-D printer. The members were organic, the e
 
 Everything below is a **linear-elastic simulation**. Nothing has been cut, bolted, sat on or tested. The renders are renders.
 
-Code: `src/formfollowsforce/fabrication.py` (tested in `tests/test_fabrication.py`), `src/formfollowsforce/plate.py` (tested in `tests/test_plate.py`) and `scripts/fab_chair.py`. Numbers: `results/fab_chair.json`. Figures: `media/fab_chair/`. Cut files: `models/fab_chair/`.
+Code: `src/formfollowsforce/fabrication.py` (tested in `tests/test_fabrication.py`), `src/formfollowsforce/plate.py` (tested in `tests/test_plate.py`), `src/formfollowsforce/joints.py` (tested in `tests/test_joints.py`) and `scripts/fab_chair.py`. Numbers: `results/fab_chair.json`. Figures: `media/fab_chair/`. Cut files: `models/fab_chair/`.
 
 ## The object
 
@@ -22,7 +22,7 @@ Five parts, four distinct:
 
 There are no welds, so the chair would ship flat.
 
-**Status.** The side plate is analyzed and its cut file is ready for a test piece. The cross-brace is designed and checked by hand. The panels pass a beam check and a plate check (lowest factor 2.78), but their flat patterns use an assumed bend table. **The chair as drawn is not released to be built and sat on.**
+**Status.** The side plate is analyzed, including loaded through its bolt holes under the EN 12520 loads and the EN 1728 leg forward load, and its cut file (reinforced in round 5e) is ready for a test piece. The cross-brace is designed and checked by hand. The panels pass a beam check and a plate check (lowest factor 2.78); their flat patterns use an assumed bend table, with a stated tolerance a shop can check. The bolts pass EN 1993-1-8 checks. **The chair as drawn is not released to be built and sat on**: nothing has been cut or tested.
 
 ## The problem
 
@@ -32,8 +32,9 @@ There are no welds, so the chair would ship flat.
 | Seat load | 1300 N downward on a 200 mm pad centered 270 mm from the back | EN 12520 magnitude |
 | Back load | 450 N rearward on a 100 mm pad 300 mm above the seat, applied with the seat load | EN 12520 magnitude |
 | Front-edge load | 1300 N on the front 80 mm of the seat, alone | EN 12520 magnitude |
+| Leg forward load (round 5e) | 1000 N on the seat with 400 N forward at seat level | EN 1728 magnitude, as recorded from the SGS report; only in the bolt-loaded check (below) |
 | Load per plate | half of each, two plates | assumption: the panels share load equally |
-| Supports | both feet of the plate fixed, against sliding and against lifting | assumption: feet clamped to the floor. A free chair tips backwards at about 503 N of back load with the full seat load, and at about 38 N of back load alone (below) |
+| Supports | both feet of the plate fixed, against sliding and against lifting | assumption: feet clamped to the floor. A free chair tips backwards at about 506 N of back load with the full seat load, and at about 41 N of back load alone (below). Round 5e also checks the plate standing on a floor, one foot free to slide |
 | Steel | E = 210 GPa, ν = 0.3, yield 235 MPa (S235), 7850 kg/m³ | nominal values (EN 1993-1-1, EN 10025-2), **not coupon tests** |
 
 **On the loads.** The magnitudes are the EN 12520 (domestic seating) static-load values as recorded in two public laboratory test reports, read on 6 December 2026:
@@ -106,7 +107,7 @@ So the plate chosen below passes the margins that were set only in the braced co
 The brace is one more laser-cut part, `models/fab_chair/cross_brace.dxf`: a 4 mm S235 sheet, 40 mm bars, an X between a top bar and a bottom bar, 2.39 kg. It stands in the frontal plane under the back of the seat, leaning 6.9° to follow the rear legs.
 
 - **Bottom.** The ends of the bottom bar fold 90° into tabs. Each tab lies on the inside face of a side plate and bolts to the solid rear-foot pad with two M6 bolts, at (x, y) = (26.6, 17.8) and (29.0, 37.8) mm. The plate's outline does not change; it gains two holes, 19 mm or more from the nearest edge of the cut (EN 1993-1-8 asks for at least 7.9 mm).
-- **Top.** A lip bends 6.9° back to vertical and bolts with two M6 bolts to the seat tray's rear return flange, 15 mm below the seat surface and 150 mm either side of the centre. The tray gets those two holes.
+- **Top.** A lip bends 6.9° back to vertical and bolts with two M6 bolts to the seat tray's rear return flange, 15 mm below the seat surface and 150 mm either side of the centre. The tray gets those two holes. Since round 5e the lip's holes are vertical slots and these two bolts are snug-tight, so the lip can slide up and down (see the joints section).
 - **Why there.** The plates have almost no sideways strength, so the brace has to reach the floor itself. The rear foot is the only part of the plate near the floor with room for bolts: it is a solid pad more than 50 mm wide. The tray is stiff in its own plane, so it carries the sideways load from the seat to the brace (average shear 0.4 MPa).
 
 **The load.** EN 1728's leg sideways static load test, as quoted in the SGS report above: 1000 N on the seat, then up to **300 N** horizontally at seat level towards stops at the feet on the far side, 10 cycles. The brace takes that force from the tray to the stopped rear foot. Hand checks (`_brace_checks` in `scripts/fab_chair.py`; a pin-jointed X, not FE):
@@ -117,14 +118,14 @@ The brace is one more laser-cut part, `models/fab_chair/cross_brace.dxf`: a 4 mm
 | Diagonal in compression, both diagonals acting, Euler over its full 514 mm | 223 N | 7.5 (EC3 curve c 6.8) | 3 |
 | Bottom bar in compression, tension-only case, 432 mm | 300 N | 7.9 (EC3 curve c 7.0) | 3 |
 | Tab bending, carrying the full sideways force from the web to its bolts | 70 MPa | **3.37** | 2 |
-| Rear foot bending out of its plane, from the bolts to the floor | 37 MPa | 6.4 | 2 |
+| Rear foot bending out of its plane, from the bolts to the floor | 32 MPa | 7.4 | 2 |
 | Bolts: shear, tension and bearing (EN 1993-1-8, M6 8.8), lowest | 223 N per bolt at most | 35 | 2 |
 
 The lowest factor is the bending of the tabs, **3.37**, against the margin of 2. Every buckling factor clears 3.
 
-**As a stability brace.** AISC 360-16 Appendix 6 (panel bracing) asks a brace to have a stiffness of 2ΣP/(0.75 L) and a strength of 0.004ΣP, where ΣP is the total leg compression (1366 N in both plates) and L the storey height (425 mm). That is 8.6 N/mm and 5.5 N. The steel of one diagonal gives 30 kN/mm, and the 300 N test load is far above the required strength. The real stiffness is lower, because the bolts can slip in their 0.6 mm hole clearance, and that slip is not in the number. With the brace and the seat tray holding the leg tops, the legs are braced columns (K = 1), and the braced bar check governs: **3.10**, the front leg, as before. Its EN 1993-1-1 curve-c factor is 2.66, below 3. The margin of 3 is an Euler margin, and the imperfect bar has less.
+**As a stability brace.** AISC 360-16 Appendix 6 (panel bracing) asks a brace to have a stiffness of 2ΣP/(0.75 L) and a strength of 0.004ΣP, where ΣP is the total leg compression (1357 N in both plates, reinforced plate) and L the storey height (425 mm). That is 8.5 N/mm and 5.4 N. The steel of one diagonal gives 30 kN/mm, and the 300 N test load is far above the required strength. The real stiffness is lower, because the top bolts sit in slots with 0.6 mm of slack across the chair, and that slack is not in the number. With the brace and the seat tray holding the leg tops, the legs are braced columns (K = 1), and the braced bar check governs. Before round 5e that was **3.10**, the front leg, with an EN 1993-1-1 curve-c factor of 2.66, below 3: the margin of 3 is an Euler margin, and the imperfect bar has less. On the reinforced plate the front leg is 28 mm wide (Euler 5.39, curve c 4.64), and the lowest braced factor is 3.84 on the top-edge model and 3.50 loaded through the bolts.
 
-Not checked: bolt slip and preload, the tray's shear buckling, fatigue under the 10 cycles, and the plates' own in-plane response to the leg sideways and leg forward tests (1000 N on the seat with 400 N forward at seat level). Those two in-plane load cases are not in the plate model.
+Not checked: the tray's shear buckling and fatigue under the 10 cycles. The plates' in-plane response to the leg forward test, bolt preload and slip, and the brace's vertical compatibility are checked in round 5e (below). In the leg sideways test the plates carry only the 1000 N seat load in their own plane, less than the 1300 N case.
 
 ### Choosing the plate
 
@@ -135,6 +136,8 @@ Twelve straight plates (three budgets × four thicknesses). The lightest one tha
 - 8% fails on yield up to 5 mm (1.73 at 5 mm). At 6 mm it passes yield (2.07) but fails bar buckling (1.53).
 - 12% at 4 mm passes yield (2.38) but fails bar buckling (1.59).
 - 12% at 5 mm passes both (2.98 and 3.10), with the bars taken as braced. It weighs 1.64 kg per plate, against 2.13 kg for the 18% plate at 5 mm.
+
+That choice was made on the top-edge model. Loaded through its bolts and under the leg forward load, it failed, and round 5e reinforced it to 2.03 kg per plate (see the joints section). The 18% plate was not rechecked that way.
 
 ### Mesh refinement, and a mistake it caught
 
@@ -152,11 +155,11 @@ The first version of this check reported a 43% stress rise, partly for a reason 
 
 <p align="center"><img src="../media/fab_chair/side_plate_drawing.png" alt="Cut path of the side plate with bar axes" width="45%"></p>
 
-`models/fab_chair/side_plate.dxf`: millimeters, one closed polyline for the outline and one for each of eight Ø6.6 mm bolt holes (three for the seat tray, three for the back tray, two for the cross-brace), on layer `CUT`. The outline is traced from the same bars on a 0.5 mm raster, smoothed with a 1.5 mm Gaussian and simplified to 0.3 mm. Every bar edge is one straight segment, and inside corners are rounded to about 8 mm (short straight segments, not true arcs). The raster holds 415.5 cm² of steel, against 415.8 cm² for the same bars on the 1 mm mesh. The three back-post holes are spaced along the reclined post so that they meet the back panel's flange holes (checked in `tests/test_fabrication.py`).
+`models/fab_chair/side_plate.dxf`: millimeters, one closed polyline for the outline and one for each of eight Ø6.6 mm bolt holes (three for the seat tray, three for the back tray, two for the cross-brace), on layer `CUT`. It is the reinforced plate of round 5e: the chosen bars with the legs at least 28 mm wide, a 30 mm fillet where the back post meets the seat rail, the 10 mm heel of round 5d, and inside corners rounded to about 20 mm. The outline is traced from those bars on a 0.5 mm raster, smoothed with a 1.5 mm Gaussian and simplified to 0.3 mm. Every bar edge is one straight segment, and the fillets are short straight segments, not true arcs. The raster holds 516.4 cm² of steel, against 517.4 cm² for the same bars on the 1 mm mesh. The three back-post holes are spaced along the reclined post so that they meet the back panel's flange holes (checked in `tests/test_fabrication.py`).
 
-`seat_panel.dxf` and `back_panel.dxf` are flat patterns for 4 mm and 2.5 mm sheet: the outline with square corner notches and its holes on layer `CUT` (six on the back panel; eight on the seat panel, two of them in the rear return flange for the cross-brace), and four bend lines on layer `BEND` (not cut). All four flanges fold the same way, 90°, to 30 mm outside height: down on the seat, rearward on the back. The flat size is the formed size minus a bend deduction per bend: 7.20 mm on the seat and 4.50 mm on the back. Those deductions assume an inside radius equal to the sheet thickness and a K-factor of 0.4, typical air-bending values that were not taken from any shop. **A shop must re-flatten the panels with its own bend table**, or the holes will miss by more than the 0.6 mm the clearance holes allow.
+`seat_panel.dxf` and `back_panel.dxf` are flat patterns for 4 mm and 2.5 mm sheet: the outline with square corner notches and its holes on layer `CUT` (six on the back panel; eight on the seat panel, two of them in the rear return flange for the cross-brace), and four bend lines on layer `BEND` (not cut). All four flanges fold the same way, 90°, to 30 mm outside height: down on the seat, rearward on the back. The flat size is the formed size minus a bend deduction per bend: 7.20 mm on the seat and 4.50 mm on the back. Those deductions assume an inside radius equal to the sheet thickness and a K-factor of 0.4, typical air-bending values that were not taken from any shop. **A shop must re-flatten the panels with its own bend table.** The tolerance is stated in the joints section: the folded tray stops fitting between the plates if the shop's real deduction exceeds the assumed one by more than 1 mm per bend.
 
-`cross_brace.dxf` is the brace's flat pattern for 4 mm sheet: outline, two inner cut-outs and six holes on `CUT`, and three bend lines on `BEND` (two 90° tab bends, and the 6.9° lip bend). Its bend deduction assumes an inside radius of 4 mm and the same K-factor, so the same caveat applies.
+`cross_brace.dxf` is the brace's flat pattern for 4 mm sheet: outline, two inner cut-outs, four holes and (since round 5e) two vertical slots in the top lip on `CUT`, and three bend lines on `BEND` (two 90° tab bends, and the 6.9° lip bend). Its bend deduction assumes an inside radius of 4 mm and the same K-factor, so the same caveat applies.
 
 ### Parts and cost proxies
 
@@ -164,14 +167,14 @@ No quote has been requested, so there are no prices. These are the quantities a 
 
 | Part | Qty | Material | Process | Cut length (m, each) | Pierces (each) | Bends (each) | Mass (kg, each) |
 | --- | ---: | --- | --- | ---: | ---: | ---: | ---: |
-| side plate | 2 | S235 sheet 5 mm | laser cut | 3.71 | 9 | 0 | 1.63 |
+| side plate | 2 | S235 sheet 5 mm | laser cut | 3.64 | 9 | 0 | 2.02 |
 | seat panel | 1 | S235 sheet 4 mm | laser cut + press brake | 2.01 | 9 | 4 | 6.50 |
 | back panel | 1 | S235 sheet 2.5 mm | laser cut + press brake | 1.87 | 7 | 4 | 3.59 |
-| cross-brace | 1 | S235 sheet 4 mm | laser cut + press brake | 3.40 | 9 | 3 | 2.39 |
+| cross-brace | 1 | S235 sheet 4 mm | laser cut + press brake | 3.41 | 9 | 3 | 2.39 |
 
-Totals: 5 parts (4 distinct), 14.7 m of cut, 43 pierces, 11 bends, **0 welds**, 18 M6 bolts, **15.7 kg** of steel.
+Totals: 5 parts (4 distinct), 14.6 m of cut, 43 pierces, 11 bends, **0 welds**, 18 M6 bolts, **16.5 kg** of steel.
 
-The two side plates are 3.3 kg of that, the brace 2.4 kg and the two panels 10.1 kg. For the cut-cost comparison, the conventional side plate was matched again at the cut raster, to the straight plate's 416.5 cm² (its bars come out 15.5 mm wide and its back post 35.2 mm, slightly different from the 2.5 mm analysis mesh). With the same holes (the brace holes left out of both), it needs 4.33 m of cut and 8 pierces, against 3.67 m and 7 for the straight plate. Its closed frame adds an interior cut-out.
+The two side plates are 4.0 kg of that (3.3 kg before the round 5e reinforcement), the brace 2.4 kg and the two panels 10.1 kg. For the cut-cost comparison, which stays at equal steel and so uses the plate as cut from the optimizer, without the reinforcement, the conventional side plate was matched again at the cut raster, to the straight plate's 416.5 cm² (its bars come out 15.5 mm wide and its back post 35.2 mm, slightly different from the 2.5 mm analysis mesh). With the same holes (the brace holes left out of both), it needs 4.33 m of cut and 8 pierces, against 3.67 m and 7 for the straight plate. Its closed frame adds an interior cut-out.
 
 ### The panels: a beam check and a plate check
 
@@ -214,29 +217,90 @@ The back panel was 2 mm too. Its web passed with simply supported edges and fell
 
 The lowest panel factor is **2.78** (seat web any position), against the margin of 2; the lowest buckling factor is 10.6. This is linear plate theory on a grid, not 3-D finite elements. Membrane action and plasticity, which both lower the stress, are left out. The bolted joints are not in it. The flat patterns still use an assumed bend table, so the panels are **not released for cutting** until a shop re-flattens them.
 
+### The joints, and the plate loaded through them (round 5e)
+
+<p align="center"><img src="../media/fab_chair/joint_check.png" alt="Von Mises stress in the side plate loaded through its bolt holes, before and after the round 5e reinforcement" width="85%"></p>
+
+<sub>Left: the plate as cut from the optimizer. Right: the reinforced production plate. Top: seat + back load, rear feet against stops. Bottom: the EN 1728 leg forward load, front feet against stops. 0.5 mm pixels, same colour scale, ending at yield. Simulation, not a test.</sub>
+
+Every check above loads the side plate on its top edge and on the face of its back post, and excludes 10 mm bands next to those lines from the stress check. The real chair has no such contact. The panels hang between the plates, and every force from a panel enters a plate through three M6 bolts in 6.6 mm holes, 12.5 mm below the edge. Round 5e checks that path (`src/formfollowsforce/joints.py`, tested in `tests/test_joints.py`; `_joint_checks` in `scripts/fab_chair.py`):
+
+- **The plate**, 2-D plane stress on 0.25 mm and 0.5 mm pixels, with its eight holes cut out. Each panel force is shared among its three bolts by the elastic bolt-group method (the panel as a rigid part), and each bolt presses on its hole over the loaded half, cosine-weighted. On a 0.25 mm raster an open hole in a strip lands within 10% of the textbook stress concentration (Heywood's fit, as given in Peterson's *Stress Concentration Factors*); finer pixels overshoot, so 0.25 mm is the finest mesh used.
+- **Three load cases**, half of each per plate: seat 1300 N + back 450 N; front edge 1300 N; and the **EN 1728 leg forward load**, 1000 N on the seat with 400 N forward at seat level (the magnitudes as recorded from the SGS report in round 5b). The plate model had never seen a horizontal load at the seat.
+- **Two ways to stand.** "Clamped": both feet held both ways, as in every earlier check and in the clamped test set-up. "Floor": the foot against the test stops held both ways, the other foot held only vertically and free to slide, with no friction counted. The stops are behind the rear feet for the seat and back test and in front of the front feet for the leg forward test; the latter is an assumption about the test set-up, not read from the standard.
+
+**What it found, on the plate as cut from the optimizer** (0.25 mm, stress more than 10 mm above the floor):
+
+| Load | Feet | Highest von Mises | Where | Yield factor |
+| --- | --- | ---: | --- | ---: |
+| Seat + back | clamped or floor | 196 MPa | the sharp inside corner where the back post meets the top of the seat rail | 1.20 |
+| Leg forward | floor, front stopped | 259 MPa | the front leg, just above the foot | 0.91 |
+| Leg forward | clamped | 201 MPa | the rear leg, at its kink 138 mm up | 1.17 |
+| Front edge | either | 45 MPa | the seat rail | 5.2 |
+
+The first is a corner the old check could not see: it sits inside the 10 mm band that the top-edge model had to exclude, because its loads were applied there. The sharp corner is a stress concentration whose value grows with refinement (175 MPa at 0.5 mm, 196 MPa at 0.25 mm). The second and third are a load the optimizer never had. A 400 N push at seat level on a free-standing chair goes into whichever legs are held, and the optimizer had made the legs 16 to 18 mm wide because, in the plate's plane, nothing ever bent them. The bolts and the holes were never the problem: the highest stress within 2 mm of any hole was 68 MPa.
+
+**The reinforcement.** The production plate is the chosen straight plate with three changes, and nothing else:
+
+1. a **30 mm fillet** in the corner between the back post and the top of the seat rail (forced solid, `ChairGeometry.post_fillet`). The panels hang between the plates, so nothing of theirs sits in that corner of the plate;
+2. every **leg bar at least 28 mm wide** (five bars, from 16.1 or 18.0 mm), the legs being the near-vertical bars below the seat rail, as in the sway check;
+3. **20 mm inside fillets** instead of 8 mm.
+
+The comparisons at equal steel above keep the plate as cut from the optimizer. The cut file, the mass, the test predictions and every check from here on are for the reinforced plate. It weighs **2.03 kg** per plate instead of 1.64 kg (+24%).
+
+**The reinforced plate, loaded through its bolts:**
+
+| Load | Feet | Highest von Mises, 0.25 mm | 0.5 mm | At a hole (within 2 mm) | Yield factor | Bar buckling, braced |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Seat + back | floor, rear stopped | 101 MPa | 97 MPa | 66 MPa | **2.34** | 3.5 |
+| Seat + back | clamped | 90 MPa | 82 MPa | 55 MPa | 2.61 | 3.5 |
+| Leg forward | floor, front stopped | 92 MPa | 85 MPa | 40 MPa | 2.54 | 9.1 |
+| Leg forward | clamped | 59 MPa | 55 MPa | 33 MPa | 3.97 | 8.9 |
+| Front edge | floor, rear stopped | 41 MPa | 37 MPa | 36 MPa | 5.73 | 5.3 |
+| Front edge | clamped | 32 MPa | 29 MPa | 32 MPa | 7.41 | 5.4 |
+
+The lowest yield factor is **2.34**, at the inside corner where the seat rail meets the rear diagonal leg, the same corner that governed the round 5 refinement check. The lowest braced bar-buckling factor is **3.50**. Both clear their margins (2 and 3). On the round 5 top-edge model the reinforced plate scores 3.36, 2.94 and 2.76 on the 2.5, 1.25 and 1 mm meshes (2.31 before), and its braced bar buckling is 3.84 (the back post; 3.10 before). Without the brace its sway factor is 2.47 (1.41 before): better, still under 3, so the brace stays.
+
+**The bolts** (EN 1993-1-8, M6 class 8.8 in 6.6 mm holes, bearing taken with the smallest edge distance in every direction):
+
+| Joint | Largest force on one bolt | Shear | Bearing, side plate 5 mm | Bearing, panel flange | Slip, preloaded |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Seat tray, 3 per side | 586 N (front edge load, front bolt) | 13.2 | 23 (12.5 mm to the edge) | 26 (4 mm, 17.5 mm to the edge) | 3.1 |
+| Back tray, 3 per side | 130 N | 59 | 103 | 74 (2.5 mm) | 13.9 |
+
+The seat and back bolts should be **preloaded**, so that the panels do not slide on the plates in the 0.6 mm clearance under the 10 load cycles: the full EN 1993-1-8 preload of an M6 8.8 is 11.3 kN, about **13.5 N·m** with a nominal torque coefficient of 0.2 (the bolt supplier's value governs). With untreated, as-cut surfaces (friction coefficient 0.2) the slip resistance is then 3.1 times the largest bolt force.
+
+**The brace has to slide at the top.** The cross-brace is stiff vertically in its own plane, and it connects the seat tray to the rear feet. Under load the tray moves relative to the feet: by the plate model plus the tray's own sag at the brace bolts, the brace would have to shorten by up to 0.25 mm (leg forward, clamped) or stretch by up to 0.13 mm (seat + back, floor). Bolted tight at both ends, its diagonals would then carry up to 12.1 kN, against an Euler load of 1.67 kN. The round 5b hand check, which loaded the brace only sideways, missed this. The fix is in the cut file: the brace's two top-lip holes are now **vertical slots** (6.6 × 9.6 mm, ±1.5 mm of travel), and those two bolts are snug-tight with locking nuts, not preloaded. The lip still holds the tray across the chair (bearing reduced by 0.6 for a slot loaded across its length: factor 43). The slack of the slots across the chair, 0.6 mm, acts as an initial out-of-plumbness of the leg tops, under the 0.85 mm (L/500) that the AISC stability-bracing rules assume.
+
+**Fit of the folded parts.** If a shop's real bend deduction differs from the assumed one by δ per 90° bend, each outside leg on either side of a bend grows by δ/2. The width over a tray's side flanges, or over the brace's tabs, spans two bends and grows by δ. The design leaves 1 mm of clear gap, so **δ must not exceed +1 mm** (the assumed deductions are 7.20 mm for 4 mm sheet and 4.50 mm for 2.5 mm). A part narrower than the gap should be shimmed with washers, not pulled in by the bolts. The flange holes shift with the part as a whole and stay aligned. The brace's tab holes move δ/2 from the brace web, inside the 0.6 mm hole clearance for δ up to 1.2 mm. This replaces "the holes will miss" with a number a shop can check before it bends anything.
+
+**Forward tipping in the leg forward test.** About the front edge of the front feet (x = 483 mm), the 400 N at seat height (450 mm) is resisted by the 1000 N seat load 213 mm behind that edge: a factor of 1.18 before the chair's own weight is counted. The chair does not tip forward in that test.
+
+Not checked here: the plate out of its plane at the holes, the bolts' fatigue under the EN 12520 durability tests, and friction at the free foot, which would help.
+
 ### What a physical test should read
 
 The test plan is in `docs/LOAD_TEST_PROTOCOL.md` (section "Full-size steel chair"). For each load alone, at full magnitude, with all four feet clamped down:
 
 | Dial gauge at | Direction | Seat 1300 N | Back 450 N | Front edge 1300 N |
 | --- | --- | ---: | ---: | ---: |
-| Seat rail top, middle (x = 270 mm) | vertical | −0.299 | 0.341 | −0.019 |
-| Seat rail top, front (x = 480 mm) | vertical | 0.041 | −0.043 | −0.014 |
-| Back post top (y = 800 mm) | horizontal | 0.971 | −2.739 | 0.033 |
+| Seat rail top, middle (x = 270 mm) | vertical | −0.151 | 0.157 | −0.011 |
+| Seat rail top, front (x = 480 mm) | vertical | 0.011 | −0.003 | −0.007 |
+| Back post top (y = 800 mm) | horizontal | 0.453 | −1.697 | 0.014 |
 
-mm; negative is down or rearward. These are predictions and must be compared with measurements, not quoted as results.
+mm; negative is down or rearward. They are for the reinforced plate of round 5e, on the top-edge load model, which is how the single-plate test of the protocol loads it. These are predictions and must be compared with measurements, not quoted as results.
 
-**Tipping.** The model's fixed feet can pull down. A real floor cannot. A free chair tips backwards about the rearmost point where its side plates touch the floor. Until round 5d that was the back edge of the rear foot pad, 20 mm in from the back of the plate, and the chair tipped at 467 N of back load with the full seat load: 17 N above the 450 N back load. Round 5d adds a **heel**: the rear foot is carried along the floor to the back edge of the plate, 10 mm high, as forced solid in every plate that is analyzed and cut (the optimized field is unchanged; the heel is added before the bars are analyzed). The tipping edge moves to x = 1.75 mm, the rearmost point of the cut outline on the floor after its corner is smoothed. By statics about that point (`production.rearward_tipping`), a free chair of 15.7 kg now tips backwards at **38 N** of back load when the back is loaded alone, and at **503 N** with the full 1300 N on the seat: 53 N (12%) above the 450 N back load and 23% above the 410 N minimum. The margin depends on where the seat load sits, and a sitter leaning back puts it further back than this model does. The heel adds 4 g per plate and changes the side plate's checks by under 1% (the governing yield factor stays 2.31). The chair cannot gain more this way: the back of the plate is the back of its 500 mm envelope, so a larger margin needs a deeper base or a lower back load point.
+**Tipping.** The model's fixed feet can pull down. A real floor cannot. A free chair tips backwards about the rearmost point where its side plates touch the floor. Until round 5d that was the back edge of the rear foot pad, 20 mm in from the back of the plate, and the chair tipped at 467 N of back load with the full seat load: 17 N above the 450 N back load. Round 5d adds a **heel**: the rear foot is carried along the floor to the back edge of the plate, 10 mm high, as forced solid in every plate that is analyzed and cut (the optimized field is unchanged; the heel is added before the bars are analyzed). The tipping edge moves to x = 1.75 mm, the rearmost point of the cut outline on the floor after its corner is smoothed. By statics about that point (`production.rearward_tipping`), a free chair now tips backwards at **41 N** of back load when the back is loaded alone, and at **506 N** with the full 1300 N on the seat: 56 N (12%) above the 450 N back load and 23% above the 410 N minimum (the chair is 16.5 kg since round 5e; it was 503 N at 15.7 kg). The margin depends on where the seat load sits, and a sitter leaning back puts it further back than this model does. The heel added 4 g per plate and changed the side plate's checks by under 1% (in round 5d the governing yield factor stayed 2.31). The chair cannot gain more this way: the back of the plate is the back of its 500 mm envelope, so a larger margin needs a deeper base or a lower back load point.
 
 ## What was not analyzed
 
 These limits are as real as the numbers above:
 
-- **The panels.** A beam check and a linear plate check (above), not 3-D finite elements. Their flanges as plates and their joints were not analyzed. The load was put on the plates as if the panels passed it on perfectly, half to each plate.
-- **Joints.** Bolt bearing, slip and hole-edge stress were not analyzed. Bolt positions follow the panel flanges and were not optimized. The bolt holes are not in the finite-element model of the plate.
-- **3-D behavior.** The side plate is analyzed in its own plane. Racking, sideways loads and plate buckling are not in a 2-D model. Out-of-plane buckling is a hand post-check per bar (braced) and per storey (sway), not a constraint and not a buckling analysis. Without the brace the sway check fails; the brace itself is a hand check. The in-plane loads of the leg sideways and leg forward tests are not in the plate model.
+- **The panels.** A beam check and a linear plate check (above), not 3-D finite elements. Their flanges as plates were not analyzed. In the round 5e joint check each panel is a rigid part passing its load to its bolts, half to each plate.
+- **Joints.** Checked in round 5e by EN 1993-1-8 and with the holes in a 2-D plate model; not in 3-D, and the plate around a hole is not checked out of its plane. The preload and the slip factor assume the bolts reach their full preload, which nobody has measured. Bolt positions follow the panel flanges and were not optimized.
+- **3-D behavior.** The side plate is analyzed in its own plane. Racking, sideways loads and plate buckling are not in a 2-D model. Out-of-plane buckling is a hand post-check per bar (braced) and per storey (sway), not a constraint and not a buckling analysis. Without the brace the sway check fails; the brace itself is a hand check. The leg forward load is in the round 5e bolt-loaded check only, not in the optimization, which never saw a horizontal load at the seat.
 - **The supports.** The feet are fixed against sliding and lifting. The stresses near the feet depend on that clamping. A reviewer's rerun with feet free to slide changed the straight plate moderately (compliance 328 → 349 N·mm, yield factor 2.98 → 2.83 on the 2.5 mm mesh); those two numbers are from the review, not from `results/fab_chair.json`.
-- **Cutting limits.** The narrowest bars are 8 mm wide (short stubs at the feet) and the legs about 16 mm, in 5 mm plate, and the Ø6.6 mm holes are larger than the thickness, both within what laser cutting usually allows. No shop has reviewed the files.
+- **Cutting limits.** The narrowest bars are 8 mm wide (short stubs at the feet) and the legs 28 mm, in 5 mm plate, and the Ø6.6 mm holes are larger than the thickness, both within what laser cutting usually allows. No shop has reviewed the files.
 - **Fatigue and impact.** EN 12520 also has durability and impact tests. None were simulated.
 - **The real steel.** Nominal S235 values, nominal thickness, and no residual stress or heat-affected edge from cutting.
 - **Contact loads.** Forces sit on rows of nodes. The stress next to them is excluded from the yield factor because it is a modeling artifact. A real sitter is a soft, distributed load.
@@ -247,5 +311,5 @@ These limits are as real as the numbers above:
 python scripts/fab_chair.py            # about 20 min; optimizations cached in results/fab_chair/
 python scripts/fab_chair.py --fresh    # rerun the three optimizations too
 blender -b -P scripts/render_fab_chair.py -- --root .
-pytest tests/test_fabrication.py tests/test_plate.py
+pytest tests/test_fabrication.py tests/test_plate.py tests/test_joints.py
 ```
