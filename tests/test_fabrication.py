@@ -233,7 +233,8 @@ def _fab_chair_module():
 
 def test_bend_deduction_for_any_angle_matches_the_ninety_degree_formula():
     fc = _fab_chair_module()
-    assert abs(fc._bend_deduction_angle(90.0, fc.PANEL_T, fc.BEND_RADIUS) - fc._bend_deduction()) < 1e-12
+    for t in (fc.SEAT_T, fc.BACK_T):
+        assert abs(fc._bend_deduction_angle(90.0, t, t) - fc._bend_deduction(t)) < 1e-12
     assert abs(fc._bend_deduction_angle(0.0, 4.0)) < 1e-12
 
 
@@ -276,3 +277,30 @@ def test_cross_brace_checks_pass_on_the_production_plate():
     # Hand check of the diagonal force: H / 2 over the across-chair share, both diagonals acting.
     d = ch["diagonal"]
     assert abs(d["force_both_diagonals_n"] - fc.LEG_SIDEWAYS_N / 2 / d["across_chair_share"]) < 1e-9
+
+
+def test_seat_web_plate_check_passes_and_the_two_millimetre_web_did_not():
+    fc = _fab_chair_module()
+    fc.PLATE_MM = 5.0  # coarse grid for the test; the driver uses 2.5 mm
+    fc.PAD_STEP_MM = 30.0
+    g = ChairGeometry()
+    panels = fc._panels(g)
+    assert panels["seat_panel"]["thickness_mm"] == fc.SEAT_T
+    ch = fc._seat_web_checks(g, panels)
+    assert ch["governing"]["passes"]
+    # The 2 mm web of round 5, alone under the test pad: past yield by plate theory.
+    a, b = fc.PANEL_GAP - fc.PANEL_CLEARANCE, fc._seat_span(g)[1]
+    r = fc._web_plate(a, b, 2.0, fc.EN12520_SEAT_N, (a / 2, g.seat_pad_center - fc._seat_span(g)[0]), g.seat_pad_width)
+    assert r["von_mises"].max() > fc.S235_YIELD_MPA
+
+
+def test_seat_panel_holes_do_not_depend_on_the_sheet_thickness():
+    # The side-flange holes are placed from the formed geometry, so a thicker sheet moves
+    # the bend lines but not the formed hole positions.
+    fc = _fab_chair_module()
+    g = ChairGeometry()
+    seat = fc._panels(g)["seat_panel"]
+    bd = seat["bend"]["deduction_mm"]
+    ys = sorted({round(float(q.mean(axis=0)[1]), 6) for q in seat["polygons"][3:]})
+    length = fc._seat_span(g)[1]
+    assert ys == sorted({round(f * length + fc.PANEL_FLANGE - bd, 6) for f in fc.HOLE_FRACTIONS})

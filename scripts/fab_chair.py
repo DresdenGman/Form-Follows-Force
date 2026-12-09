@@ -229,7 +229,8 @@ def main() -> None:
          "mass_kg": mass_side},
     ]
     for name, info in panels.items():
-        parts.append({"part": name.replace("_", " "), "qty": 1, "material": "S235 sheet 2 mm", "process": "laser cut + press brake",
+        parts.append({"part": name.replace("_", " "), "qty": 1, "material": f"S235 sheet {info['thickness_mm']:g} mm",
+                      "process": "laser cut + press brake",
                       "cut_length_mm": info["cut_length_mm"], "pierces": info["pierces"], "bends": info["bends"],
                       "mass_kg": info["mass_kg"]})
     brace = _brace_part(g)
@@ -276,6 +277,11 @@ def main() -> None:
         d["members"], final["straight"]["stress"], d["straight"], h, t, d["scale"]), d["scale"], t), brace)
     print("brace", json.dumps(brace_checks["governing"]), flush=True)
     _brace_figure(brace)
+    web_checks = _seat_web_checks(g, panels)
+    print("panel webs", json.dumps(web_checks["governing"]), flush=True)
+    web_study = _seat_web_study(g)
+    print("web study", json.dumps(web_study["options"]), flush=True)
+    _web_figure(g, panels, web_study)
     print("tipping", json.dumps(tipping), flush=True)
     print("probes", json.dumps(probes), flush=True)
     buck = {name: member_buckling(ms, final[name]["stress"], d[name], h, t, sc)
@@ -320,7 +326,7 @@ def main() -> None:
             "parts": parts,
             "panels": {name: {k: info[k] for k in ("blank_mm", "formed_mm", "thickness_mm", "bend", "beam_check")}
                        for name, info in panels.items()},
-            "panels_status": "first layout with a beam hand check only; not released for cutting (see docs/FABRICATION.md)",
+            "panels_status": "beam and plate checks (panel_webs); flat patterns use assumed bend values, so not released for cutting until a shop re-flattens them (see docs/FABRICATION.md)",
             "totals": totals,
             "side_plate_cut": side_cut,
             "side_plate_cut_without_brace_holes": side_cut_compare,
@@ -342,6 +348,8 @@ def main() -> None:
                                   "legs are braced columns (K = 1) and the braced bar check governs "
                                   "(versions.straight.min_bar_buckling_factor); sway_buckling is the unbraced chair",
             },
+            "panel_webs": web_checks,
+            "seat_web_study": web_study,
             "side_plate_cut_raster_area_mm2": float(cut.sum() * CUT_MM * CUT_MM),
             "conventional_side_plate_cut": conv_cut,
         },
@@ -447,22 +455,24 @@ def _bolt_holes(g, d_mm=6.6, n=24):
     return [np.column_stack([x + d_mm / 2 * np.cos(ang), y + d_mm / 2 * np.sin(ang)]) for x, y in holes]
 
 
-PANEL_T = 2.0  # mm, seat and back panel sheet
+SEAT_T = 4.0  # mm, seat panel sheet (2 mm in round 5; its web bent past yield under the seat pad)
+BACK_T = 2.5  # mm, back panel sheet (2 mm in round 5; its web fell just under the yield margin with clamped edges)
 PANEL_FLANGE = 30.0  # outside height of every flange
 PANEL_GAP = 440.0  # clear distance between the two side plates
 PANEL_CLEARANCE = 1.0  # total, so the folded panel drops between the plates
-BEND_RADIUS = 2.0  # inside radius, assumed equal to the thickness
+# Inside bend radius: assumed equal to the sheet thickness.
 BEND_K = 0.4  # neutral-axis factor, an assumed typical air-bend value; the shop's own table governs
 HOLE_BELOW_SURFACE = 12.5  # bolt-hole center below the panel's outside surface (mid seat rail / mid post strip)
 
 
-def _bend_deduction(t=PANEL_T, r=BEND_RADIUS, k=BEND_K):
+def _bend_deduction(t, r=None, k=BEND_K):
     """90 deg bend: flat length = sum of outside legs - deduction per bend."""
+    r = t if r is None else r
     allowance = np.pi / 2 * (r + k * t)
     return 2 * (r + t) - allowance
 
 
-def _panel_beam_check(force_n, pad_mm, span_mm, web_mm, t=PANEL_T, flange=PANEL_FLANGE):
+def _panel_beam_check(force_n, pad_mm, span_mm, web_mm, t, flange=PANEL_FLANGE):
     """Hand calculation, not FE: the panel as a simply supported beam across the
     plates. Section: the web (web_mm x t) with one return flange (t x flange) at
     each end, hanging down. Load: force over a central pad. Also the elastic
@@ -493,7 +503,7 @@ def _panel_beam_check(force_n, pad_mm, span_mm, web_mm, t=PANEL_T, flange=PANEL_
 
 
 def _panels(g):
-    """Seat and back panels as flat patterns for 2 mm sheet.
+    """Seat and back panels as flat patterns (seat SEAT_T, back BACK_T sheet).
 
     Each panel is a tray: two side flanges that bolt to the side plates, and two
     return flanges (front/rear on the seat, top/bottom on the back) that stiffen
@@ -502,15 +512,15 @@ def _panels(g):
     deduction per bend, with square corner notches; bend lines go on a BEND
     layer. Holes are placed from the formed geometry so they meet the plate holes.
     """
-    t, F = PANEL_T, PANEL_FLANGE
-    bd = _bend_deduction()
+    F = PANEL_FLANGE
     w_out = PANEL_GAP - PANEL_CLEARANCE  # outside width of the folded panel
-    bend = F - bd / 2  # bend-line position from a flat edge
-    notch = bend + t  # corner notch, with a relief of one thickness
     ang = np.linspace(0, 2 * np.pi, 24, endpoint=False)
     out = {}
-    for name, length, force, pad in (("seat_panel", _seat_span(g)[1], EN12520_SEAT_N, g.seat_pad_width),
-                                     ("back_panel", BACK_PANEL_LEN, EN12520_BACK_N, g.seat_pad_width)):
+    for name, length, force, pad, t in (("seat_panel", _seat_span(g)[1], EN12520_SEAT_N, g.seat_pad_width, SEAT_T),
+                                        ("back_panel", BACK_PANEL_LEN, EN12520_BACK_N, g.seat_pad_width, BACK_T)):
+        bd = _bend_deduction(t)
+        bend = F - bd / 2  # bend-line position from a flat edge
+        notch = bend + t  # corner notch, with a relief of one thickness
         fw, fl = w_out + 2 * F - 2 * bd, length + 2 * F - 2 * bd  # flat width (across the chair), flat length
         outline = np.array([
             [notch, 0], [fw - notch, 0], [fw - notch, notch], [fw, notch], [fw, fl - notch], [fw - notch, fl - notch],
@@ -529,10 +539,146 @@ def _panels(g):
         mass = (abs(polygon_area(outline)) - len(holes) * np.pi * 3.3**2) * t * 1e-9 * STEEL_DENSITY_KG_M3
         out[name] = {"polygons": [outline] + holes, "bend_lines": bends, "bends": 4, "mass_kg": mass,
                      "blank_mm": [fw, fl], "formed_mm": [w_out, length, F], "thickness_mm": t,
-                     "bend": {"inside_radius_mm": BEND_RADIUS, "k_factor": BEND_K, "deduction_mm": bd,
+                     "bend": {"inside_radius_mm": t, "k_factor": BEND_K, "deduction_mm": bd,
                               "bend_line_from_edge_mm": bend, "corner_notch_mm": notch,
                               "note": "assumed air-bend values; re-flatten with the shop's own bend table"},
-                     "beam_check": _panel_beam_check(force, pad, w_out, length)}
+                     "beam_check": _panel_beam_check(force, pad, w_out, length, t)}
+    return out
+
+
+# --------------------------------------------------------------------------- seat web (round 5c)
+# The beam check above treats each panel as a channel across the plates. The web itself is a
+# thin plate held by its four flanges, and under the seat pad it also bends locally, between
+# the flanges. `formfollowsforce.plate` solves that plate (finite differences, validated
+# against the Navier series). At 2 mm the seat web reaches about 260 MPa under the 1300 N
+# pad: it would yield. A laser-cut rib under the web was studied (`_seat_web_study`) and
+# dropped: held by one bolt at each end, it rolls about the bolt line and makes the web worse
+# for a pad off its axis. The seat panel is 4 mm instead.
+
+PLATE_MM = 2.5  # finite-difference grid of the production check
+STUDY_MM = 5.0  # grid of the option study (5 mm is within 3% of 2.5 and 1.25 mm at the peak)
+PAD_STEP_MM = 10.0  # pad positions, front to back
+RIB_W, RIB_T, RIB_H = 80.0, 3.0, 40.0  # the studied rib: a 3 mm U, open upward, centred on the middle seat bolt
+
+
+EDGES = ("simple", "clamped")  # the flanges hold the web somewhere between these two; checks take the worse
+
+
+def _web_plate(a, b, t, force, centre, pad, shape="disc", rows=(), rocker=None, h=PLATE_MM, edges="simple"):
+    from formfollowsforce.plate import patch_load, plate_fd
+
+    nx, ny = int(round(a / h)), int(round(b / h))
+    return plate_fd(a, b, t, nx, ny, patch_load(a, b, nx, ny, force, shape, centre, pad),
+                    line_rows=rows, rocker=rocker, edges=edges)
+
+
+def _combined_web_stress(res, t, b_sub, s_global):
+    """Largest surface von Mises stress: plate bending, amplified for the in-plane
+    compression the tray's bending puts on the web (1 / (1 - s / s_cr) with the web's
+    plate buckling stress), plus that compression itself; both surfaces."""
+    from formfollowsforce.plate import von_mises
+
+    s_cr = 4 * np.pi**2 * STEEL_E_MPA / (12 * (1 - 0.3**2)) * (t / b_sub) ** 2
+    amp = 1.0 / (1.0 - s_global / s_cr)
+    sx, sy, txy = res["stress_x"] * amp, res["stress_y"] * amp, res["stress_xy"] * amp
+    vm = max(von_mises(sx - s_global, sy, txy).max(), von_mises(-sx - s_global, -sy, -txy).max())
+    return float(vm), {"web_buckling_stress_mpa": s_cr, "amplification": amp}
+
+
+def _pad_positions(g, b):
+    r = g.seat_pad_width / 2
+    return np.arange(r, b - r + 1e-6, PAD_STEP_MM)
+
+
+def _seat_web_checks(g, panels):
+    """Plate checks of both panel webs under the EN 12520 forces, on top of the beam check.
+    Seat: 1300 N on a 200 mm disc, at the test position and at every position front to back
+    (centred across the chair). Back: 450 N on the 200 x 100 mm pad. Each web is a plate on
+    its four flanges, solved once with simply supported and once with clamped edges (the
+    real flanges are in between); the worse governs. The tray's bending compression on the
+    web (from the beam check, full load) is added everywhere. Linear, no membrane action."""
+    a = PANEL_GAP - PANEL_CLEARANCE
+    out = {"method": "finite-difference Kirchhoff plate (formfollowsforce.plate) on the four flanges, simply supported "
+                     f"and clamped, the worse governing; {PLATE_MM:g} mm grid, linear, no membrane action; plus the "
+                     "tray's bending compression on the web from the beam check, with plate amplification. Not 3-D FE."}
+
+    def case(t, b, force, centre, pad, shape, sc):
+        rows = []
+        for e in EDGES:
+            r = _web_plate(a, b, t, force, centre, pad, shape=shape, edges=e)
+            vm, extra = _combined_web_stress(r, t, b, sc)
+            rows.append({"edges": e, "plate_bending_von_mises_mpa": float(r["von_mises"].max()),
+                         "combined_von_mises_mpa": vm, "max_deflection_mm": float(r["w"].max()), **extra})
+        worst = max(rows, key=lambda q: q["combined_von_mises_mpa"])
+        return {**worst, "combined_by_edges_mpa": {q["edges"]: q["combined_von_mises_mpa"] for q in rows}}
+
+    seat = panels["seat_panel"]
+    t, (x0, b) = seat["thickness_mm"], _seat_span(g)
+    sc = seat["beam_check"]["web_compression_mpa"]
+    en_y = g.seat_pad_center - x0
+    test = case(t, b, EN12520_SEAT_N, (a / 2, en_y), g.seat_pad_width, "disc", sc)
+    scan = [{"pad_from_rear_flange_mm": float(yp),
+             **case(t, b, EN12520_SEAT_N, (a / 2, yp), g.seat_pad_width, "disc", sc)} for yp in _pad_positions(g, b)]
+    worst = max(scan, key=lambda q: q["combined_von_mises_mpa"])
+    out["seat"] = {"thickness_mm": t, "plate_mm": [a, b], "pad": f"{g.seat_pad_width:g} mm disc", "tray_compression_mpa": sc,
+                   "test_position": {"pad_from_rear_flange_mm": en_y, **test,
+                                     "yield_factor": S235_YIELD_MPA / test["combined_von_mises_mpa"]},
+                   "any_position": {"positions": [{k: q[k] for k in ("pad_from_rear_flange_mm", "edges", "combined_von_mises_mpa")}
+                                                  for q in scan],
+                                    "worst": worst, "yield_factor": S235_YIELD_MPA / worst["combined_von_mises_mpa"],
+                                    "note": "covers the front-edge load position (100 mm in from the front edge) if "
+                                            "that load uses the same 200 mm pad"}}
+    back = panels["back_panel"]
+    tb, bb = back["thickness_mm"], BACK_PANEL_LEN
+    y_back = (g.back_load_height - BACK_PANEL_BOTTOM) / np.cos(np.radians(g.back_recline_deg))
+    bcase = case(tb, bb, EN12520_BACK_N, (a / 2, y_back), (g.seat_pad_width, g.back_pad_height), "rect",
+                 back["beam_check"]["web_compression_mpa"])
+    out["back"] = {"thickness_mm": tb, "plate_mm": [a, bb], "pad_mm": [g.seat_pad_width, g.back_pad_height],
+                   "pad_from_bottom_flange_mm": float(y_back), "tray_compression_mpa": back["beam_check"]["web_compression_mpa"],
+                   **bcase, "yield_factor": S235_YIELD_MPA / bcase["combined_von_mises_mpa"]}
+    yield_type = {"seat_web_test_position": out["seat"]["test_position"]["yield_factor"],
+                  "seat_web_any_position": out["seat"]["any_position"]["yield_factor"],
+                  "back_web": out["back"]["yield_factor"],
+                  "seat_tray_beam": seat["beam_check"]["yield_factor"], "back_tray_beam": back["beam_check"]["yield_factor"]}
+    buckling = {"seat_web": seat["beam_check"]["web_buckling_factor"], "back_web": back["beam_check"]["web_buckling_factor"]}
+    out["not_checked"] = ("membrane action and plasticity (both lower the stress); the flanges' real rotational "
+                          "stiffness (bracketed by the two edge conditions); the bolted joints; dynamic and fatigue loads")
+    out["governing"] = {"yield_type_factor": min(yield_type.values()), "yield_type_by_check": yield_type,
+                        "buckling_factor": min(buckling.values()), "buckling_by_check": buckling,
+                        "margins": {"yield": YIELD_MARGIN, "buckling": BUCKLING_MARGIN},
+                        "passes": bool(min(yield_type.values()) >= YIELD_MARGIN and min(buckling.values()) >= BUCKLING_MARGIN)}
+    return out
+
+
+def _seat_web_study(g):
+    """Options for the seat web, compared by plate bending alone (no tray compression):
+    the worst surface von Mises stress over every pad position front to back, and at the
+    test position. Without a rib, and with the studied rib under the web, its two legs as
+    one-sided line supports either held still or, as a rib bolted once at each end really
+    is, free to roll about the bolt line (moment balance, no friction)."""
+    a = PANEL_GAP - PANEL_CLEARANCE
+    x0, b = _seat_span(g)
+    y_axis = HOLE_FRACTIONS[1] * b
+    hy = b / int(round(b / STUDY_MM))
+    rows = tuple(int(round((y_axis + s * (RIB_W - RIB_T) / 2) / hy)) for s in (-1, 1))
+    rocker = {jr: jr * hy - y_axis for jr in rows}
+    en_y = g.seat_pad_center - x0
+    out = {"method": f"finite-difference Kirchhoff plate, simply supported edges, {STUDY_MM:g} mm grid, plate bending "
+                     "only (no tray compression), pad centred across the chair; a comparison of options, not the check",
+           "rib": {"section": f"U open upward, {RIB_W:g} x {RIB_H:g} mm outside, {RIB_T:g} mm sheet",
+                   "legs_from_rear_flange_mm": [jr * hy for jr in rows], "bolt_line_from_rear_flange_mm": y_axis},
+           "options": []}
+    configs = [(t, None) for t in (2.0, 3.0, 4.0)] + [(t, k) for t in (2.0, 3.0) for k in ("held", "rolling")]
+    for t, rib in configs:
+        kw = {} if rib is None else {"rows": rows, "rocker": rocker if rib == "rolling" else None}
+        worst, test = 0.0, None
+        for yp in _pad_positions(g, b):
+            r = _web_plate(a, b, t, EN12520_SEAT_N, (a / 2, yp), g.seat_pad_width, h=STUDY_MM, **kw)
+            worst = max(worst, float(r["von_mises"].max()))
+        r = _web_plate(a, b, t, EN12520_SEAT_N, (a / 2, en_y), g.seat_pad_width, h=STUDY_MM, **kw)
+        test = float(r["von_mises"].max())
+        out["options"].append({"web_mm": t, "rib": rib or "none", "test_position_mpa": test, "worst_position_mpa": worst,
+                               "worst_yield_factor": S235_YIELD_MPA / worst})
     return out
 
 
@@ -703,12 +849,12 @@ def _brace_checks(g, cut, t_plate, sway, part):
     n_vert = n_tension_only * ds / L_d
     shear = 0.6 * BOLT_FUB * BOLT_AS / GAMMA_M2
     tension = 0.9 * BOLT_FUB * BOLT_AS / GAMMA_M2
-    notch = PANEL_FLANGE - _bend_deduction() / 2 + PANEL_T
+    notch = PANEL_FLANGE - _bend_deduction(SEAT_T) / 2 + SEAT_T
     top_bolt = np.hypot(H, n_vert) / 2
     bottom_shear, bottom_pull = n_vert / 2, H / 2
     bear_top = {
-        "tray_rear_flange_2mm": _bearing(e1=(PANEL_GAP - PANEL_CLEARANCE) / 2 - notch - BRACE_TOP_HOLES,
-                                         e2=PANEL_FLANGE - 15.0, t=PANEL_T),
+        "tray_rear_flange": _bearing(e1=(PANEL_GAP - PANEL_CLEARANCE) / 2 - notch - BRACE_TOP_HOLES,
+                                         e2=PANEL_FLANGE - 15.0, t=SEAT_T),
         "brace_lip_4mm": _bearing(e1=BRACE_TOP_HALF - BRACE_TOP_HOLES,
                                   e2=min(BRACE_LIP - (BRACE_TOP_HOLE_Y - BRACE_BEND_Y), BRACE_TOP_HOLE_Y - BRACE_BEND_Y),
                                   t=BRACE_T),
@@ -766,7 +912,7 @@ def _brace_checks(g, cut, t_plate, sway, part):
                               "required_strength_n": p_req,
                               "note": "brace stiffness from the steel alone; slip in the 0.6 mm hole clearance "
                                       "is not included"},
-        "seat_tray_shear_mpa": H / (_seat_span(g)[1] * PANEL_T),
+        "seat_tray_shear_mpa": H / (_seat_span(g)[1] * SEAT_T),
         "not_checked": "bolt slip and preload; the seat tray as a diaphragm beyond its average shear stress; "
                        "the plates' in-plane response to the leg sideways and leg forward tests; fatigue",
     }
@@ -840,7 +986,7 @@ def _brace_mesh(g, t):
 
 def _assembly_mesh(fine, g, t, panels):
     """A 3-D mesh of the assembled chair for rendering only: side plates extruded
-    from the 1 mm raster of the bars, seat and back panels as plain 2 mm boxes
+    from the 1 mm raster of the bars, seat and back panels as plain boxes of their sheet thickness
     (their flanges are not modeled)."""
     import trimesh
     from skimage import measure
@@ -863,15 +1009,37 @@ def _assembly_mesh(fine, g, t, panels):
     right.apply_translation((0, width + t, 0))
     seat_depth = panels["seat_panel"]["formed_mm"][1]
     x0 = g.post_front_x(g.seat_height) + 5.0
-    seat = trimesh.creation.box(extents=(seat_depth, width, 2.0))
-    seat.apply_translation((x0 + seat_depth / 2, t + width / 2, g.seat_height - 1.0))  # top surface on the seat line
-    back = trimesh.creation.box(extents=(2.0, width, BACK_PANEL_LEN))
+    seat = trimesh.creation.box(extents=(seat_depth, width, SEAT_T))
+    seat.apply_translation((x0 + seat_depth / 2, t + width / 2, g.seat_height - SEAT_T / 2))  # top surface on the seat line
+    back = trimesh.creation.box(extents=(BACK_T, width, BACK_PANEL_LEN))
     ang = np.radians(g.back_recline_deg)
     back.apply_transform(trimesh.transformations.rotation_matrix(-ang, (0, 1, 0)))
     yc = g.seat_height + BACK_PANEL_BOTTOM + BACK_PANEL_LEN / 2 * np.cos(ang)
-    back.apply_translation((g.post_front_x(yc) - 1.0, t + width / 2, yc))  # front surface on the post face
+    back.apply_translation((g.post_front_x(yc) - BACK_T / 2, t + width / 2, yc))  # front surface on the post face
     chair = trimesh.util.concatenate([left, right, seat, back, _brace_mesh(g, t)])
     chair.export(MODELS / "assembly.stl")
+
+
+def _web_figure(g, panels, study):
+    """Seat web: plate stress at the test position for 2 mm and the production thickness."""
+    a = PANEL_GAP - PANEL_CLEARANCE
+    x0, b = _seat_span(g)
+    pad = g.seat_pad_center - x0
+    t_prod = panels["seat_panel"]["thickness_mm"]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), constrained_layout=True)
+    res = [_web_plate(a, b, t, EN12520_SEAT_N, (a / 2, pad), g.seat_pad_width) for t in (2.0, t_prod)]
+    vmax = float(res[0]["von_mises"].max())
+    for ax, r, t in zip(axes, res, (2.0, t_prod)):
+        im = ax.imshow(r["von_mises"], origin="lower", extent=(0, a, 0, b), cmap="magma", vmin=0, vmax=vmax)
+        ax.set_title(f"{t:g} mm web: max {r['von_mises'].max():.0f} MPa, deflection {r['w'].max():.1f} mm", fontsize=10)
+        ax.set_xlabel("across the chair (mm)")
+        ax.set_ylabel("from the rear flange (mm)")
+        ax.add_patch(plt.Circle((a / 2, pad), g.seat_pad_width / 2, fill=False, color="w", lw=1, ls=":"))
+    fig.colorbar(im, ax=axes, shrink=0.85, label="plate bending, surface von Mises (MPa)")
+    fig.suptitle("Seat web under 1300 N on a 200 mm disc (dotted), simply supported on its four flanges; "
+                 "linear plate, finite differences; S235 yields at 235 MPa", fontsize=9)
+    fig.savefig(MEDIA / "seat_web_plate.png", dpi=130)
+    plt.close(fig)
 
 
 def _brace_figure(brace):
