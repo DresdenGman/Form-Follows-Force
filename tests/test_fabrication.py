@@ -1,6 +1,7 @@
 """Round 5: the laser-cut steel side plate. Units, loads, geometry, and file output."""
 
 import numpy as np
+import pytest
 
 from formfollowsforce import fem2d
 from formfollowsforce.fabrication import (
@@ -218,3 +219,60 @@ def test_back_post_bolt_holes_match_the_reclined_back_panel():
     panel = fc._panels(g)["back_panel"]["polygons"][1:4]  # one flange's holes
     flange = [abs(q.mean(axis=0)[1] - panel[0].mean(axis=0)[1]) for q in panel]
     assert np.allclose(along, flange, atol=0.05)
+
+
+def _fab_chair_module():
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("fab_chair", Path(__file__).resolve().parents[1] / "scripts" / "fab_chair.py")
+    fc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fc)
+    return fc
+
+
+def test_bend_deduction_for_any_angle_matches_the_ninety_degree_formula():
+    fc = _fab_chair_module()
+    assert abs(fc._bend_deduction_angle(90.0, fc.PANEL_T, fc.BEND_RADIUS) - fc._bend_deduction()) < 1e-12
+    assert abs(fc._bend_deduction_angle(0.0, 4.0)) < 1e-12
+
+
+def test_cross_brace_meets_the_seat_tray_and_the_plate_feet():
+    fc = _fab_chair_module()
+    g = ChairGeometry()
+    geo = fc._brace_geometry(g)
+    # Lip on the rear face of the tray's rear return flange, and the tray holes at the lip-hole height.
+    assert abs(geo["x_top"] + fc.BRACE_T / 2 - fc._seat_span(g)[0]) < 1e-9
+    tray = fc._panels(g)["seat_panel"]
+    flat_y = fc.PANEL_FLANGE - (g.seat_height - fc.BRACE_TOP_HOLE_Y)  # from the rear flange's free edge
+    formed_y = g.seat_height - fc.PANEL_FLANGE + flat_y
+    assert abs(formed_y - fc.BRACE_TOP_HOLE_Y) < 1e-9
+    assert len(tray["polygons"]) == 1 + 6 + 2
+    # Plate holes behind the web by the tab geometry, low on the rear foot.
+    for x, y in geo["plate_holes"]:
+        assert g.foot_back[0] - 20 < x < g.foot_back[1]
+        assert y < 45
+    # Flat pattern: tab holes BRACE_EDGE from the free edge, outside the bend lines.
+    fl = fc._brace_flat(g)
+    for u, _ in fl["holes_flat"][:4]:
+        assert abs(fl["half"] - abs(u) - fc.BRACE_EDGE) < 1e-9
+        assert abs(u) > fl["u_bend"]
+
+
+def test_cross_brace_checks_pass_on_the_production_plate():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    npz = root / "results" / "fab_chair" / "production.npz"
+    if not npz.exists():
+        pytest.skip("production plate not generated")
+    fc = _fab_chair_module()
+    g = ChairGeometry()
+    cut = np.load(npz)["cut"]
+    sway = {"legs": {"rear": {"compression_n": 605.0}, "front": {"compression_n": 78.0}}}
+    ch = fc._brace_checks(g, cut, 5.0, sway, fc._brace_part(g))
+    assert ch["governing"]["passes"]
+    assert min(ch["plate_hole_edge_distance_mm"]) >= 1.2 * fc.BOLT_D0
+    # Hand check of the diagonal force: H / 2 over the across-chair share, both diagonals acting.
+    d = ch["diagonal"]
+    assert abs(d["force_both_diagonals_n"] - fc.LEG_SIDEWAYS_N / 2 / d["across_chair_share"]) < 1e-9

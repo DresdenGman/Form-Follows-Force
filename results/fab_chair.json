@@ -2895,13 +2895,13 @@
       }
     },
     "rearward_tipping": {
-      "method": "statics about the rear edge of the rear feet; chair weight from the cut raster and panel blanks",
-      "chair_mass_kg": 9.51527527404274,
-      "cog_x_mm": 186.63221552301826,
+      "method": "statics about the rear edge of the rear feet; chair weight from the cut raster, panel blanks and brace",
+      "chair_mass_kg": 11.903104488752069,
+      "cog_x_mm": 163.77557379763246,
       "tipping_edge_x_mm": 20.0,
       "back_load_height_mm": 750.0,
-      "tipping_back_force_n_back_alone": 20.739012314944784,
-      "tipping_back_force_n_with_seat_1300n": 454.0723456482781
+      "tipping_back_force_n_back_alone": 22.384793866193025,
+      "tipping_back_force_n_with_seat_1300n": 455.71812719952635
     },
     "rejected_after_refinement": [],
     "parts": [
@@ -2910,8 +2910,8 @@
         "qty": 2,
         "material": "S235 sheet 5 mm",
         "process": "laser cut",
-        "cut_length_mm": 3666.5605689307517,
-        "pierces": 7,
+        "cut_length_mm": 3707.911266626064,
+        "pierces": 9,
         "bends": 0,
         "mass_kg": 1.6282112285781805
       },
@@ -2920,10 +2920,10 @@
         "qty": 1,
         "material": "S235 sheet 2 mm",
         "process": "laser cut + press brake",
-        "cut_length_mm": 1993.2379308061418,
-        "pierces": 7,
+        "cut_length_mm": 2034.588628501454,
+        "pierces": 9,
         "bends": 4,
-        "mass_kg": 3.3584264569129236
+        "mass_kg": 3.357352201871399
       },
       {
         "part": "back panel",
@@ -2934,6 +2934,16 @@
         "pierces": 7,
         "bends": 4,
         "mass_kg": 2.8951541921298154
+      },
+      {
+        "part": "cross-brace",
+        "qty": 1,
+        "material": "S235 sheet 4 mm",
+        "process": "laser cut + press brake",
+        "cut_length_mm": 3396.6258536540836,
+        "pierces": 9,
+        "bends": 3,
+        "mass_kg": 2.3889034697508538
       }
     ],
     "panels": {
@@ -3018,19 +3028,158 @@
     },
     "panels_status": "first layout with a beam hand check only; not released for cutting (see docs/FABRICATION.md)",
     "totals": {
-      "parts": 4,
-      "distinct_parts": 3,
-      "cut_length_m": 11.199596999473787,
-      "pierces": 28,
-      "bends": 8,
+      "parts": 5,
+      "distinct_parts": 4,
+      "cut_length_m": 14.72027494621381,
+      "pierces": 43,
+      "bends": 11,
       "welds": 0,
-      "bolts_m6": 12,
-      "steel_mass_kg": 9.5100031061991
+      "bolts_m6": 18,
+      "steel_mass_kg": 11.89783232090843
     },
     "side_plate_cut": {
+      "cut_length_mm": 3707.911266626064,
+      "pierces": 9,
+      "vertices": 335
+    },
+    "side_plate_cut_without_brace_holes": {
       "cut_length_mm": 3666.5605689307517,
       "pierces": 7,
       "vertices": 287
+    },
+    "cross_brace": {
+      "status": "designed and hand-checked; not FE; not cut",
+      "flat_mm": [
+        504.5929188601028,
+        443.7035071203868
+      ],
+      "thickness_mm": 4.0,
+      "bar_width_mm": 40.0,
+      "bends": {
+        "tabs_deg": 90.0,
+        "top_lip_deg": 6.876830737436794,
+        "inside_radius_mm": 4.0,
+        "k_factor": 0.4,
+        "deduction_90_mm": 7.2035405699485775,
+        "deduction_top_mm": 0.28921034752601704,
+        "note": "assumed air-bend values; re-flatten with the shop's own bend table"
+      },
+      "plate_holes_xy_mm": [
+        [
+          26.562450565899162,
+          17.753913691504394
+        ],
+        [
+          28.9745108674067,
+          37.753913691504394
+        ]
+      ],
+      "tray_holes": {
+        "flange": "seat tray rear return flange",
+        "z_mm": [
+          -150.0,
+          150.0
+        ],
+        "below_seat_surface_mm": 15.0
+      },
+      "mass_kg": 2.3889034697508538,
+      "checks": {
+        "method": "hand calculation, not FE: the brace as a pin-jointed X between a top and a bottom bar",
+        "load": {
+          "leg_sideways_n": 300.0,
+          "source": "EN 1728 leg sideways static load test as quoted in SGS report SDHL1603002667FT (seat 1000 N plus up to 300 N horizontally at seat level, towards the restrained feet, 10 cycles)"
+        },
+        "brace_plane_tilt_deg": 6.876830737436794,
+        "diagonal": {
+          "length_mm": 514.4809284603828,
+          "across_chair_share": 0.6723246880115622,
+          "section_mm": [
+            40.0,
+            4.0
+          ],
+          "force_both_diagonals_n": 223.10648809228377,
+          "force_tension_only_n": 446.21297618456754,
+          "tension_yield_factor": 84.26469423078247,
+          "compression_euler_factor": 7.487330410928611,
+          "compression_ec3_curve_c_factor": 6.787664595835506,
+          "slenderness": 445.5535538092958
+        },
+        "bottom_bar": {
+          "length_mm": 431.7964594300514,
+          "force_n": 300.0,
+          "euler_factor": 7.904935865350308,
+          "ec3_curve_c_factor": 7.033943613825692
+        },
+        "bolts": {
+          "top": {
+            "per_bolt_n": 223.10648809228374,
+            "shear_factor": 34.59513914632295,
+            "bearing_factors": {
+              "tray_rear_flange_2mm": 38.725902029465985,
+              "brace_lip_4mm": 77.45180405893197
+            }
+          },
+          "bottom": {
+            "per_bolt_shear_n": 165.15600209762994,
+            "per_bolt_tension_n": 150.0,
+            "shear_factor": 46.73399635477591,
+            "tension_factor": 77.18400000000001,
+            "bearing_factors": {
+              "brace_tab_4mm": 52.842601034346366,
+              "side_plate_5mm": 127.57001757368465
+            }
+          },
+          "method": "EN 1993-1-8 Table 3.4, M6 8.8, fu 360 MPa for S235, gamma_M2 1.25"
+        },
+        "plate_hole_edge_distance_mm": [
+          19.313207915827967,
+          20.303940504246953
+        ],
+        "edge_distance_min_mm": 7.919999999999999,
+        "foot_out_of_plane": {
+          "moment_n_mm": 8326.174107451317,
+          "min_width_mm": 54.5,
+          "stress_mpa": 36.66572084015259,
+          "yield_factor": 6.409256237576864
+        },
+        "tab_bending": {
+          "lever_mm": 25.0,
+          "stress_mpa": 69.80666074338164,
+          "yield_factor": 3.366440931244234
+        },
+        "stability_bracing": {
+          "method": "AISC 360-16 Appendix 6.2.1 panel bracing, phi = 0.75; sum of leg compressions of both plates in the governing case of sway_check",
+          "sum_leg_compression_n": 1366.1949988285269,
+          "storey_height_mm": 425.0,
+          "required_stiffness_n_per_mm": 8.572203914218209,
+          "brace_stiffness_n_per_mm": 29520.799495408908,
+          "stiffness_ratio": 3443.7817614726246,
+          "required_strength_n": 5.464779995314108,
+          "note": "brace stiffness from the steel alone; slip in the 0.6 mm hole clearance is not included"
+        },
+        "seat_tray_shear_mpa": 0.38461538461538464,
+        "not_checked": "bolt slip and preload; the seat tray as a diaphragm beyond its average shear stress; the plates' in-plane response to the leg sideways and leg forward tests; fatigue",
+        "governing": {
+          "yield_type_factor": 3.366440931244234,
+          "yield_type_by_check": {
+            "diagonal_tension": 84.26469423078247,
+            "foot_out_of_plane": 6.409256237576864,
+            "tab_bending": 3.366440931244234,
+            "bolts": 34.59513914632295
+          },
+          "buckling_factor": 7.487330410928611,
+          "buckling_by_check": {
+            "diagonal_both_acting": 7.487330410928611,
+            "bottom_bar_tension_only": 7.904935865350308
+          },
+          "margins": {
+            "yield": 2.0,
+            "buckling": 3.0
+          },
+          "passes": true
+        }
+      },
+      "effect_on_sway": "with the brace and the seat tray as a diaphragm, the leg tops cannot sway, so the legs are braced columns (K = 1) and the braced bar check governs (versions.straight.min_bar_buckling_factor); sway_buckling is the unbraced chair"
     },
     "side_plate_cut_raster_area_mm2": 41550.25,
     "conventional_side_plate_cut": {
@@ -3046,5 +3195,5 @@
       ]
     }
   },
-  "seconds": 804.8
+  "seconds": 365.2
 }
