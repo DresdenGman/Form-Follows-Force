@@ -6,7 +6,7 @@ Rounds 1–4 optimized shapes for a 3-D printer. The members were organic, the e
 
 Everything below is a **linear-elastic simulation**. Nothing has been cut, bolted, sat on or tested. The renders are renders.
 
-Code: `src/formfollowsforce/fabrication.py` (tested in `tests/test_fabrication.py`) and `scripts/fab_chair.py`. Numbers: `results/fab_chair.json`. Figures: `media/fab_chair/`. Cut files: `models/fab_chair/`.
+Code: `src/formfollowsforce/fabrication.py` (tested in `tests/test_fabrication.py`), `src/formfollowsforce/plate.py` (tested in `tests/test_plate.py`) and `scripts/fab_chair.py`. Numbers: `results/fab_chair.json`. Figures: `media/fab_chair/`. Cut files: `models/fab_chair/`.
 
 ## The object
 
@@ -17,12 +17,12 @@ Code: `src/formfollowsforce/fabrication.py` (tested in `tests/test_fabrication.p
 Five parts, four distinct:
 
 - **Two side plates**, S235 steel, cut from the same DXF. They are the only optimized and analyzed parts.
-- **A seat panel and a back panel**, 2 mm sheet, each folded into a shallow tray. Two side flanges bolt to the side plates with three M6 bolts each. Two return flanges stiffen the panel across the span.
+- **A seat panel and a back panel**, 4 mm and 2.5 mm sheet, each folded into a shallow tray. Two side flanges bolt to the side plates with three M6 bolts each. Two return flanges stiffen the panel across the span.
 - **A cross-brace**, one laser-cut 4 mm sheet: an X under the back of the seat, bolted to the rear feet and to the seat tray. It keeps the chair from swaying sideways (below).
 
 There are no welds, so the chair would ship flat.
 
-**Status.** The side plate is analyzed and its cut file is ready for a test piece. The cross-brace is designed and checked by hand. The panels are a first layout with a beam hand check only, and the seat panel fails its web-buckling margin. **The chair as drawn is not released to be built and sat on.**
+**Status.** The side plate is analyzed and its cut file is ready for a test piece. The cross-brace is designed and checked by hand. The panels pass a beam check and a plate check (lowest factor 2.78), but their flat patterns use an assumed bend table. **The chair as drawn is not released to be built and sat on.**
 
 ## The problem
 
@@ -88,7 +88,7 @@ The bar-buckling margin above treats every bar as held at both ends against movi
 | Sway buckling factor, seat + back case | **1.41** | 1.30 |
 | Rear leg: length, width, compression | 430 mm, 16.1 mm, 605 N | 438 mm, 17.5 mm, 704 N |
 
-Both are far below the margin of 3, and both are upper bounds: the check assumes the 2 mm seat panel holds the leg tops against rotation. In both plates the rear leg carries almost all of the seat + back load. The straight plate's rear leg is narrower (16.1 mm against 17.5 mm) but slightly shorter along its load path (430 mm against 438 mm) and carries less (605 N against 704 N), so it scores slightly better. In the plate's own plane a narrow leg is efficient. Out of its plane it is slender, and the optimizer never saw that, because the model is 2-D.
+Both are far below the margin of 3, and both are upper bounds: the check assumes the seat panel holds the leg tops against rotation. In both plates the rear leg carries almost all of the seat + back load. The straight plate's rear leg is narrower (16.1 mm against 17.5 mm) but slightly shorter along its load path (430 mm against 438 mm) and carries less (605 N against 704 N), so it scores slightly better. In the plate's own plane a narrow leg is efficient. Out of its plane it is slender, and the optimizer never saw that, because the model is 2-D.
 
 The rear foot of the straight plate splits into two short branches. The column is one load path from the shaft down to the floor (`_leg_path`: the shortest chain of leg bars), so only one branch counts; the other is a tie in tension in this case. The first version of the check added both branches end to end, made the leg 476 mm long and reported 1.28. A second review caught it (test: `test_sway_leg_with_split_foot_counts_one_branch`).
 
@@ -154,7 +154,7 @@ The first version of this check reported a 43% stress rise, partly for a reason 
 
 `models/fab_chair/side_plate.dxf`: millimeters, one closed polyline for the outline and one for each of eight Ø6.6 mm bolt holes (three for the seat tray, three for the back tray, two for the cross-brace), on layer `CUT`. The outline is traced from the same bars on a 0.5 mm raster, smoothed with a 1.5 mm Gaussian and simplified to 0.3 mm. Every bar edge is one straight segment, and inside corners are rounded to about 8 mm (short straight segments, not true arcs). The raster holds 415.5 cm² of steel, against 415.8 cm² for the same bars on the 1 mm mesh. The three back-post holes are spaced along the reclined post so that they meet the back panel's flange holes (checked in `tests/test_fabrication.py`).
 
-`seat_panel.dxf` and `back_panel.dxf` are flat patterns for 2 mm sheet: the outline with square corner notches and its holes on layer `CUT` (six on the back panel; eight on the seat panel, two of them in the rear return flange for the cross-brace), and four bend lines on layer `BEND` (not cut). All four flanges fold the same way, 90°, to 30 mm outside height: down on the seat, rearward on the back. The flat size is the formed size minus a bend deduction of 3.60 mm per bend. That deduction assumes an inside radius of 2 mm and a K-factor of 0.4, typical air-bending values that were not taken from any shop. **A shop must re-flatten the panels with its own bend table**, or the holes will miss by more than the 0.6 mm the clearance holes allow.
+`seat_panel.dxf` and `back_panel.dxf` are flat patterns for 4 mm and 2.5 mm sheet: the outline with square corner notches and its holes on layer `CUT` (six on the back panel; eight on the seat panel, two of them in the rear return flange for the cross-brace), and four bend lines on layer `BEND` (not cut). All four flanges fold the same way, 90°, to 30 mm outside height: down on the seat, rearward on the back. The flat size is the formed size minus a bend deduction per bend: 7.20 mm on the seat and 4.50 mm on the back. Those deductions assume an inside radius equal to the sheet thickness and a K-factor of 0.4, typical air-bending values that were not taken from any shop. **A shop must re-flatten the panels with its own bend table**, or the holes will miss by more than the 0.6 mm the clearance holes allow.
 
 `cross_brace.dxf` is the brace's flat pattern for 4 mm sheet: outline, two inner cut-outs and six holes on `CUT`, and three bend lines on `BEND` (two 90° tab bends, and the 6.9° lip bend). Its bend deduction assumes an inside radius of 4 mm and the same K-factor, so the same caveat applies.
 
@@ -165,24 +165,54 @@ No quote has been requested, so there are no prices. These are the quantities a 
 | Part | Qty | Material | Process | Cut length (m, each) | Pierces (each) | Bends (each) | Mass (kg, each) |
 | --- | ---: | --- | --- | ---: | ---: | ---: | ---: |
 | side plate | 2 | S235 sheet 5 mm | laser cut | 3.71 | 9 | 0 | 1.63 |
-| seat panel | 1 | S235 sheet 2 mm | laser cut + press brake | 2.03 | 9 | 4 | 3.36 |
-| back panel | 1 | S235 sheet 2 mm | laser cut + press brake | 1.87 | 7 | 4 | 2.90 |
+| seat panel | 1 | S235 sheet 4 mm | laser cut + press brake | 2.01 | 9 | 4 | 6.50 |
+| back panel | 1 | S235 sheet 2.5 mm | laser cut + press brake | 1.87 | 7 | 4 | 3.59 |
 | cross-brace | 1 | S235 sheet 4 mm | laser cut + press brake | 3.40 | 9 | 3 | 2.39 |
 
-Totals: 5 parts (4 distinct), 14.7 m of cut, 43 pierces, 11 bends, **0 welds**, 18 M6 bolts, **11.9 kg** of steel.
+Totals: 5 parts (4 distinct), 14.7 m of cut, 43 pierces, 11 bends, **0 welds**, 18 M6 bolts, **15.7 kg** of steel.
 
-The two side plates are 3.3 kg of that, and the brace 2.4 kg. Most of the mass is in the two panels. For the cut-cost comparison, the conventional side plate was matched again at the cut raster, to the straight plate's 415.5 cm² (its bars come out 15.5 mm wide and its back post 38.2 mm, slightly different from the 2.5 mm analysis mesh). With the same holes (the brace holes left out of both), it needs 4.21 m of cut and 8 pierces, against 3.67 m and 7 for the straight plate. Its closed frame adds an interior cut-out.
+The two side plates are 3.3 kg of that, the brace 2.4 kg and the two panels 10.1 kg. For the cut-cost comparison, the conventional side plate was matched again at the cut raster, to the straight plate's 415.5 cm² (its bars come out 15.5 mm wide and its back post 38.2 mm, slightly different from the 2.5 mm analysis mesh). With the same holes (the brace holes left out of both), it needs 4.21 m of cut and 8 pierces, against 3.67 m and 7 for the straight plate. Its closed frame adds an interior cut-out.
 
-### The panels: a hand check, not an analysis
+### The panels: a beam check and a plate check
 
-The first layout of this round had flat 2 mm panels with only the two bolting flanges. A reviewer's beam calculation showed the seat panel would yield: 424 MPa under the 1300 N seat load, against a yield of 235 MPa. The panels now have return flanges along their other two edges. The same hand calculation (`_panel_beam_check`: a simply supported beam across the 439 mm span, load on a 200 mm pad, channel section) gives:
+<p align="center"><img src="../media/fab_chair/seat_web_plate.png" alt="Plate bending stress in the seat web under the seat pad, 2 mm against 4 mm" width="90%"></p>
+
+<sub>Surface von Mises stress from plate bending alone, seat pad at the test position, edges simply supported, same color scale. Finite-difference results from `formfollowsforce.plate`, not measurements.</sub>
+
+The first layout of round 5 had flat 2 mm panels with only the two bolting flanges. A reviewer's beam calculation showed the seat panel would yield: 424 MPa under the 1300 N seat load. The panels got return flanges along their other two edges, and a beam check (`_panel_beam_check`: a simply supported beam across the 439 mm span, load on a 200 mm pad, channel section) then passed on yield but left the 2 mm seat web at a buckling factor of 1.86.
+
+That beam check sees the web only as the top flange of a channel. The web is also a thin plate held by four flanges, and the pad pushes it down between them. Round 5c checks that with a plate model (`src/formfollowsforce/plate.py`): Kirchhoff plate bending on a finite-difference grid, tested against the classical series solutions for simply supported and clamped plates (`tests/test_plate.py`). At 2 mm the seat web reaches **259 MPa** under the test pad, past the 235 MPa yield on its own. That is the case the beam check had listed as not checked, and it was the one that mattered.
+
+**Options.** Plate bending alone, the worst over every pad position from front to back, simply supported edges, 5 mm grid (within 3% of a 2.5 mm and a 1.25 mm grid at the peak):
+
+| Seat web | Rib | Test position | Worst position | Yield factor, worst |
+| --- | --- | ---: | ---: | ---: |
+| 2 mm | none | 259 MPa | 262 MPa | 0.90 |
+| 3 mm | none | 115 MPa | 116 MPa | 2.02 |
+| 4 mm | none | 65 MPa | 66 MPa | 3.59 |
+| 2 mm | held | 64 MPa | 96 MPa | 2.45 |
+| 2 mm | rolling | 88 MPa | 181 MPa | 1.30 |
+| 3 mm | held | 28 MPa | 43 MPa | 5.52 |
+| 3 mm | rolling | 39 MPa | 81 MPa | 2.92 |
+
+The rib was a laser-cut U open upward, 80 x 40 mm outside, 3 mm sheet, under the web across the chair, its two legs bearing on the web and its end tabs on the middle seat bolts. Held still, it looks good: the 2 mm web passes. But one bolt at each end cannot stop the rib rolling about the line through the two bolts. When the pad sits to one side, the rib rolls until its far leg pushes the web up as hard as its near leg holds it, and the web is worse off than a 3 mm web with no rib. Modeled that way (moment balance, no friction), the 2 mm web reaches 181 MPa. A rib that cannot roll needs two bolts at each end, and so new holes in the side plates. A 4 mm seat panel with no rib is about as heavy as a 3 mm panel with the rib, and it depends on no contact or friction. **The seat panel is 4 mm.**
+
+**The check.** Each web is solved twice, with its edges simply supported and with them clamped, because the real flanges hold it somewhere in between, and the worse case governs. The tray's own bending puts the web in compression; that compression (from the beam check, full load) is added, and the plate bending is amplified for it. The seat pad is a 200 mm disc of uniform pressure, at the test position and at every position from front to back in 10 mm steps:
+
+| Web | Load | Worst stress | Edges | Yield factor |
+| --- | --- | ---: | --- | ---: |
+| Seat, 4 mm, test position | 1300 N | 75 MPa | simple | 3.13 |
+| Seat, 4 mm, any position | 1300 N | 84 MPa | clamped | 2.78 |
+| Back, 2.5 mm | 450 N | 71 MPa | clamped | 3.33 |
+
+The back panel was 2 mm too. Its web passed with simply supported edges and fell just under 2 with clamped ones, so it is 2.5 mm now. The beam check of both trays, with the new thicknesses:
 
 | Panel | Second moment (mm⁴) | Flange-tip tension | Yield factor | Web compression vs plate buckling stress | Web buckling factor | Midspan deflection |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Seat, 1300 N | 29613 (flat: 260) | 101 MPa | 2.33 | 11 vs 20 MPa | **1.86** | 0.37 mm |
-| Back, 450 N | 29081 (flat: 220) | 35 MPa | 6.68 | 4 vs 28 MPa | 6.69 | 0.13 mm |
+| Seat, 4 mm, 1300 N | 55091 | 52 MPa | 4.48 | 8 vs 80 MPa | 10.6 | 0.20 mm |
+| Back, 2.5 mm, 450 N | 35613 | 28 MPa | 8.25 | 4 vs 44 MPa | 12.0 | 0.11 mm |
 
-The seat panel's web buckling factor, **1.86**, is below both margins used for the side plate (2 on yield, 3 on buckling), so the seat panel does not pass even this hand check; its web needs stiffening, for example a taller return flange or a pressed rib. This is beam theory by hand, not a finite-element result. It also does **not** check the thin web bending locally under the load between the two return flanges, which is the likelier way for a 2 mm sheet to dent. The panels are therefore a first layout, **not released for cutting**.
+The lowest panel factor is **2.78** (seat web any position), against the margin of 2; the lowest buckling factor is 10.6. This is linear plate theory on a grid, not 3-D finite elements. Membrane action and plasticity, which both lower the stress, are left out. The bolted joints are not in it. The flat patterns still use an assumed bend table, so the panels are **not released for cutting** until a shop re-flattens them.
 
 ### What a physical test should read
 
@@ -196,13 +226,13 @@ The test plan is in `docs/LOAD_TEST_PROTOCOL.md` (section "Full-size steel chair
 
 mm; negative is down or rearward. These are predictions and must be compared with measurements, not quoted as results.
 
-**Tipping.** The model's fixed feet can pull down. A real floor cannot. By statics about the rear edge of the rear feet (`production.rearward_tipping`), a free chair of 11.9 kg (brace included) tips backwards at **22 N** of back load when the back is loaded alone, and at **456 N** with the full 1300 N on the seat. That is 6 N above the 450 N back load, so the chair is on the verge of tipping at the full seat + back load, and it clears the 410 N minimum by about 10%. The margin depends on where the seat load sits. A rear foot placed further back would raise it; that is a design change for the next round.
+**Tipping.** The model's fixed feet can pull down. A real floor cannot. By statics about the rear edge of the rear feet (`production.rearward_tipping`), a free chair of 15.7 kg tips backwards at **34 N** of back load when the back is loaded alone, and at **467 N** with the full 1300 N on the seat. That is 17 N above the 450 N back load (the heavier seat panel added a little), so the chair is on the verge of tipping at the full seat + back load, and it clears the 410 N minimum by about 10%. The margin depends on where the seat load sits. A rear foot placed further back would raise it; that is a design change for the next round.
 
 ## What was not analyzed
 
 These limits are as real as the numbers above:
 
-- **The panels.** Hand-checked as beams only (above). Their local bending under a sitter, their flanges and their joints were not analyzed. The load was put on the plates as if the panels passed it on perfectly, half to each plate.
+- **The panels.** A beam check and a linear plate check (above), not 3-D finite elements. Their flanges as plates and their joints were not analyzed. The load was put on the plates as if the panels passed it on perfectly, half to each plate.
 - **Joints.** Bolt bearing, slip and hole-edge stress were not analyzed. Bolt positions follow the panel flanges and were not optimized. The bolt holes are not in the finite-element model of the plate.
 - **3-D behavior.** The side plate is analyzed in its own plane. Racking, sideways loads and plate buckling are not in a 2-D model. Out-of-plane buckling is a hand post-check per bar (braced) and per storey (sway), not a constraint and not a buckling analysis. Without the brace the sway check fails; the brace itself is a hand check. The in-plane loads of the leg sideways and leg forward tests are not in the plate model.
 - **The supports.** The feet are fixed against sliding and lifting. The stresses near the feet depend on that clamping. A reviewer's rerun with feet free to slide changed the straight plate moderately (compliance 328 → 349 N·mm, yield factor 2.98 → 2.83 on the 2.5 mm mesh); those two numbers are from the review, not from `results/fab_chair.json`.
@@ -217,5 +247,5 @@ These limits are as real as the numbers above:
 python scripts/fab_chair.py            # about 20 min; optimizations cached in results/fab_chair/
 python scripts/fab_chair.py --fresh    # rerun the three optimizations too
 blender -b -P scripts/render_fab_chair.py -- --root .
-pytest tests/test_fabrication.py
+pytest tests/test_fabrication.py tests/test_plate.py
 ```

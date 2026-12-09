@@ -20,10 +20,10 @@ The board looks for work the applicant designed and made. What the repository ca
 | Is the solver right? | MBB benchmark to the printed digit, `tests/test_solver.py`; cantilever and Euler checks for the steel plate in `tests/test_fabrication.py` | Done, simulation |
 | Are the comparisons fair? | Equal material everywhere, residuals reported, the perforated-baseline finding in the ledger | Done, simulation |
 | Did anything go wrong? | "Where it lost" in the README; round 5's mesh-refinement correction in `docs/FABRICATION.md` | Done |
-| Can it be made? | Round 5: laser-cuttable steel side plates, DXF cut files, a parts list, no welds (`docs/FABRICATION.md`) | Side-plate file ready for a test piece; a cross-brace is designed and hand-checked; panels are a first layout; **nothing has been cut** |
+| Can it be made? | Round 5: laser-cuttable steel side plates, DXF cut files, a parts list, no welds (`docs/FABRICATION.md`) | Side-plate file ready for a test piece; a cross-brace is designed and hand-checked; panels pass a beam and plate check; **nothing has been cut** |
 | Was it made and tested? | `docs/LOAD_TEST_PROTOCOL.md`, the full-size section included | **Not yet. This is the gap that matters most for a maker portfolio.** |
 
-The single step that changes the MIT case most is physical. Have one side plate cut from `models/fab_chair/side_plate.dxf` and test it on its own, in its own plane, as the protocol's first step describes. Then plot the measured deflection against the simulated one, whether or not they agree. The whole chair comes after the panels are checked (`docs/FABRICATION.md`). Online laser-cutting services quote from an uploaded DXF. Getting a quote, ordering, assembling and testing are Dresden's to do, not something to write about as done.
+The single step that changes the MIT case most is physical. Have one side plate cut from `models/fab_chair/side_plate.dxf` and test it on its own, in its own plane, as the protocol's first step describes. Then plot the measured deflection against the simulated one, whether or not they agree. The whole chair comes after the side plate test (`docs/FABRICATION.md`). Online laser-cutting services quote from an uploaded DXF. Getting a quote, ordering, assembling and testing are Dresden's to do, not something to write about as done.
 
 TODO(Dresden): photographs and video of the cutting, assembly and test, taken by you. A render is not a substitute, and every render in this repository is labeled as one.
 
@@ -47,8 +47,8 @@ TODO(Dresden): decide whether any Stanford answer mentions this project, and wri
 
 The list in `docs/STORY.md` ("What is not true") still holds. For round 5 add:
 
-- The steel chair has not been cut, assembled, sat on or tested. As drawn it is not finished: its cross-brace and panels are hand checks only, and the seat panel fails its web-buckling margin.
+- The steel chair has not been cut, assembled, sat on or tested. As drawn it is not finished: its cross-brace and panels are hand and plate checks, not 3-D analysis, and a free chair is close to tipping.
 - It has not been tested to EN 12520. The load magnitudes (seat 1300 N with back 450 N; seat front edge 1300 N) are EN 12520 values as quoted in two public laboratory test reports, TÜV SÜD (Shanghai) 70.404.25.11641.01 (2025) and SGS SDHL1603002667FT (2016), not read from a purchased copy of the standard. The margins (yield factor ≥ 2, bar buckling ≥ 3) were chosen in this repository, and the standard does not set them.
 - The material values are nominal S235, not coupon tests.
-- A free chair is close to tipping backwards under the full seat + back load (about 456 N of back force against 450 N, brace included).
+- A free chair is close to tipping backwards under the full seat + back load (about 467 N of back force against 450 N).
 - The parts list has no prices, because no quote has been requested.
