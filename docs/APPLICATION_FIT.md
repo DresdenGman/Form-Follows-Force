@@ -47,8 +47,8 @@ TODO(Dresden): decide whether any Stanford answer mentions this project, and wri
 
 The list in `docs/STORY.md` ("What is not true") still holds. For round 5 add:
 
-- The steel chair has not been cut, assembled, sat on or tested. As drawn it is not finished: its cross-brace and panels are hand and plate checks, not 3-D analysis, and a free chair is close to tipping.
+- The steel chair has not been cut, assembled, sat on or tested. As drawn it is not finished: its cross-brace and panels are hand and plate checks, not 3-D analysis, and its tipping margin (12% by statics) has not been measured.
 - It has not been tested to EN 12520. The load magnitudes (seat 1300 N with back 450 N; seat front edge 1300 N) are EN 12520 values as quoted in two public laboratory test reports, TÜV SÜD (Shanghai) 70.404.25.11641.01 (2025) and SGS SDHL1603002667FT (2016), not read from a purchased copy of the standard. The margins (yield factor ≥ 2, bar buckling ≥ 3) were chosen in this repository, and the standard does not set them.
 - The material values are nominal S235, not coupon tests.
-- A free chair is close to tipping backwards under the full seat + back load (about 467 N of back force against 450 N).
+- A free chair tips backwards under the full seat + back load at about 503 N of back force against 450 N, by statics (467 N before round 5d added a heel to the rear foot).
 - The parts list has no prices, because no quote has been requested.

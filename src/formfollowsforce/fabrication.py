@@ -65,6 +65,11 @@ class ChairGeometry:
     back_post_base_x: float = 95.0  # front face of the post at seat level
     foot_back: tuple[float, float] = (20.0, 85.0)
     foot_front: tuple[float, float] = (415.0, 480.0)
+    # Height of a forced-solid heel along the floor from x = 0 to the front of the rear foot pad
+    # (foot_back[1]). It carries the rear foot to the back edge of the plate, so the chair tips
+    # about x = 0 instead of x = 20, and it joins whatever leg stands on that pad. It is not a
+    # support: the plate model still fixes only the foot pads. 0 = no heel.
+    heel: float = 0.0
     sitter_clearance: float = 30.0  # kept empty in front of the back post, above the seat
     # Load placement: assumptions, not the EN 1728 loading templates.
     seat_pad_center: float = 270.0  # mm from the back
@@ -110,7 +115,8 @@ def side_plate_problem(h: float = 5.0, g: ChairGeometry | None = None) -> PlateP
     post_front = g.post_front_x(cy)
     post = (cy > g.seat_height - g.seat_rail) & (cx <= post_front) & (cx > post_front - g.back_post_width)
     feet = (cy <= h) & (((cx >= g.foot_back[0]) & (cx <= g.foot_back[1])) | ((cx >= g.foot_front[0]) & (cx <= g.foot_front[1])))
-    solid |= rail | post | feet
+    heel = (cy <= g.heel) & (cx <= g.foot_back[1])
+    solid |= rail | post | feet | heel
     sitter = (cy > g.seat_height) & (cx > post_front + g.sitter_clearance * 0.0)
     behind = (cy > g.seat_height) & (cx <= post_front - g.back_post_band)
     void |= (sitter | behind) & ~solid
